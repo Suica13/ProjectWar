@@ -75,7 +75,7 @@ func start(actor: WarCombatActor, origin: Vector2, direction: Vector2, weapon: D
 		if beam.actor == actor and beam.age < beam.stop and beam.fade <= 0: return
 	var clip = weapon.get("clip")
 	if clip is String and not clip.is_empty() and actor.visual.model.animations.has(clip):
-		actor.visual.play_attack(clip)
+		actor.visual.play_attack(clip,preload("res://scripts/core/launcher_rules.gd").shooting_speed(weapon))
 		actor.visual.pose_valid = false
 	else:
 		clip = ""
@@ -109,7 +109,7 @@ func _open(actor: WarCombatActor, slot: int, origin: Vector2, angle: float, weap
 	actor.arsenal.stream_heading = actor.facing
 	streams.append({"actor":actor, "slot":slot, "weapon":weapon, "angle":angle, "barrel":barrel,
 		"primary":barrel == 0 or spec.get("angles",[]).is_empty(),
-		"convergence":angle_difference(angle,actor.facing), "clip":clip,
+		"convergence":angle_difference(angle,actor.facing), "clip":clip, "turn_velocity":0.0,
 		"age":-warning, "warning":warning, "speed":maxf(1,weapon.tuning.speed),
 		"width":maxf(1,spec.width), "count":0, "fade":0.0, "origin":origin, "tip":origin,
 		"guide":origin, "pulses":[], "paths":[], "emitted":0, "front":0.0,
@@ -154,8 +154,11 @@ func step(delta: float) -> void:
 		if previous < beam.stop:
 			beam.muzzle = actor.visual.muzzle_position(beam.slot,beam.barrel)
 			beam.origin = actor.visual.displayed_muzzle(beam.muzzle)-Vector2.DOWN*actor.elevation
-			beam.angle = get_parent().native_query.stream_turn(beam.angle,beam.muzzle,actor.order_target,
-				spec.turnRate,previous,beam.age,beam.stop)
+			if spec.turnRate > 0 and beam.age > 0:
+				var turn: Vector2 = get_parent().native_query.stream_turn(beam.angle,beam.muzzle,actor.order_target,
+					spec.turnRate,previous,beam.age,beam.stop,beam.turn_velocity,spec.get("turnRampSeconds",0.0))
+				beam.angle = turn.x
+				beam.turn_velocity = turn.y
 			if beam.primary: actor.arsenal.stream_heading = beam.angle+beam.convergence
 			if beam.age >= beam.stop: _release(beam)
 			else: _guide(beam,actor)

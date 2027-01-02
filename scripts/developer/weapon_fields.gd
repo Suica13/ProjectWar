@@ -127,10 +127,16 @@ static func build(ui,id):
    s.change_weapon(id,["fireMode"],value)
    s.change_weapon(id,["chargeSeconds"],maxf(0.1,float(w.get("chargeSeconds",1))) if value=="charge" else 0)
    if value in ["burst","salvo"]:
-    var key="volley" if w.has("volley") else "burst"
+    var key="volley" if w.has("volley") or s.weapon_templates.get(id,{}).has("volley") else "burst"
     s.change_weapon(id,[key],{"count":maxi(2,int(w.get(key,{}).get("count",3))),"interval":float(w.get(key,{}).get("interval",0.1))})
    ui.render())
  ui.weapon_number(fields,id,"攻击间隔 / 秒",["tuning","interval"],1,0.001)
+ var speed_key="meleeSpeed" if melee else "shootingSpeed"
+ var speed=ui.number(fields,"格斗速度系数" if melee else "射击速度系数",float(w.get(speed_key,1.0)),func(value):s.change_weapon(id,[speed_key],value),true,0.01)
+ speed.min_value=0.1
+ speed.max_value=5.0
+ speed.suffix="×"
+ speed.tooltip_text="1 为原速。同步调整前摇、挥击、判定、收招和冷却。蓄力时间不变。" if melee else "1 为原速。仅调整射击前摇和收招。射击间隔、弹速、蓄力和装填时间不变。"
  for f in [["射程",["tuning","range"],1000],["切换时间 / 秒",["tuning","switchTime"],0.5]]:ui.weapon_number(fields,id,f[0],f[1],f[2])
  if w.get("tuning",{}).has("returnTime"):
   ui.weapon_number(fields,id,"格斗收招 / 秒" if melee else "射击收姿过渡 / 秒",["tuning","returnTime"],0.25,0.01)
@@ -158,14 +164,15 @@ static func build(ui,id):
   fields=grid(ui,body,"格斗动作")
   if w.has("meleeCharge"):
    ui.weapon_number(fields,id,"满蓄力时间 / 秒",["chargeSeconds"],2,0.01)
-   ui.weapon_number(fields,id,"未满蓄伤害倍率",["meleeCharge","baseDamageMultiplier"],1.5,0.05)
+   ui.weapon_number(fields,id,"未满蓄伤害倍率",["meleeCharge","baseDamageMultiplier"],1,0.05)
    ui.weapon_number(fields,id,"满蓄伤害 / 未满蓄",["meleeCharge","damageMultiplier"],2,0.05)
-   ui.weapon_number(fields,id,"未满蓄 DP 倍率",["meleeCharge","baseDpMultiplier"],1.5,0.05)
-   ui.weapon_number(fields,id,"满蓄 DP 倍率",["meleeCharge","fullDpMultiplier"],2,0.05)
+   ui.weapon_number(fields,id,"未满蓄 DP 倍率",["meleeCharge","baseDpMultiplier"],1,0.05)
+   ui.weapon_number(fields,id,"满蓄 DP 倍率",["meleeCharge","fullDpMultiplier"],1.4,0.05)
    ui.weapon_number(fields,id,"蓄力刀轨迹及判定倍率",["meleeCharge","sweepScale"],1.2,0.05)
    ui.weapon_number(fields,id,"满蓄突进距离倍率",["meleeCharge","lungeMultiplier"],1,0.05)
    ui.weapon_number(fields,id,"蓄力追加后摇 / 秒",["meleeCharge","extraRecovery"],0.25,0.01)
-  ui.weapon_number(fields,id,"推进格斗加速 %",["boostLungeSpeedPercent"],50);ui.weapon_number(fields,id,"推进格斗消耗",["boostLungeHeat"],10)
+  ui.weapon_number(fields,id,"推进格斗加速 %",["boostLungeSpeedPercent"],112.5 if w.has("meleeCharge") else 75,0.5)
+  ui.weapon_number(fields,id,"推进格斗消耗",["boostLungeHeat"],25)
   for index in range(w.combos.size()):stage(ui,body,id,index)
   if w.has("clashFinish"):stage(ui,body,id,-1)
   presentation(ui,body,id,w,true,false)
@@ -184,8 +191,10 @@ static func build(ui,id):
   if charged and w.has("heat"):ui.weapon_number(fields,id,"满蓄力热量 %",["fullCharge","heat","perShot"],float(Rules.charged_weapon(w).heat.get("perShot",30)))
   var burst="mortar" if w.has("mortar") else ("volley" if w.has("volley") else "burst")
   if Launcher.mode(w) in ["burst","salvo"] or Launcher.kind(w)=="mortar":
-   ui.number(fields,"每轮发数",float(w.get(burst,{}).get("count",1)),func(value):var spec=s.weapon(id).get(burst,{}).duplicate(true);spec.count=maxi(1,int(value));spec.erase("schedule");s.change_weapon(id,[burst],spec),true,1)
-   ui.number(fields,"轮内间隔 / 秒",float(w.get(burst,{}).get("interval",0.1)),func(value):var spec=s.weapon(id).get(burst,{}).duplicate(true);spec.interval=value;spec.erase("schedule");s.change_weapon(id,[burst],spec),true,0.001)
+   # Store.merge retains omitted keys. Explicitly clear imported timings
+   # when the author replaces them with an evenly spaced sequence.
+   ui.number(fields,"每轮发数",float(w.get(burst,{}).get("count",1)),func(value):var spec=s.weapon(id).get(burst,{}).duplicate(true);spec.count=maxi(1,int(value));spec.schedule=[];s.change_weapon(id,[burst],spec),true,1)
+   ui.number(fields,"轮内间隔 / 秒",float(w.get(burst,{}).get("interval",0.1)),func(value):var spec=s.weapon(id).get(burst,{}).duplicate(true);spec.interval=value;spec.schedule=[];s.change_weapon(id,[burst],spec),true,0.001)
   presentation(ui,body,id,w,false,false)
   body=panel(ui,outer,"子弹")
   fields=grid(ui,body,"子弹参数")
@@ -196,7 +205,8 @@ static func build(ui,id):
    ui.number(fields,"光束宽度",w.irradiation.width,func(value):s.change_weapon(id,["irradiation","width"],maxf(1,value)),true,1)
    ui.number(fields,"束头速度 / 秒",w.tuning.speed,func(value):s.change_weapon(id,["tuning","speed"],maxf(1,value)),true,1)
    ui.number(fields,"发射预警 / 秒",w.irradiation.get("warningSeconds",0.5),func(value):s.change_weapon(id,["irradiation","warningSeconds"],maxf(0,value)),true,0.05)
-   ui.number(fields,"扫射角度 / 秒",w.irradiation.turnRate,func(value):s.change_weapon(id,["irradiation","turnRate"],maxf(0,value)),true,1)
+   ui.number(fields,"扫射角度 / 秒",w.irradiation.turnRate,func(value):s.change_weapon(id,["irradiation","turnRate"],maxf(0,value)),true,0.5)
+   ui.number(fields,"扫射加速时间 / 秒",w.irradiation.get("turnRampSeconds",0.0),func(value):s.change_weapon(id,["irradiation","turnRampSeconds"],maxf(0,value)),true,0.05)
   if not charged and not w.has("irradiation"):bullet_picker(ui,fields,id,false)
   if charged:
    charge_stage(ui,body,id,false);charge_stage(ui,body,id,true)

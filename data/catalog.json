@@ -8232,19 +8232,19 @@
       "unit_tags": [
         "MS"
       ],
-      "cost": 700,
+      "cost": 775,
       "icon": "res://assets/ui/technology/RX_80PR_2.png",
       "file": "res://data/units/RX_80PR_2_HADES.json",
       "kits": [
         {
           "id": "kit_0",
           "name": "复合发射器套件",
-          "cost": 800
+          "cost": 825
         },
         {
           "id": "kit_3",
           "name": "光束步枪套件",
-          "cost": 750
+          "cost": 825
         }
       ],
       "vehicle": "mech",

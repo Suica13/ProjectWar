@@ -12,6 +12,7 @@ var radius := 0.0
 
 func _init(sprite: Sprite2D, weapon: Dictionary, sprites: Dictionary) -> void:
 	ball = sprite
+	# sample() receives attack_time in source seconds, already advanced at shootingSpeed.
 	var delay := float(weapon.tuning.windup)
 	var point: Dictionary = weapon.muzzle.get("point", {})
 	palm = Vector2(point.get("x",0),point.get("y",0))

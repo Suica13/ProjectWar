@@ -724,8 +724,8 @@
           "groundHeight": 1.0,
           "boostFuelStartUse": 20.0,
           "boostFuelUsePerSecond": 10.0,
-          "boostRecoverSpeed": 25.0,
-          "boostOverHeatRecoverSpeed": 35.0,
+          "boostRecoverSpeed": 17.333333333333332,
+          "boostOverHeatRecoverSpeed": 26.0,
           "dpMax": 1000.0,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500.0,
@@ -794,8 +794,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 5625.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_White_R"],
                 "displayIndex": 11.0
               },
@@ -830,8 +830,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 5625.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_White_L"],
                 "displayIndex": 1.0
               }
@@ -917,51 +917,7 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/GBO2_Common_Kick_A_L/weapon.json",
-          "overrides": {
-            "clip": "Common_Kick_A_L",
-            "combos": [
-              {
-                "playOnFullBodyLayer": 0.0,
-                "attackSoundVolume": 0.15,
-                "effectStart": 0.0,
-                "effectPlaybackSpeed": 1.0,
-                "effectSkipSound": 0.0,
-                "hitEffectSkipSound": 0.0,
-                "hitFeedbackStrength": 1.0,
-                "hitboxStartFrame": 7.0,
-                "hitboxEndFrame": 23.0,
-                "comboAcceptStart": 0.5,
-                "comboHoldTime": 0.5,
-                "partBreakMultiplierPercent": 100.0,
-                "maxTargets": 2.0,
-                "damageFalloffRate": 1.0,
-                "additionalMovementStart": 0.0,
-                "additionalMovementEnd": 0.25,
-                "additionalMovementDirection": 0.0,
-                "additionalMovementBaseDistance": 2.0,
-                "additionalMovementMaxDistance": 4.0,
-                "additionalMovementSpeedFactor": 0.15,
-                "playBoostStartEffect": 0.0,
-                "clip": "Common_Kick_A_L",
-                "sourceWindup": 0.4,
-                "hitStart": 0.4,
-                "hitEnd": 0.7,
-                "playbackRate": 1.0,
-                "animationDuration": 1.6875,
-                "strikes": 1.0,
-                "beamDamage": 0.0,
-                "shellDamage": 0.0,
-                "cqbDamage": 5000.0,
-                "dpDamage": 2000.0,
-                "swingEffects": ["Cqb_Fire_2_Kick_White_L"],
-                "displayIndex": 1.0
-              }
-            ],
-            "clashFinish": {
-              "clip": "Common_Melee_F"
-            }
-          }
+          "$resource": "res://data/library/weapons/GBO2_Common_Kick_A_L/weapon.json"
         },
         {
           "$resource": "res://data/library/weapons/Reserved_primary_2/weapon.json",
@@ -1043,8 +999,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 5625.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_White_R"],
                 "displayIndex": 11.0
               },
@@ -1079,8 +1035,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 5625.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_White_L"],
                 "displayIndex": 1.0
               }
@@ -1126,8 +1082,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 5625.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_White_R"],
                 "displayIndex": 11.0
               },
@@ -1162,8 +1118,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 5625.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_White_L"],
                 "displayIndex": 1.0
               }
@@ -1957,51 +1913,7 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/GBO2_Common_Kick_A_L/weapon.json",
-            "overrides": {
-              "clip": "Common_Kick_A_L",
-              "combos": [
-                {
-                  "playOnFullBodyLayer": 0.0,
-                  "attackSoundVolume": 0.15,
-                  "effectStart": 0.0,
-                  "effectPlaybackSpeed": 1.0,
-                  "effectSkipSound": 0.0,
-                  "hitEffectSkipSound": 0.0,
-                  "hitFeedbackStrength": 1.0,
-                  "hitboxStartFrame": 7.0,
-                  "hitboxEndFrame": 23.0,
-                  "comboAcceptStart": 0.5,
-                  "comboHoldTime": 0.5,
-                  "partBreakMultiplierPercent": 100.0,
-                  "maxTargets": 2.0,
-                  "damageFalloffRate": 1.0,
-                  "additionalMovementStart": 0.0,
-                  "additionalMovementEnd": 0.25,
-                  "additionalMovementDirection": 0.0,
-                  "additionalMovementBaseDistance": 2.0,
-                  "additionalMovementMaxDistance": 4.0,
-                  "additionalMovementSpeedFactor": 0.15,
-                  "playBoostStartEffect": 0.0,
-                  "clip": "Common_Kick_A_L",
-                  "sourceWindup": 0.4,
-                  "hitStart": 0.4,
-                  "hitEnd": 0.7,
-                  "playbackRate": 1.0,
-                  "animationDuration": 1.6875,
-                  "strikes": 1.0,
-                  "beamDamage": 0.0,
-                  "shellDamage": 0.0,
-                  "cqbDamage": 5000.0,
-                  "dpDamage": 2000.0,
-                  "swingEffects": ["Cqb_Fire_2_Kick_White_L"],
-                  "displayIndex": 1.0
-                }
-              ],
-              "clashFinish": {
-                "clip": "Common_Melee_F"
-              }
-            }
+            "$resource": "res://data/library/weapons/GBO2_Common_Kick_A_L/weapon.json"
           },
           {
             "$resource": "res://data/library/weapons/Reserved_primary_2/weapon.json",
@@ -2083,8 +1995,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 5625.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_White_R"],
                   "displayIndex": 11.0
                 },
@@ -2119,8 +2031,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 5625.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_White_L"],
                   "displayIndex": 1.0
                 }
@@ -2166,8 +2078,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 5625.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_White_R"],
                   "displayIndex": 11.0
                 },
@@ -2202,8 +2114,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 5625.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_White_L"],
                   "displayIndex": 1.0
                 }

@@ -28,12 +28,15 @@ func refresh(actor, delta: float) -> void:
 		icon = load(file) if not file.is_empty() and ResourceLoader.exists(file) else null
 		flash = 0.0
 		cooling = false
-	var waiting: bool = not running and skills.cooldown > 0.0
+	var waiting: bool = not running and skills.cooldown != 0.0
 	# Show timer readiness even during a burst or hit stun. Neither restarts the timer.
 	var number := "OK"
 	var cover := 0.0
 	if running:
 		number = str(ceili(skills.remaining))
+	elif skills.cooldown < 0.0:
+		number = tr("维修")
+		cover = 1.0
 	elif waiting:
 		number = str(ceili(skills.cooldown))
 		cover = clampf(skills.cooldown / maxf(0.01, float(spec.get("cooldown", 30))), 0, 1)

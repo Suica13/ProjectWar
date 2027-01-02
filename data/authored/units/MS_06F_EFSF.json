@@ -743,8 +743,8 @@
           "groundHeight": 1.0,
           "boostFuelStartUse": 20.0,
           "boostFuelUsePerSecond": 10.0,
-          "boostRecoverSpeed": 25.0,
-          "boostOverHeatRecoverSpeed": 35.0,
+          "boostRecoverSpeed": 14.666666666666666,
+          "boostOverHeatRecoverSpeed": 22.0,
           "dpMax": 1000.0,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500.0,
@@ -913,8 +913,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 5625.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_White_R"],
                 "displayIndex": 11.0
               },
@@ -949,8 +949,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 5625.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_White_L"],
                 "displayIndex": 1.0
               }
@@ -1881,8 +1881,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 5625.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_White_R"],
                   "displayIndex": 11.0
                 },
@@ -1917,8 +1917,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 5625.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_White_L"],
                   "displayIndex": 1.0
                 }

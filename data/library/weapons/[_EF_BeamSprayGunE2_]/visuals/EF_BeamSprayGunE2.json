@@ -1,0 +1,21 @@
+{
+  "layer": {
+    "name": "EF_BeamSprayGunE2",
+    "texture": "EF_BeamSprayGunE2.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 1.0,
+    "rotation": 0.0,
+    "offset": {
+      "x": 0.0,
+      "y": 12.0
+    },
+    "visibleWhen": {
+      "kit": ["kit_0"],
+      "weaponDisplayIndex": 0.0,
+      "heldWeapon": ["EF_BeamSprayGunE2"]
+    },
+    "requiredParts": ["rightArm"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BeamSprayGunE2.png"
+}

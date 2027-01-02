@@ -8,7 +8,7 @@ namespace ProjectWar.Battle;
 public partial class WarWeaponController
 {
     private readonly record struct Burst(double[] Times, bool Immediate, bool Indexed, bool Charging);
-    private sealed record StandardGun(GDictionary Baseline, string Clip, double Duration, Restraint Conditions, bool Independent);
+    private sealed record StandardGun(GDictionary Baseline, string Clip, double Duration, Restraint Conditions, bool Independent, double ShootingSpeed);
 
     private static readonly Variant Guidance = "guidance_target", RoundIndex = "round_index",
         ChargeAge = "charge_elapsed", Station = "station";
@@ -20,7 +20,7 @@ public partial class WarWeaponController
     // and timings through Variant on every trigger. Rebuild this snapshot only
     // on first use, a slot replacement or an edit to those specific fields.
     private sealed record LaunchData(GodotObject Plan, int Revision, WarWeaponControllerBattery? Battery,
-        int[] Barrels, double[] Times, double Cooldown, double Charge, double Start, bool Wrist);
+        int[] Barrels, double[] Times, double Cooldown, double Charge, double Start, bool Wrist, double ShootingSpeed);
     private LaunchData?[] _launchData = [];
     private static readonly StringName RevisionKey = "launch_revision";
     private LaunchData Timing(int index)
@@ -33,7 +33,7 @@ public partial class WarWeaponController
         using var times = plan.Get("offsets");
         return _launchData[index] = new LaunchData(plan, revision, battery.AsGodotObject() as WarWeaponControllerBattery,
             barrels.AsInt32Array(), times.AsFloat64Array(), plan.Get("cooldown").AsDouble(), plan.Get("charge").AsDouble(),
-            plan.Get("artillery_start").AsDouble(), plan.Get("wrist").AsBool());
+            plan.Get("artillery_start").AsDouble(), plan.Get("wrist").AsBool(), plan.Get("shooting_speed").AsDouble());
     }
 
     private Burst[] _burst = [];
@@ -53,7 +53,7 @@ public partial class WarWeaponController
     }
 
     public void define_burst(int index, double[] times, bool immediate, bool standard,
-        string clip, double duration, bool independent)
+        string clip, double duration, bool independent, double shootingSpeed)
     {
         _burst[index] = new(times, immediate, _handling[index].FixedBarrels, _slots[index].Charge > 0);
         if (!standard) return;
@@ -63,7 +63,7 @@ public partial class WarWeaponController
         // shared with the source just as it is on a normal shallow-copy shot.
         using var entry = _activeSources[index];
         using var source = entry.AsGodotDictionary();
-        _standard[index] = new(source.Duplicate(), clip, duration, Inspect(source), independent);
+        _standard[index] = new(source.Duplicate(), clip, duration, Inspect(source), independent, shootingSpeed);
     }
 
     // Standard weapons need no script callback to start an animation or create
@@ -87,6 +87,7 @@ public partial class WarWeaponController
                 {
                     if (rig.attack_clip == "EnterPilot") _state.boarding = false;
                     rig.set_attack(gun.Clip, gun.Duration);
+                    rig.attack_rate = gun.ShootingSpeed;
                     rig.attack_time = 0;
                 }
                 Schedule(index, shot, -1, _burst[index], gun.Conditions, gun.Independent);

@@ -95,7 +95,7 @@ func check_modes(session, unit_id: String, kit: String):
 	var w = a.weapon_data(a.slot)
 	check(w.id == ("ZN_HeatHawk_AF_Charge" if axe else ID),label+" dedicated weapon")
 	if not w.has("meleeCharge"): return
-	var raw_damage := 11250.0 if axe else 12500.0
+	var raw_damage := 30000.0
 	var reach := (float(w.tuning.range)*1.35 + 32.0)*0.81
 	check(w.combos.size()==1 and w.clip==w.combos[0].clip and w.clashFinish.clip==w.clip,label+" single independent spin")
 	for mode in [1,2]:
@@ -121,12 +121,12 @@ func check_modes(session, unit_id: String, kit: String):
 		c.step(DT)
 		var stage = c.current_stage()
 		var hit = c.melee_payload
-		check(c.boost_lunge_multiplier()==1.75,label+" boost "+str(mode))
-		check(a.boost_heat==w.boostLungeHeat,label+" heat charged once")
-		check(stage.dpDamage==(1500 if mode==2 else 1125),label+" DP "+str(mode))
+		check(c.boost_lunge_multiplier()==2.125,label+" boost "+str(mode))
+		check(a.boost_heat==25 and w.boostLungeHeat==25,label+" heat charged once")
+		check(stage.dpDamage==(1750 if mode==2 else 1250),label+" DP "+str(mode))
 		var damage := 0.0
 		for amount in hit.damageComponents.values(): damage += amount
-		check(damage==raw_damage*(3.0 if mode==2 else 1.5),label+" damage "+str(mode))
+		check(damage==raw_damage*(2.0 if mode==2 else 1.0),label+" damage "+str(mode))
 		check(stage.clip==("Common_Dash_Hawk_Spin" if axe else "Common_Dash_Saber_Spin"),label+" release clip")
 		check(stage.sweepScale==1.2,label+" larger ribbon and contact radius")
 		for i in 23:
@@ -216,7 +216,7 @@ func run():
 	check(a.visual.current_pose==raised and not c.melee_active(),"held spin pose before release")
 	await advance(1,false)
 	check(c.current_stage()==regular and is_equal_approx(c.combo_age,regular.chargeReleaseTime),"partial release continues the held spin")
-	check(c.melee_payload.damage == 1.5 * source.damage and regular.dpDamage == 1.5 * source.combos[0].dpDamage,"partial spin has 1.5x A damage and DP")
+	check(c.melee_payload.damage == 30000 and regular.dpDamage == 1250,"partial spin uses high-output base damage and DP")
 	check(a.visual.current_pose==raised,"no jump on release")
 	await advance(17,false)
 	var base_damage = 100000-target.hp
@@ -248,7 +248,7 @@ func run():
 	check(is_equal_approx(loaded.animationDuration-regular.animationDuration,0.25) and loaded.hitEnd==regular.hitEnd,"extra backswing only")
 	check(is_equal_approx(loaded.returnRate*(loaded.animationDuration-loaded.hitEnd),regular.returnRate*(regular.animationDuration-regular.hitEnd)),"complete return pose")
 	var multiplier: float = source.meleeCharge.damageMultiplier
-	check(multiplier==2.0 and is_equal_approx(c.melee_payload.damage,3.0*source.damage) and loaded.dpDamage==2.0*source.combos[0].dpDamage,"full spin has 3x A damage and 2x A DP")
+	check(multiplier==2.0 and c.melee_payload.damage==60000 and loaded.dpDamage==1750,"full spin doubles high-output damage and raises DP to 1750")
 	await advance(2,false)
 	check(target.hp==100000 and a.visual.current_pose!=raised,"edge leaves the held pose before contact")
 	await advance(16,false)

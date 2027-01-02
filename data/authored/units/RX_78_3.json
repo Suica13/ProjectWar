@@ -106,7 +106,7 @@
           "name": "ビーム・ライフル装備"
         }
       },
-      "cost": 0,
+      "cost": 0.0,
       "boostSpeedDelta": 0.0,
       "turnSpeedDelta": 0.0,
       "unit": {
@@ -590,7 +590,7 @@
           "hp": 70000.0,
           "move": 7.0,
           "mobility": 140.0,
-          "cost": 1000.0,
+          "cost": 1200.0,
           "counterLimit": 1.0,
           "accuracy": 125.0,
           "partStructuralStrength": 125.0,
@@ -808,8 +808,8 @@
           "groundHeight": 1.0,
           "boostFuelStartUse": 20.0,
           "boostFuelUsePerSecond": 10.0,
-          "boostRecoverSpeed": 25.0,
-          "boostOverHeatRecoverSpeed": 35.0,
+          "boostRecoverSpeed": 20.666666666666668,
+          "boostOverHeatRecoverSpeed": 31.0,
           "dpMax": 1000.0,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500.0,
@@ -851,7 +851,12 @@
         "tackleGrade": 2.0,
         "boostCapacity": 155.0,
         "abilities": [
-          {"$resource":"res://data/library/abilities/ejection.json","overrides":{"targetUnit":"FF_X7"}},
+          {
+            "$resource": "res://data/library/abilities/ejection.json",
+            "overrides": {
+              "targetUnit": "FF_X7"
+            }
+          },
           {
             "$resource": "res://data/library/abilities/tackle_72.json"
           },
@@ -1551,7 +1556,11 @@
             "moveRotateSpeed": 255.0,
             "boostRotateSpeed": 255.0
           },
-          "boostCapacity": 160.0
+          "boostCapacity": 160.0,
+          "duel": {
+            "boostRecoverSpeed": 21.333333333333332,
+            "boostOverHeatRecoverSpeed": 32.0
+          }
         },
         "weapons": [
           {

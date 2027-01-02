@@ -261,7 +261,7 @@ public partial class WarUnitState
             return true;
         }
         if (clash.Count == 0) return false;
-        skill_cooldown = Decay(skill_cooldown, delta);
+        if (skill_cooldown > 0) skill_cooldown = Decay(skill_cooldown, delta);
         StepSystem(delta, false);
         resolve_height(delta);
         return true;

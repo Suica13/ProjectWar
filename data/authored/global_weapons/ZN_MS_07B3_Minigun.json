@@ -5,9 +5,9 @@
     "fire": "rotary",
     "impact": "machine"
   },
-  "ammoCapacity": 50,
+  "ammoCapacity": 50.0,
   "tuning": {
-    "magazine": 50,
+    "magazine": 50.0,
     "interval": 0.075
   },
   "reserveAmmo": 250.0

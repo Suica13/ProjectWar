@@ -33,7 +33,7 @@ public partial class WarMotorKernel : RefCounted
     internal bool IsTank { get; private set; }
     internal bool Flies => _aircraft || _ship;
     internal double CruiseHeight { get; private set; }
-    private double _startupBonus, _flightBoostBonus, _capacity, _startCost, _consumption, _recovery, _overheatRecovery, _inertia;
+    private double _panelBoostScale, _startupBonus, _flightBoostBonus, _capacity, _startCost, _consumption, _recovery, _overheatRecovery, _inertia;
 
     private static readonly Variant BoostLunge = "boost_lunge";
     private const double Degrees = Math.PI / 180;
@@ -102,13 +102,14 @@ public partial class WarMotorKernel : RefCounted
         IsTank = tank;
         CruiseHeight = Number(vehicle, "flightHeight", 30);
         _allowed = !tank || id is "RX_75" or "RX_75R";
-        bool forced = false, hover = false;
+        int injectionLevel = 0;
+        bool hover = false;
         using var abilities = ListOf(unit, "abilities");
         foreach (var row in abilities)
         {
             using var spec = row.AsGodotDictionary();
             string tag = Text(spec, "id");
-            forced |= tag == "forced_injection";
+            if (tag == "forced_injection") injectionLevel = WarUnitState.SkillLevel(spec);
             hover |= tag == "hover_movement";
         }
         _hover = hover && !mounted;
@@ -134,7 +135,7 @@ public partial class WarMotorKernel : RefCounted
         motor.Set("boost_allowed", _allowed);
         motor.Set("hover", _hover);
         motor.Set("hover_skirt", skirt);
-        motor.Set("forced_injection", forced);
+        motor.Set("forced_injection", injectionLevel > 0);
 
         var lost = WarUnitState.PartLoss(broken);
         double walk = lost.Walk, turn = lost.Turn, thrust = lost.Thrust;
@@ -158,9 +159,10 @@ public partial class WarMotorKernel : RefCounted
         _capacity = Number(unit, "boostCapacity", 100);
         _startCost = Number(duel, "boostFuelStartUse", 20);
         _consumption = Number(duel, "boostFuelUsePerSecond", 10);
-        _recovery = Number(duel, "boostRecoverSpeed", 25) * thrust;
-        _overheatRecovery = Number(duel, "boostOverHeatRecoverSpeed", 35) * thrust;
-        _startupBonus = (forced ? 75 : 50) * panelScale * thrust;
+        _recovery = Number(duel, "boostRecoverSpeed", _capacity / 7.5) * thrust;
+        _overheatRecovery = Number(duel, "boostOverHeatRecoverSpeed", _capacity / 5) * thrust;
+        _panelBoostScale = mounted ? 0 : panelScale * thrust;
+        _startupBonus = (50 + 50 * injectionLevel) * panelScale * thrust;
         _flightBoostBonus = 50 * panelScale * thrust;
         _launchFromRest = mobility.TryGetValue("boostStartForceFromRest", out var rest) && rest.AsBool();
         _accel = Math.Max(0, Number(mobility, "boostStartForceAccelerationTime", 0));

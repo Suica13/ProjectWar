@@ -63,7 +63,7 @@ public partial class WarUnitState : RefCounted
         double cooldown, double hp, double minimum, double stun, double entryTime,
         bool locked, bool melee, bool burst)
     {
-        bool ready = ejection ? !active || fullBoost : !active && cooldown <= 0;
+        bool ready = ejection ? !active || fullBoost : !active && cooldown == 0;
         return ready && hp > minimum && stun <= 0 && entryTime <= 0 && !locked && !melee && !burst;
     }
 

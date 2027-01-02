@@ -63,7 +63,7 @@
     "texture": "res://assets/projectiles/Missile_13.png",
     "scale": 0.5,
     "speed": 25,
-    "forwardOffset": -5,
+    "forwardOffset": 0,
     "rotation": 0,
     "homingTurnRate": 2.8,
     "trail": {
@@ -80,7 +80,8 @@
     "hp": 100,
     "groundTarget": false,
     "trackingSeconds": 2,
-    "interceptedBy": ["melee", "vulcan"]
+    "interceptedBy": ["melee", "vulcan"],
+    "clipAtMuzzle": true
   },
   "requiredParts": [],
   "muzzle": {
@@ -88,43 +89,29 @@
       {
         "bone": "Body",
         "offset": {
-          "x": 7,
-          "y": -30
+          "x": 8,
+          "y": 5
         }
       },
       {
         "bone": "Body",
         "offset": {
-          "x": -7,
-          "y": -30
+          "x": -8,
+          "y": 5
         }
       },
       {
         "bone": "Body",
         "offset": {
-          "x": 10,
-          "y": 0
+          "x": 3,
+          "y": 5
         }
       },
       {
         "bone": "Body",
         "offset": {
-          "x": -10,
-          "y": 0
-        }
-      },
-      {
-        "bone": "Body",
-        "offset": {
-          "x": 20,
-          "y": -5
-        }
-      },
-      {
-        "bone": "Body",
-        "offset": {
-          "x": -20,
-          "y": -5
+          "x": -3,
+          "y": 5
         }
       }
     ]
@@ -162,35 +149,35 @@
       },
       {
         "time": 0.3,
-        "barrel": 4
-      },
-      {
-        "time": 0.375,
-        "barrel": 5
-      },
-      {
-        "time": 0.45,
         "barrel": 0
       },
       {
-        "time": 0.525,
+        "time": 0.375,
         "barrel": 1
       },
       {
-        "time": 0.6,
+        "time": 0.45,
         "barrel": 2
       },
       {
-        "time": 0.675,
+        "time": 0.525,
         "barrel": 3
       },
       {
+        "time": 0.6,
+        "barrel": 0
+      },
+      {
+        "time": 0.675,
+        "barrel": 1
+      },
+      {
         "time": 0.75,
-        "barrel": 4
+        "barrel": 2
       },
       {
         "time": 0.825,
-        "barrel": 5
+        "barrel": 3
       },
       {
         "time": 0.9,
@@ -210,35 +197,35 @@
       },
       {
         "time": 1.2,
-        "barrel": 4
-      },
-      {
-        "time": 1.275,
-        "barrel": 5
-      },
-      {
-        "time": 1.35,
         "barrel": 0
       },
       {
-        "time": 1.425,
+        "time": 1.275,
         "barrel": 1
       },
       {
-        "time": 1.5,
+        "time": 1.35,
         "barrel": 2
       },
       {
-        "time": 1.575,
+        "time": 1.425,
         "barrel": 3
       },
       {
+        "time": 1.5,
+        "barrel": 0
+      },
+      {
+        "time": 1.575,
+        "barrel": 1
+      },
+      {
         "time": 1.65,
-        "barrel": 4
+        "barrel": 2
       },
       {
         "time": 1.725,
-        "barrel": 5
+        "barrel": 3
       }
     ]
   },
@@ -273,5 +260,6 @@
     "shot": "missile",
     "fire": "missile",
     "impact": "missile"
-  }
+  },
+  "calibratedMuzzle": true
 }

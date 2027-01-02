@@ -234,7 +234,8 @@ public partial class WarWeaponController : RefCounted
     // including after a correction that skips the local wind-up.
     private readonly record struct Strike(double Start, double End, double Chain,
         double Duration, double Raise, double MoveStart, double MoveEnd,
-        double Distance, double Angle, double BoostEnd, double Multiplier, SwingClock Playback);
+        double Distance, double Angle, double BoostEnd, double Multiplier, SwingClock Playback, bool Protected,
+        double SpinOffset, double SpinRate);
 
     // An attack has a gameplay window and a source clip. Sample the very
     // same time for a hit query, a full rig and a distant instanced rig.
@@ -256,21 +257,47 @@ public partial class WarWeaponController : RefCounted
         }
     }
 
+    // A replica can draw several frames between network samples. Extrapolate
+    // only its pose, never the hit window, contact serial, cooldown or AI.
+    private long _drawSerial;
+    private int _drawCombo = -1, _drawSlot;
+    private double _drawAge;
+    private bool SameDrawStrike => _drawCombo >= 0 && combo == _drawCombo &&
+        serial == _drawSerial && combo_slot == _drawSlot;
+    public double visual_swing_age => SameDrawStrike ? Math.Max(combo_age, _drawAge) : combo_age;
+
+    internal void AdvanceSwingPose(double delta, bool remote)
+    {
+        if (!remote || combo < 0)
+        {
+            _drawCombo = -1;
+            return;
+        }
+        double duration = special_stage.Count > 0 ? Number(special_stage, "animationDuration", 1.2)
+            : HasStrike(combo_slot, combo) ? _strikes[combo_slot][combo].Duration : combo_age;
+        double age = SameDrawStrike ? Math.Max(_drawAge + delta, combo_age) : combo_age;
+        _drawAge = Math.Min(age, Math.Min(duration, combo_age + .15));
+        _drawSerial = serial;
+        _drawCombo = combo;
+        _drawSlot = combo_slot;
+    }
+
     public double swing_time()
     {
-        if (special_stage.Count != 0) return SwingClock.Compile(special_stage).Sample(combo_age);
-        return HasStrike(combo_slot, combo) ? _strikes[combo_slot][combo].Playback.Sample(combo_age) : combo_age;
+        double age = visual_swing_age;
+        if (special_stage.Count != 0) return SwingClock.Compile(special_stage).Sample(age);
+        return HasStrike(combo_slot, combo) ? _strikes[combo_slot][combo].Playback.Sample(age) : age;
     }
 
     internal bool CanSampleSwing => HasStrike(combo_slot, combo) && special_stage.Count == 0 &&
-        combo_age >= _strikes[combo_slot][combo].Raise;
+        visual_swing_age >= _strikes[combo_slot][combo].Raise;
     private Strike[][] _strikes = [];
 
     private static double Number(GDictionary source, Variant key, double defaultValue) =>
         source.TryGetValue(key, out var value) ? value.AsDouble() : defaultValue;
 
     public void define_melee(int index, GArray stages, GDictionary full, GDictionary ordinary,
-        double boostDuration, double defaultPercent)
+        double boostDuration, double defaultPercent, double speed)
     {
         int count = stages.Count;
         var set = new Strike[count + (ordinary.Count == 0 ? 0 : 2)];
@@ -278,18 +305,21 @@ public partial class WarWeaponController : RefCounted
         {
             using var normal = i < count ? stages[i].AsGodotDictionary() : null;
             var stage = normal ?? (i == count ? full : ordinary);
-            double end = Number(stage, "additionalMovementEnd", 0.24);
+            double end = Number(stage, "additionalMovementEnd", 0.24 / speed);
             double startHit = Number(stage, "hitStart", 0.24);
             double chain = i + 1 < count && !stage.ContainsKey("chargeReleaseTime")
-                ? Number(stage, "hitEnd", 0.4) + 0.08 : double.PositiveInfinity;
-            set[i] = new Strike(startHit, Number(stage, "hitEnd", 0.44), chain,
+                ? Number(stage, "hitEnd", 0.4) + 0.08 / speed : double.PositiveInfinity;
+            double spin = Number(stage, "spinDegrees", 0) * Math.PI / 180;
+            double duration = Math.Max(.001, Number(stage, "spinDuration", .36));
+            set[i] = new Strike(startHit, spin != 0 ? startHit + duration : Number(stage, "hitEnd", 0.44), chain,
                 Number(stage, "animationDuration", 1.2), Number(stage, "chargeReleaseTime", 0),
                 Number(stage, "additionalMovementStart", 0), Number(stage, "additionalMovementEnd", 0),
                 Number(stage, "additionalMovementBaseDistance", 0) * 26,
                 Number(stage, "additionalMovementDirection", 0) * (Math.PI / 180),
-                double.IsNaN(boostDuration) ? Math.Min(end, startHit) : boostDuration,
+                double.IsNaN(boostDuration) ? Math.Min(end, startHit) : boostDuration / speed,
                 1 + Number(stage, "boostLungeSpeedPercent", defaultPercent) / 100.0,
-                SwingClock.Compile(stage));
+                SwingClock.Compile(stage), Flag(stage, "chargedMelee") || Flag(stage, "resistsClashAndTackle"),
+                Number(stage, "spinOffsetDegrees", 145) * Math.PI / 180, spin / duration);
         }
         _strikes[index] = set;
     }
@@ -297,10 +327,16 @@ public partial class WarWeaponController : RefCounted
     private bool HasStrike(int slot, int stage) =>
         (uint)slot < (uint)_strikes.Length && _strikes[slot] is { } set && (uint)stage < (uint)set.Length;
 
+    // Replicas know the combo index even if they never played the wind-up.
+    // Holding charge or using a special finisher does not protect a strike.
+    internal bool ProtectedSwing => HasStrike(combo_slot, combo) && _strikes[combo_slot][combo].Protected &&
+        special_stage.Count == 0;
+
     // Bit 0 = contact, bit 1 = buffered combo, bit 2 = recovery.
-    private static int StrikeActions(double age, double start, double end, double duration, double chain)
+    private static int StrikeActions(double previous, double age, double start, double end, double duration, double chain)
     {
-        int result = age >= start && age <= end ? 1 : 0;
+        // A fast, short strike may cross its entire contact window in a single tick.
+        int result = age >= start && (age <= end || previous < start) ? 1 : 0;
         if (age >= chain) return result | 2;
         return age >= duration ? result | 4 : result;
     }
@@ -348,9 +384,12 @@ public partial class WarWeaponController : RefCounted
     // Compile one burst at loadout time. The active queue stays in the scene:
     // remote takeover can replace a whole job or its payload between shots.
     public GArray compile_sequence(int count, double interval, double windup, double recovery,
-        double cadence, GArray schedule, int mounts, bool mortar, double channel)
+        double cadence, GArray schedule, int mounts, bool mortar, double channel, double shootingSpeed)
     {
+        // Cadence and the burst lockout are authored in real seconds. Only
+        // shift the clip's release point, keeping subsequent shots spaced.
         double cooldown = Math.Max(0.01, Math.Max(cadence, windup + (count - 1) * interval + recovery));
+        windup /= shootingSpeed;
         double lead = 0;
         if (mortar)
         {

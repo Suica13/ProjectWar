@@ -4,10 +4,10 @@
   "type": "melee",
   "slot": "primary",
   "clip": "EF_SHM_Throw",
-  "damagePerShot": 30000,
+  "damagePerShot": 20000,
   "damageComponents": {
-    "melee": 15000,
-    "meleeShell": 15000
+    "melee": 10000,
+    "meleeShell": 10000
   },
   "partBreakModifier": 1.5,
   "hitEffect": "Cqb_Hit_1",
@@ -23,8 +23,8 @@
   },
   "category": "melee",
   "nativePayload": {
-    "CqbDamage": 6000,
-    "CqbShellDamage": 6000,
+    "CqbDamage": 10000,
+    "CqbShellDamage": 10000,
     "DpDamage": 1000,
     "PartBreakModifier": 1.5,
     "CockpitBreakModifier": 1,
@@ -111,12 +111,12 @@
   "damageProfile": {
     "direct": {
       "components": {
-        "melee": 15000,
-        "meleeShell": 15000
+        "melee": 10000,
+        "meleeShell": 10000
       },
       "dp": 1000
     }
   },
   "continuousFirePose": false,
-  "damage": 30000
+  "damage": 20000
 }

@@ -38,5 +38,31 @@ func run():
  check(row.get_node("Status").modulate==Color("9aeecc"),"host color is unchanged")
  b.set_ready(true)
  check(await until(func():return guest_label.text=="✓ 已准备" and guest_label.modulate==Color("9aeecc")),"readiness change clears yellow text")
+ var newcomer=load("res://scripts/network/lobby_client.gd").new();root.add_child(newcomer)
+ newcomer.connect_server(endpoint,"Relief")
+ for team in 2:page.team_column(team).get_node("Head/Fill").pressed.emit()
+ var full=await until(func():return newcomer.state=="connected" and a.room.members.size()==int(a.room.capacity))
+ check(full,"both teams fill before a player takes over an AI")
+ if full:
+  var last=a.room.members.size()-1
+  newcomer.join_room(int(a.room.id),0,1)
+  var joined=await until(func():return int(a.room.members[last].id)==newcomer.peer_id and not newcomer.room.is_empty())
+  check(joined,"B replacement retains the final network seat")
+  if joined:
+   var blue=page.team_column(0)
+   var red=page.team_column(1)
+   var name_path="Seats/Seat1/Margin/Row/Info/Name"
+   check(red.get_node(name_path).text=="Relief" and guest_label.text=="✓ 已准备","B shows both humans first and keeps the original guest first")
+   newcomer.set_team(0)
+   check(await until(func():return blue.get_node(name_path).text=="Relief"),"A displays a late team swap directly under the host")
+   check(int(a.room.members[last].id)==newcomer.peer_id and red.get_node(name_path).text.begins_with("AI-"),"network order preserved and B row refreshed")
+   blue.get_node("Pagination/Next").pressed.emit()
+   var bot_name=blue.get_node("Seats/Seat0/Margin/Row/Info/Name").text
+   blue.get_node("Seats/Seat0/Margin/Row/Remove").pressed.emit()
+   check(await until(func():return not a.room.members.any(func(m):return m.name==bot_name)),"page two removes exactly the displayed AI")
+   blue.get_node("Pagination/Previous").pressed.emit()
+   blue.get_node("Seats/Seat1/Margin/Row/Remove").pressed.emit()
+   check(await until(func():return newcomer.room.is_empty() and a.room.members.size()==int(a.room.capacity)-2),"kick targets the displayed human instead of a bot")
+ newcomer.disconnect_server();newcomer.queue_free()
  a.disconnect_server();b.disconnect_server();page.queue_free();b.queue_free();server.queue_free();await process_frame
  print("ROOM PING failures=",failures);quit(failures)

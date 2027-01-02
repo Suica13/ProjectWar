@@ -88,6 +88,9 @@ func run():
 	editor.load_unit("RX_80PR")
 	picker.item_selected.emit(1)
 	var standard_count=editor.base_variant().weapons.size()
+	# Restore the main/sub swap from the form selector test above.
+	if editor.variant().weapons[editor.variant().main_slots[0]].id!="EF_BeamSaber_Double_AALDF":
+		check(editor.swap_slots("default_main",0,"default_secondary",0),"restore form slots")
 	editor.slot_context={"defaults":"default_main","index":1}
 	editor.slot_selected={"ZN_MS_14JG_BMG_Sniper":true}
 	editor.apply_slot()
@@ -96,7 +99,17 @@ func run():
 	picker.item_selected.emit(1)
 	var modified=editor.preview_model()
 	check(modified.weapons[modified.main_slots[1]].id=="ZN_MS_14JG_BMG_Sniper","system weapon replacement persists")
+	check(modified.weapons[modified.main_slots[0]].id=="EF_BeamSaber_Double_AALDF","HADES keeps the dual sabers when editing the rifle")
 	if OS.get_environment("PW_EXPORT_FORM_TEST")=="1":
+		var path = "user://form-test-saved.json"
+		check(Store.save(path,editor.documents.RX_80PR)==OK,"save alternate loadout")
+		var saved = Store.read(path)
+		var kit = saved.variants[editor.kit_index]
+		var skill = kit.unit.abilities.filter(func(s):return s.id=="HADES")[0]
+		var after = Builder.build(Forms.apply(kit,skill.form),{})
+		check(kit.weapons.size()==standard_count and kit.weapons[kit.main_slots[1]].id!="ZN_MS_14JG_BMG_Sniper","normal armament unchanged after save")
+		check(after.weapons[after.main_slots[1]].id=="ZN_MS_14JG_BMG_Sniper" and after.weapons[after.main_slots[0]].id=="EF_BeamSaber_Double_AALDF","reopen distinct system weapons")
+		check(after.unit.layers.any(func(l):return not l.get("hidden",false) and "EF_BeamSaber_Double_AALDF" in l.get("equipmentOwners",[])),"reopen active dual blade visuals")
 		var out=FileAccess.open("user://form-test-RX_80PR.json",FileAccess.WRITE)
 		out.store_string(JSON.stringify(editor.documents.RX_80PR,"",false,true))
 		out.close()

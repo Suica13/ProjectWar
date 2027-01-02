@@ -41,9 +41,9 @@ class MeteredShots extends "res://scripts/components/projectile_system.gd":
 		super.melee(actor, direction, weapon)
 		totals.swing += Time.get_ticks_usec() - t
 
-	func _intercept_melee(team: int, origin: Vector2, reach: float) -> void:
+	func _intercept_melee(team: int, origin: Vector2, reach: float, direction := Vector2.ZERO, half_arc := -1.0) -> void:
 		var t := Time.get_ticks_usec()
-		super._intercept_melee(team, origin, reach)
+		super._intercept_melee(team, origin, reach, direction, half_arc)
 		totals.interception += Time.get_ticks_usec() - t
 
 	func impact(record, victim, source: Vector2, expired_in_clear_space := false) -> void:

@@ -701,8 +701,8 @@
         "abilities": [],
         "wip": false,
         "duel": {
-          "boostRecoverSpeed": 25.0,
-          "boostOverHeatRecoverSpeed": 35.0,
+          "boostRecoverSpeed": 14.666666666666666,
+          "boostOverHeatRecoverSpeed": 22.0,
           "dpMax": 1000.0,
           "boostFuelStartUse": 20.0
         },

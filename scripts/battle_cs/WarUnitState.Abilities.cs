@@ -10,6 +10,22 @@ public partial class WarUnitState
     private static readonly StringName LaunchAbility = "_launch_ability", ActorConfig = "config";
     private GDictionary _primary = null!, _boostSpec = null!, _ejectSpec = null!;
     private double _rollCost;
+    private int _rollLevel, _tackleLevel, _armorLevel, _comboLevel;
+    internal double BoostSpeedBonus { get; private set; }
+
+    internal static int SkillLevel(GDictionary spec)
+        => System.Math.Clamp((int)Setting(spec, "level", 1), 1, 3);
+
+    private static int PassiveLevel(GDictionary skills, string id)
+    {
+        if (!skills.TryGetValue(id, out var value)) return 0;
+        using var spec = value.AsGodotDictionary();
+        return SkillLevel(spec);
+    }
+
+    internal static double ManeuverCost(int level, double baseCost) => level >= 2 ? 100 : baseCost;
+    // Mounted tackles use the carrier's skill, even when the pilot has no tackle.
+    private int TackleLevel => mount_info.Count == 0 ? _tackleLevel : WarMeleeController.TackleLevel(mount_info);
 
     private static double Setting(GDictionary d, string key, double fallback = 0)
         => d.TryGetValue(key, out var v) ? v.AsDouble() : fallback;
@@ -25,7 +41,11 @@ public partial class WarUnitState
         _primary = primary;
         _boostSpec = boost;
         _ejectSpec = eject;
-        _rollCost = evasionCost;
+        _rollLevel = PassiveLevel(passives, "emergency_evasion");
+        _tackleLevel = PassiveLevel(passives, "tackle");
+        _armorLevel = PassiveLevel(passives, "assault_armor");
+        _comboLevel = PassiveLevel(passives, "melee_combo_control");
+        _rollCost = ManeuverCost(_rollLevel, evasionCost);
         has_ejection = eject.Count != 0;
         has_actions = has_ejection || primary.Count != 0 || boost.Count != 0 || _canFly ||
             _canTransform || passives.ContainsKey(EvadeTag);
@@ -34,6 +54,7 @@ public partial class WarUnitState
     public void set_system_spec(GDictionary spec)
     {
         current_system = spec;
+        BoostSpeedBonus = Setting(spec, "boostSpeedBonus");
         bind_system(spec.Count != 0, Label(spec, "id") == "EXAM", Label(spec, "type"),
             spec.ContainsKey("selfDestruct"), Setting(spec, "hpDrain"), Setting(spec, "stopHp", 0.1),
             Setting(spec, "boostConsumptionMultiplier", 1), Setting(spec, "boostRecoveryMultiplier", 1),

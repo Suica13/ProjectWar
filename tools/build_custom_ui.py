@@ -11,7 +11,7 @@ static func movement(u: Dictionary) -> Array:
  return [float(m.get("moveSpeed", s.get("walkSpeed", 0))) * scale, maxf(0, float(m.get("boostSpeed", s.get("boostSpeed", 0))) * scale + float(u.get("equipmentBoostSpeedPenalty", 0))), maxf(0, float(m.get("moveRotateSpeed", rad_to_deg(float(s.get("turnSpeed", 0))))) + float(u.get("equipmentTurnSpeedPenalty", 0))), maxf(0, float(m.get("boostRotateSpeed", rad_to_deg(float(s.get("turnSpeed", 0))))) + float(u.get("equipmentTurnSpeedPenalty", 0)))]
 static func performance(model: Dictionary) -> Array:
  var u: Dictionary = model.unit; var speed := movement(u); var duel: Dictionary = u.get("duel", {})
- return [["耐久", u.stats.hp, 100000, ""], ["EN", u.stats.en, 3000, ""], ["盾牌耐久", u.get("shield", {}).get("hp", 0), 20000, ""], ["DP 上限", duel.get("dpMax", 1000), 2000, ""], ["步行速度", round(speed[0]), 600, ""], ["推进速度", round(speed[1]), 600, ""], ["费用", model.cost, 1000, ""], ["步行转向", round(speed[2]), 360, "°/秒"], ["推进转向", round(speed[3]), 360, "°/秒"], ["推进器容量", u.get("boostCapacity", 100), 200, ""], ["推进消耗", duel.get("boostFuelUsePerSecond", 10), 100, "/秒"], ["推进恢复", duel.get("boostRecoverSpeed", 25), 100, "/秒"], ["过热恢复", duel.get("boostOverHeatRecoverSpeed", 35), 100, "/秒"]]
+ return [["耐久", u.stats.hp, 100000, ""], ["EN", u.stats.en, 3000, ""], ["盾牌耐久", u.get("shield", {}).get("hp", 0), 20000, ""], ["DP 上限", duel.get("dpMax", 1000), 2000, ""], ["步行速度", round(speed[0]), 600, ""], ["推进速度", round(speed[1]), 600, ""], ["费用", model.cost, 1000, ""], ["步行转向", round(speed[2]), 360, "°/秒"], ["推进转向", round(speed[3]), 360, "°/秒"], ["推进器容量", u.get("boostCapacity", 100), 200, ""], ["推进消耗", duel.get("boostFuelUsePerSecond", 10), 100, "/秒"], ["推进恢复", duel.get("boostRecoverSpeed", float(u.get("boostCapacity", 100)) / 7.5), 100, "/秒"], ["过热恢复", duel.get("boostOverHeatRecoverSpeed", float(u.get("boostCapacity", 100)) / 5.0), 100, "/秒"]]
 static func bonuses(u: Dictionary) -> Array:
  var rows: Array = []
  for pair in [["shooting", "射击加成"], ["melee", "格斗加成"], ["beam", "光束加成"], ["shell", "实弹加成"]]: rows.append([pair[1], u.get("attackBonuses", {}).get(pair[0], 0), 100, "%"])
@@ -26,7 +26,7 @@ static func axes(u: Dictionary) -> Array:
  var speed := movement(u); var attack: Dictionary = u.get("attackBonuses", {}); var percent := 0.0; var flat := 0.0
  for key in ["shell", "beam", "melee", "dp"]:
   percent += float(u.get("defenses", {}).get(key, {}).get("percent", 0)); flat += float(u.get("defenses", {}).get(key, {}).get("flat", 0))
- return [[[u.stats.hp, 0.8], [u.get("shield", {}).get("hp", 0), 0.2]], [[speed[0], 0.65], [speed[2], 0.35]], [[100 + float(attack.get("shooting", 0)), 0.35], [100 + float(attack.get("beam", 0)), 0.075], [100 + float(attack.get("shell", 0)), 0.075], [100 + float(attack.get("melee", 0)), 0.5]], [[u.stats.en, 1.0]], [[percent, 0.7], [flat, 0.3]], [[speed[1], 0.4], [u.get("boostCapacity", 100), 0.4], [u.get("duel", {}).get("boostRecoverSpeed", 25), 0.2]]]
+ return [[[u.stats.hp, 0.8], [u.get("shield", {}).get("hp", 0), 0.2]], [[speed[0], 0.65], [speed[2], 0.35]], [[100 + float(attack.get("shooting", 0)), 0.35], [100 + float(attack.get("beam", 0)), 0.075], [100 + float(attack.get("shell", 0)), 0.075], [100 + float(attack.get("melee", 0)), 0.5]], [[u.stats.en, 1.0]], [[percent, 0.7], [flat, 0.3]], [[speed[1], 0.4], [u.get("boostCapacity", 100), 0.4], [u.get("duel", {}).get("boostRecoverSpeed", float(u.get("boostCapacity", 100)) / 7.5), 0.2]]]
 static func ratings(u: Dictionary) -> Array:
  var baseline := axes(menu_data().reference); var values := axes(u); var result: Array = []
  for i in range(6):
@@ -160,6 +160,10 @@ func _weapon_stats(grid, w: Dictionary, entry: Dictionary):
  W.stat(grid, "推进速度修正", w.get("boostSpeedPenalty", 0)); W.stat(grid, "普通 / 推进转向修正", str(w.get("turnSpeedPenalty", 0)) + "°/秒")
  W.stat(grid, "装备槽位", ("副武器 Q / Tab" if entry.key == "secondary_slots" else "主武器 %d" % (entry.place + 1))); W.stat(grid, "费用增加量", "+%s" % w.get("costIncrement", 0))
  var tuning: Dictionary = w.get("tuning", {})
+ var melee: bool = not w.get("combos", []).is_empty()
+ var speed := float(w.get("meleeSpeed" if melee else "shootingSpeed", 1.0))
+ if melee: speed *= preload("res://scripts/core/unit_balance.gd").melee_speed_multiplier(model.unit)
+ W.stat(grid, "格斗速度系数" if melee else "射击速度系数", W.number(speed) + "×")
  for pair in [["interval", "射击间隔"], ["range", "射程"], ["speed", "弹速"], ["reload", "换弹时间"]]:
   if tuning.has(pair[0]): W.stat(grid, pair[1], tuning[pair[0]])
  if w.get("energyMode", "") == "heat":
@@ -183,7 +187,8 @@ func _weapon_stats(grid, w: Dictionary, entry: Dictionary):
  if w.get("category", "") == "missile": W.stat(grid, "导弹耐久", w.get("projectile", {}).get("hp", 100))
  if w.get("type", "") == "melee":
   W.stat(grid, "格斗段数", maxi(1, w.get("combos", []).size()))
-  W.stat(grid, "首段推进格斗提速", "+%s%%" % w.get("boostLungeSpeedPercent", 50)); W.stat(grid, "首段额外热量", w.get("boostLungeHeat", 10))
+  W.stat(grid, "首段推进格斗提速", "+%s%%" % W.number(w.get("boostLungeSpeedPercent", 112.5 if w.has("meleeCharge") else 75)))
+  W.stat(grid, "首段额外热量", w.get("boostLungeHeat", 25))
  for pair in [["lungeDistance", "突进距离"], ["lungeDuration", "突进时间"], ["halfAngleDegrees", "攻击半角"]]:
   if w.get("meleeMotion", {}).has(pair[0]): W.stat(grid, pair[1], w.meleeMotion[pair[0]])
  if w.get("counter", {}).get("enabled", false):

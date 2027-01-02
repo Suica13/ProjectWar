@@ -7,12 +7,29 @@ public partial class WarProjectileQuery
 {
     private double[] _launches = new double[17];
 
-    public double stream_turn(double bearing, Vector2 muzzle, Vector2 aim,
-        double rate, double previous, double age, double stop)
+    // X is the muzzle heading in radians, Y is its angular velocity in rad/s.
+    // Keep these per emitter so concurrent beams cannot transfer momentum.
+    public Vector2 stream_turn(double bearing, Vector2 muzzle, Vector2 aim,
+        double rate, double previous, double age, double stop, double velocity, double rampSeconds)
     {
         double dt = Math.Clamp(age, 0, stop) - Math.Max(previous, 0);
-        if (dt <= 0 || rate <= 0 || aim == Vector2.Zero) return bearing;
-        return Mathf.RotateToward(bearing, muzzle.AngleToPoint(aim), rate * (Math.PI / 180) * dt);
+        if (dt <= 0 || rate <= 0) return new((float)bearing, 0);
+        double goal = aim == Vector2.Zero || aim == muzzle ? bearing : muzzle.AngleToPoint(aim);
+        double limit = rate * (Math.PI / 180);
+        if (rampSeconds <= 0) return new((float)Mathf.RotateToward(bearing, goal, limit * dt), 0);
+
+        // Start braking when the remaining angle reaches the stopping distance.
+        // Reversing the aim must coast through zero before turning the other way.
+        double gap = Mathf.AngleDifference(bearing, goal);
+        double acceleration = limit / rampSeconds;
+        double brakeSpeed = Math.Sqrt(2 * acceleration * Math.Abs(gap));
+        double desired = Math.CopySign(Math.Min(limit, brakeSpeed), gap);
+        double next = Mathf.MoveToward(velocity, desired, acceleration * dt);
+        double ramp = Math.Abs(next - velocity) / acceleration;
+        double travel = next * dt + (velocity - next) * ramp * 0.5;
+        if (Math.Abs(next) <= 2 * acceleration * dt && gap * travel >= 0 && Math.Abs(travel) >= Math.Abs(gap))
+            return new((float)(bearing + gap), 0);
+        return new((float)(bearing + travel), (float)next);
     }
 
     // A launch freezes its muzzle and direction. Interpolate *only* between

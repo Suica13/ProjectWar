@@ -1,7 +1,8 @@
 {
   "id": "assault_armor",
   "type": "passive",
+  "level": 1,
   "name": "突击装甲",
   "icon": "res://assets/ui/abilities/AssaultArmor.png",
-  "description": "推进器移动时，最终 DP 伤害减少 25%。"
+  "description": "推进中，DP 伤害减少25%。"
 }

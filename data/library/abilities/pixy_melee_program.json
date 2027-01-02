@@ -1,0 +1,8 @@
+{
+  "id": "pixy_melee_program",
+  "type": "passive",
+  "name": "特制格斗程式(精灵高达)",
+  "icon": "res://assets/ui/abilities/CqbPostureControl.png",
+  "meleeSpeedMultiplier": 1.5,
+  "description": "格斗速度提高 50%，缩短前摇、挥击、收招和冷却时间。"
+}

@@ -6,7 +6,7 @@ namespace ProjectWar.Battle;
 
 public partial class WarUnitState
 {
-    internal bool WantsSystem => hp < maximum_hp * 0.65 && skill_cooldown <= 0 && !active_system &&
+    internal bool WantsSystem => hp < maximum_hp * 0.65 && skill_cooldown == 0 && !active_system &&
         _primary.Count > 0 && visible_system(_primary) && hp > maximum_hp * Setting(_primary, "minHp");
     internal bool WantsExit => has_ejection && hp > 0 && hp < maximum_hp * 0.25 && mount_info.Count == 0;
 }

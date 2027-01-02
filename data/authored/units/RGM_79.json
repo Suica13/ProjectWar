@@ -632,8 +632,8 @@
           "groundHeight": 1.0,
           "boostFuelStartUse": 20.0,
           "boostFuelUsePerSecond": 10.0,
-          "boostRecoverSpeed": 25.0,
-          "boostOverHeatRecoverSpeed": 35.0,
+          "boostRecoverSpeed": 18.0,
+          "boostOverHeatRecoverSpeed": 27.0,
           "dpMax": 1000.0,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500.0,
@@ -720,8 +720,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 6250.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_Pink_R"],
                 "displayIndex": 1.0
               },
@@ -756,8 +756,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 6250.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_Pink_L"],
                 "displayIndex": 1.0
               }
@@ -885,8 +885,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 6250.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_Pink_R"],
                 "displayIndex": 1.0
               },
@@ -921,8 +921,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 6250.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_Pink_L"],
                 "displayIndex": 1.0
               }
@@ -968,7 +968,7 @@
                 "strikes": 2.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 6250.0,
+                "cqbDamage": 7500.0,
                 "dpDamage": 750.0,
                 "swingEffects": ["Cqb_Fire_2_Pink_R", "Cqb_Fire_2_Pink_L"],
                 "displayIndex": 3.0
@@ -1004,7 +1004,7 @@
                 "strikes": 2.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 6250.0,
+                "cqbDamage": 7500.0,
                 "dpDamage": 750.0,
                 "swingEffects": ["Cqb_Fire_1_Pink_R", "Cqb_Fire_1_Pink_L"],
                 "displayIndex": 3.0
@@ -1051,7 +1051,7 @@
                 "strikes": 2.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 6250.0,
+                "cqbDamage": 7500.0,
                 "dpDamage": 750.0,
                 "swingEffects": ["Cqb_Fire_2_Pink_R", "Cqb_Fire_2_Pink_L"],
                 "displayIndex": 2.0
@@ -1087,7 +1087,7 @@
                 "strikes": 2.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 6250.0,
+                "cqbDamage": 7500.0,
                 "dpDamage": 750.0,
                 "swingEffects": ["Cqb_Fire_1_Pink_R", "Cqb_Fire_1_Pink_L"],
                 "displayIndex": 2.0
@@ -1159,8 +1159,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 6250.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_Pink_R"],
                 "displayIndex": 1.0
               },
@@ -1195,8 +1195,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 6250.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_Pink_L"],
                 "displayIndex": 1.0
               }
@@ -1968,8 +1968,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_Pink_R"],
                   "displayIndex": 1.0
                 },
@@ -2004,8 +2004,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_Pink_L"],
                   "displayIndex": 1.0
                 }
@@ -2051,7 +2051,7 @@
                   "strikes": 2.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
+                  "cqbDamage": 7500.0,
                   "dpDamage": 750.0,
                   "swingEffects": ["Cqb_Fire_2_Pink_R", "Cqb_Fire_2_Pink_L"],
                   "displayIndex": 3.0
@@ -2087,7 +2087,7 @@
                   "strikes": 2.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
+                  "cqbDamage": 7500.0,
                   "dpDamage": 750.0,
                   "swingEffects": ["Cqb_Fire_1_Pink_R", "Cqb_Fire_1_Pink_L"],
                   "displayIndex": 3.0
@@ -2134,7 +2134,7 @@
                   "strikes": 2.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
+                  "cqbDamage": 7500.0,
                   "dpDamage": 750.0,
                   "swingEffects": ["Cqb_Fire_2_Pink_R", "Cqb_Fire_2_Pink_L"],
                   "displayIndex": 2.0
@@ -2170,7 +2170,7 @@
                   "strikes": 2.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
+                  "cqbDamage": 7500.0,
                   "dpDamage": 750.0,
                   "swingEffects": ["Cqb_Fire_1_Pink_R", "Cqb_Fire_1_Pink_L"],
                   "displayIndex": 2.0
@@ -2242,8 +2242,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_Pink_R"],
                   "displayIndex": 1.0
                 },
@@ -2278,8 +2278,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_Pink_L"],
                   "displayIndex": 1.0
                 }
@@ -2684,8 +2684,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_Pink_R"],
                   "displayIndex": 1.0
                 },
@@ -2720,8 +2720,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_Pink_L"],
                   "displayIndex": 1.0
                 }
@@ -2767,7 +2767,7 @@
                   "strikes": 2.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
+                  "cqbDamage": 7500.0,
                   "dpDamage": 750.0,
                   "swingEffects": ["Cqb_Fire_2_Pink_R", "Cqb_Fire_2_Pink_L"],
                   "displayIndex": 3.0
@@ -2803,7 +2803,7 @@
                   "strikes": 2.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
+                  "cqbDamage": 7500.0,
                   "dpDamage": 750.0,
                   "swingEffects": ["Cqb_Fire_1_Pink_R", "Cqb_Fire_1_Pink_L"],
                   "displayIndex": 3.0
@@ -2850,7 +2850,7 @@
                   "strikes": 2.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
+                  "cqbDamage": 7500.0,
                   "dpDamage": 750.0,
                   "swingEffects": ["Cqb_Fire_2_Pink_R", "Cqb_Fire_2_Pink_L"],
                   "displayIndex": 2.0
@@ -2886,7 +2886,7 @@
                   "strikes": 2.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
+                  "cqbDamage": 7500.0,
                   "dpDamage": 750.0,
                   "swingEffects": ["Cqb_Fire_1_Pink_R", "Cqb_Fire_1_Pink_L"],
                   "displayIndex": 2.0
@@ -2958,8 +2958,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_Pink_R"],
                   "displayIndex": 1.0
                 },
@@ -2994,8 +2994,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_Pink_L"],
                   "displayIndex": 1.0
                 }

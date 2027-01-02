@@ -140,9 +140,22 @@ func add_ai(team: int):
  if Session.room.get("submode")=="expedition":return
  if online_mode: LobbyClient.send({"type":"ai","action":"add","team":team}); return
  Session.set_room_count(team, Session.room_count(team) + 1); refresh()
+
+# Keep the network's seat order intact. An incoming player can take the
+# last AI seat, but their card and its remove action use the same front row.
+func _team_roster(team: int) -> Array:
+ var players := []
+ var bots := []
+ for member in LobbyClient.room.get("members", []):
+  if int(member.team) != team: continue
+  if member.get("bot", false): bots.append(member)
+  else: players.append(member)
+ players.append_array(bots)
+ return players
+
 func remove_ai(team: int, index: int):
  if online_mode:
-  var members: Array=LobbyClient.room.members.filter(func(m):return int(m.team)==team)
+  var members := _team_roster(team)
   if index<members.size():
    var member:Dictionary=members[index]
    if member.get("bot",false):LobbyClient.send({"type":"ai","action":"remove","id":member.id})
@@ -293,7 +306,7 @@ func refresh_online_controls():
  for index in range(Session.map_catalog.size()):
   if Session.map_catalog[index].id == Session.room.get("map"): maps.select(index)
  for team in range(2):
-  var members: Array = room.members.filter(func(m):return int(m.team)==team)
+  var members := _team_roster(team)
   var column = team_column(team)
   for action in ["Add","Fill"]:
    column.get_node("Head/"+action).disabled = not host or room.state!="waiting" or members.size()>=int(Session.room.capacity)

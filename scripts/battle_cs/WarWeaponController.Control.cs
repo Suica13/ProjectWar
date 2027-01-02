@@ -205,19 +205,9 @@ public partial class WarWeaponController
         payload["hit_ids"] = hits;
         payload["special_finisher"] = true;
         payload["attack_id"] = serial;
-        using var components = new GDictionary();
-        using var original = Child(stage, "damageComponents") ?? Child(gun, "damageComponents");
-        if (original != null)
-            foreach (var pair in original) components[pair.Key] = pair.Value.AsDouble() * multiplier;
-        payload["damageComponents"] = components;
-        using var native = Child(gun, "nativePayload");
-        double dp = Number(stage, "dpDamage", native == null ? 0 : Number(native, "DpDamage", 0));
-        using var direct = new GDictionary { ["dp"] = dp * dpMultiplier };
-        using var profile = new GDictionary { ["direct"] = direct };
-        payload["damageProfile"] = profile;
+        SetStrikeDamage(payload, gun, stage, multiplier, dpMultiplier);
         melee_payload = payload;
-        _state.Rig.attack_rate = Number(stage, "playbackRate", 1);
-        _state.Display.Call(PlayAttack, Text(stage, "clip", "Common_Melee_F"));
+        _state.Display.Call(PlayAttack, Text(stage, "clip", "Common_Melee_F"), Number(stage, "playbackRate", 1));
         using var effects = Items(stage, "swingEffects") ?? new GArray();
         using var info = new GDictionary { ["effects"] = effects, ["weapon"] = gun };
         _actor.EmitSignal(Feedback, _actor, "meleeSwing", info);

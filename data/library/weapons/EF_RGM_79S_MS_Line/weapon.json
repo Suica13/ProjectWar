@@ -82,7 +82,7 @@
     "spreadAngle": 0,
     "hp": 100,
     "groundTarget": false,
-    "trackingSeconds": 2,
+    "trackingSeconds": 1,
     "interceptedBy": ["melee", "vulcan"]
   },
   "requiredParts": ["rightArm"],

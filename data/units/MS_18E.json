@@ -936,7 +936,7 @@
           "groundHeight": 1,
           "boostFuelStartUse": 20,
           "boostFuelUsePerSecond": 10,
-          "boostRecoverSpeed": 25,
+          "boostRecoverSpeed": 23.333333333333332,
           "boostOverHeatRecoverSpeed": 35,
           "dpMax": 1000,
           "dazeThresholdRate": 0.75,

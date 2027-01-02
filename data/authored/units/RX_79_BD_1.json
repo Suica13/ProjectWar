@@ -1,6 +1,12 @@
 {
   "id": "RX_79_BD_1",
   "animations": {
+    "Common_Melee_A_L": {
+      "$resource": "res://data/library/animations/Common_Melee_A_L.json"
+    },
+    "Common_Melee_Double_F": {
+      "$resource": "res://data/library/animations/Common_Melee_Double_F.json"
+    },
     "EnterPilot": {
       "$resource": "res://data/library/animations/EnterPilot_3.json"
     },
@@ -87,7 +93,7 @@
     {
       "id": "kit_0",
       "name": "100mm机枪套件",
-      "cost": 0,
+      "cost": 0.0,
       "unit": {
         "schemaVersion": 2.0,
         "id": "RX_79_BD_1",
@@ -702,8 +708,8 @@
           "groundHeight": 1.0,
           "boostFuelStartUse": 20.0,
           "boostFuelUsePerSecond": 10.0,
-          "boostRecoverSpeed": 25.0,
-          "boostOverHeatRecoverSpeed": 35.0,
+          "boostRecoverSpeed": 20.0,
+          "boostOverHeatRecoverSpeed": 30.0,
           "dpMax": 1000.0,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500.0,
@@ -720,7 +726,20 @@
         },
         "abilities": [
           {
-            "$resource": "res://data/library/abilities/EXAM_6.json"
+            "$resource": "res://data/library/abilities/EXAM_5.json",
+            "overrides": {
+              "form": {
+                "main_slots": [
+                  9,
+                  1,
+                  5
+                ],
+                "secondary_slots": [
+                  4,
+                  6
+                ]
+              }
+            }
           },
           {
             "$resource": "res://data/library/abilities/emergency_evasion.json"
@@ -745,7 +764,7 @@
             "heal": 0.25,
             "hpDrain": 0.015,
             "stopHp": 0.1,
-            "cooldown": 50.0,
+            "cooldown": 0.0,
             "startDuration": 1.875,
             "form": {
               "layers": [
@@ -766,14 +785,6 @@
                   "texture": "System_RX_79_BD_1_Exam_LegR_1.png"
                 },
                 {
-                  "name": "EF_100mmMG_Blue_NotUsing",
-                  "texture": "System_EF_100mmMG_Blue.png"
-                },
-                {
-                  "name": "EF_GroundTypeBeamRifle_Blue_NotUsing",
-                  "texture": "System_EF_GroundTypeBeamRifle_Blue.png"
-                },
-                {
                   "name": "Crotch",
                   "texture": "System_RX_79_BD_1_Exam_Crotch_1.png"
                 },
@@ -788,14 +799,6 @@
                 {
                   "name": "Body",
                   "texture": "System_RX_79_BD_1_Exam_Body_1.png"
-                },
-                {
-                  "name": "EF_100mmMG_Blue",
-                  "texture": "System_EF_100mmMG_Blue.png"
-                },
-                {
-                  "name": "EF_GroundTypeBeamRifle_Blue",
-                  "texture": "System_EF_GroundTypeBeamRifle_Blue.png"
                 },
                 {
                   "name": "Shield",
@@ -822,8 +825,6 @@
                 "System_RX_79_BD_1_Exam_Foot_1.png": "@/units/RX_79_BD_1/system/RX_79_BD_1_Exam_Foot_1.png",
                 "System_RX_79_BD_1_Exam_LegL_1.png": "@/units/RX_79_BD_1/system/RX_79_BD_1_Exam_LegL_1.png",
                 "System_RX_79_BD_1_Exam_LegR_1.png": "@/units/RX_79_BD_1/system/RX_79_BD_1_Exam_LegR_1.png",
-                "System_EF_100mmMG_Blue.png": "@/units/RX_79_BD_1/system/EF_100mmMG_Blue.png",
-                "System_EF_GroundTypeBeamRifle_Blue.png": "@/shared/equipment/EF_GroundTypeBeamRifle_Blue.png",
                 "System_RX_79_BD_1_Exam_Crotch_1.png": "@/units/RX_79_BD_1/system/RX_79_BD_1_Exam_Crotch_1.png",
                 "System_RX_79_BD_1_Exam_ArmL_1.png": "@/units/RX_79_BD_1/system/RX_79_BD_1_Exam_ArmL_1.png",
                 "System_RX_79_BD_1_Exam_ArmR_1.png": "@/units/RX_79_BD_1/system/RX_79_BD_1_Exam_ArmR_1.png",
@@ -836,7 +837,17 @@
               }
             },
             "icon": "ui/abilities/EXAM.png",
-            "duration": 60.0
+            "duration": 45.0,
+            "shootingSpeedMultiplier": 1.35,
+            "meleeSpeedMultiplier": 1.35,
+            "requiresPartRepair": true,
+            "boostSpeedBonus": 50,
+            "boostRecoveryMultiplier": 1.25,
+            "attackBonus": {
+              "shooting": 25,
+              "melee": 25
+            },
+            "description": "持续45秒。射击和格斗速度提高35%，两项伤害加成各增加25个百分点。推进速度提高50点，推进器恢复速度提高25%。结束后需维修零件才能再次启动。"
           }
         ],
         "equipmentBoostSpeedPenalty": -30.0,
@@ -883,8 +894,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 6250.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_Pink_R"],
                 "displayIndex": 1.0
               },
@@ -919,8 +930,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 6250.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_Pink_L"],
                 "displayIndex": 1.0
               }
@@ -990,7 +1001,7 @@
                   "layer": "EF_GroundTypeBeamRifle_Blue",
                   "point": {
                     "x": 0,
-                    "y": -15
+                    "y": -15.0
                   }
                 }
               ]
@@ -1101,8 +1112,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 5000.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 7500.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_2_White_L_S"],
                 "displayIndex": 1.0
               }
@@ -1111,6 +1122,9 @@
               "clip": "Common_Melee_F"
             }
           }
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/weapon.json"
         }
       ],
       "main_slots": [0.0, 1.0, 5.0],
@@ -1118,6 +1132,12 @@
       "skills": [],
       "loadout": {
         "library": {
+          "EF_BeamSaber_Double_AALDF": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_BeamSaber_Double_AALDF"
+          },
           "EF_BeamSaber_AF": {
             "portable": true,
             "replaceable": true,
@@ -1174,6 +1194,28 @@
           }
         },
         "layers": [
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/Armory_EF_BeamSaber_Double_AALDF_EF_BeamSaber_Double_AALDF.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "equipmentOwners": [
+                "EF_BeamSaber_Double_AALDF"
+              ]
+            }
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_Double_AALDF/visuals/Armory_EF_BeamSaber_Double_AALDF_EF_BeamSaber_Double_AALDF_L.json",
+            "overrides": {
+              "hidden": {
+                "$delete": true
+              },
+              "equipmentOwners": [
+                "EF_BeamSaber_Double_AALDF"
+              ]
+            }
+          },
           {
             "name": "LeftFoot",
             "texture": "RX_79_BD_1_Foot_1.png",
@@ -1454,6 +1496,30 @@
         "name": "光束步枪套件",
         "cost": 50.0,
         "unit": {
+          "abilities": [
+            {
+              "$resource": "res://data/library/abilities/EXAM_5.json",
+              "overrides": {
+                "form": {
+                  "main_slots": [
+                    9,
+                    3,
+                    5
+                  ],
+                  "secondary_slots": [
+                    4,
+                    6
+                  ]
+                }
+              }
+            },
+            {
+              "$resource": "res://data/library/abilities/emergency_evasion.json"
+            },
+            {
+              "$resource": "res://data/library/abilities/tackle_72.json"
+            }
+          ],
           "layers": [
             {
               "name": "LeftFoot",
@@ -1701,18 +1767,7 @@
           ],
           "mobility": {
             "boostSpeed": 180.0
-          },
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/EXAM_7.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/emergency_evasion.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/tackle_72.json"
-            }
-          ]
+          }
         },
         "main_slots": [0.0, 3.0, 5.0]
       }

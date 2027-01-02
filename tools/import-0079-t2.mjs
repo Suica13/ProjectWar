@@ -4,11 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {readUnit, formatJson, packResources, runtimeData, cleanPropulsion} from './unit-resources.mjs';
+import {readUnit, formatJson, packResources, runtimeData, cleanPropulsion, skillGrades} from './unit-resources.mjs';
 import {importedCombatStats} from './unit-combat-stats.mjs';
 import {importedHp} from './unit-durability.mjs';
 import {bindT2Weapons} from './t2-weapon-bindings.mjs';
-import {tuneChassis, kitTuning, priceSibling} from './t2-unit-profiles.mjs';
+import {tuneChassis, kitTuning, priceSibling, inheritSystemStats} from './t2-unit-profiles.mjs';
 import {configureStream} from './irradiation-profile.mjs';
 import {applyWeaponFx} from './t2-weapon-fx.mjs';
 import {tuneT2Weapons} from './t2-weapon-profiles.mjs';
@@ -132,10 +132,13 @@ function nativeWeapon(spec) {
 }
 // Keep the MOD's source identity. Different weapons can have the same title.
 // A second barrel on an already merged weapon is a mount, not an inventory item.
-const meleeAliases = new Map([['ZN_TwinBeamSword_AF_A','ZN_TwinBeamSword_AF'],['ZN_HeatSword_BF_B','ZN_HeatSword_BF']]);
+const weaponAliases = new Map([
+  ['ZN_TwinBeamSword_AF_A','ZN_TwinBeamSword_AF'], ['ZN_HeatSword_BF_B','ZN_HeatSword_BF'],
+  ['Common_Cannon_NoStop','Common_Cannon'], ['Common_Cannon_NoStop_L','Common_Cannon_L']
+]);
 const weaponKey = key => {
   const id = key.replace(/_Lv2(?=_|$)/i,'');
-  return meleeAliases.get(id) ?? id;
+  return weaponAliases.get(id) ?? id;
 };
 function kitWeaponKeys(u,kit) {
   const keys = new Map();
@@ -614,6 +617,10 @@ function variant(base,kit,ship) {
 
 function convert(id) {
   const u = source(id);
+  if (id==='RGM_79FP') {
+    if (u.sourceStats?.nativeSkills) u.sourceStats.nativeSkills=u.sourceStats.nativeSkills.filter(skill=>skill!=='ExitUnit');
+    u.mechanics=u.mechanics?.filter(entry=>entry.id!=='ExitUnit');
+  }
   prepareGLine(u);
   cleanPropulsion(u);
   const ship = u.unitTags.includes('Ship');
@@ -679,9 +686,12 @@ function convert(id) {
   // MOD conversions are actions, not skills. Preserve the linked Project War
   // chassis, kit map and weapon aliases through a subsequent T2 rebuild.
   const linked = previous?.abilities?.filter(a=>['armor_purge','ejection'].some(id=>a.id===id||a.$resource==='res://data/library/abilities/'+id+'.json'));
-  if (linked?.length) u.abilities.unshift(...linked);
+  if (linked?.length && id!=='RGM_79FP') u.abilities.unshift(...linked);
   for (const ability of u.abilities) {
-    if (ability.id==='tackle') ability.level=u.tackleGrade||1;
+    if (ability.id==='tackle') {
+      ability.level=Math.max(1,Math.min(3,u.tackleGrade||1));
+      ability.description=skillGrades.tackle[ability.level-1];
+    }
     if (ability.id!=='HADES') continue;
     const target = u.skills.find(s=>s.id==='HADES').formUnitId;
     const system = source(target);
@@ -699,6 +709,15 @@ function convert(id) {
   const kits = u.weaponKits;
   delete u.weaponKits;
   const variants = kits.map(kit=>variant(u,kit,ship));
+  if (u.formOnly && u.formOf && id.endsWith('_HADES')) {
+    const base = readUnit('data/units/'+u.formOf+'.json').variants;
+    inheritSystemStats(u,base[0].unit);
+    for (const v of variants) {
+      const normal = base.find(b=>b.id===v.id) ?? base[0];
+      inheritSystemStats(v.unit,normal.unit);
+      v.cost=normal.cost;
+    }
+  }
   stats.kits += variants.length;
   const doc = {id,defaultKit:kits[0].id,originalMod:{unit:id,file:u.source},animations,variants};
   const packed = formatJson(packResources(runtimeData(JSON.parse(JSON.stringify(doc)))));

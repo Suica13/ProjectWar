@@ -4,10 +4,10 @@
   "type": "melee",
   "slot": "primary",
   "clip": "Common_Melee_A__Armory_CloseCombat_AF",
-  "damagePerShot": 10000,
+  "damagePerShot": 15000,
   "damageComponents": {
-    "melee": 5000,
-    "meleeShell": 5000
+    "melee": 7500,
+    "meleeShell": 7500
   },
   "partBreakModifier": 1,
   "hitEffect": "Cqb_Hit_1",
@@ -23,9 +23,9 @@
   },
   "category": "melee",
   "nativePayload": {
-    "CqbDamage": 2000,
-    "CqbShellDamage": 2000,
-    "DpDamage": 750,
+    "CqbDamage": 7500,
+    "CqbShellDamage": 7500,
+    "DpDamage": 1000,
     "PartBreakModifier": 1,
     "CockpitBreakModifier": 0.5,
     "PilotDamageModifier": 1,
@@ -98,8 +98,8 @@
       "strikes": 1,
       "beamDamage": 0,
       "shellDamage": 0,
-      "cqbDamage": 5000,
-      "dpDamage": 750,
+      "cqbDamage": 7500,
+      "dpDamage": 1000,
       "swingEffects": ["Cqb_Fire_1_White_R"],
       "displayIndex": 1
     },
@@ -134,8 +134,8 @@
       "strikes": 1,
       "beamDamage": 0,
       "shellDamage": 0,
-      "cqbDamage": 5000,
-      "dpDamage": 750,
+      "cqbDamage": 7500,
+      "dpDamage": 1000,
       "swingEffects": ["Cqb_Fire_1_White_L"],
       "displayIndex": 1
     }
@@ -162,14 +162,14 @@
   "damageProfile": {
     "direct": {
       "components": {
-        "melee": 5000,
-        "meleeShell": 5000
+        "melee": 7500,
+        "meleeShell": 7500
       },
-      "dp": 750
+      "dp": 1000
     }
   },
-  "boostLungeSpeedPercent": 50,
-  "boostLungeHeat": 10,
+  "boostLungeSpeedPercent": 75,
+  "boostLungeHeat": 25,
   "continuousFirePose": false,
   "clashFinish": {
     "playOnFullBodyLayer": 0,
@@ -203,5 +203,5 @@
     "displayIndex": 1,
     "swingEffects": ["Cqb_Fire_1_White_R"]
   },
-  "damage": 10000
+  "damage": 15000
 }

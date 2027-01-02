@@ -414,7 +414,7 @@
       "Common_Push_A",
       "EF_RTX_440_Rocket",
       "EF_RTX_440_Rocket_L",
-      "Common_Cannon_NoStop",
+      "Common_Cannon",
       "EF_RTX_440_HandGun",
       "EF_RTX_440_HandGun_L",
       "EF_RTX_440_Flamethrower"
@@ -456,7 +456,7 @@
         "clip": "Common_Cannon_Shoot_A",
         "disabled": false
       },
-      "Common_Cannon_NoStop": {
+      "Common_Cannon": {
         "muzzle": {
           "mounts": [
             {
@@ -516,7 +516,7 @@
     "kitWeapons": {
       "standard": [
         "EF_RTX_440_Rocket",
-        "Common_Cannon_NoStop",
+        "Common_Cannon",
         "EF_RTX_440_HandGun",
         "EF_RTX_440_Flamethrower",
         "Common_Push_A"

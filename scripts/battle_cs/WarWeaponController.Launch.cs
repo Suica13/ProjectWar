@@ -217,8 +217,8 @@ public partial class WarWeaponController
             wrist_active = true;
             int side = _state.part_damage.ContainsKey("leftArm") ? 1 : 0;
             payload["wrist_barrel"] = side;
-            _state.Display.Call(WristFire, side);
-            rig.wrist_until = rig.clock + (tuning == null ? 0 : Number(tuning, "windup", 0)) + 0.15;
+            _state.Display.Call(WristFire, side, timing.ShootingSpeed);
+            rig.wrist_until = rig.clock + ((tuning == null ? 0 : Number(tuning, "windup", 0)) + 0.15) / timing.ShootingSpeed;
         }
         using var guided = guided_target(index);
         payload[Guidance] = guided;
@@ -262,7 +262,7 @@ public partial class WarWeaponController
         ready = Math.Max(timing.Cooldown, channel_remaining);
         SetCooldown(index, ready);
         string clip = Text(shot, "clip");
-        if (!wrist && clip.Length != 0) _state.Display.Call(PlayAttack, clip);
+        if (!wrist && clip.Length != 0) _state.Display.Call(PlayAttack, clip, timing.ShootingSpeed);
         var burst = new Burst(timing.Times, mortar != null || Text(gun, "type") == "welder",
             timing.Barrels.Length != 0, timing.Charge > 0);
         Schedule(index, shot, station, burst);

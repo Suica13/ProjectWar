@@ -8,7 +8,7 @@ static func movement(u: Dictionary) -> Array:
  return [units.panel_speed(units.speed(u,"move")), units.panel_speed(maxf(0,units.speed(u,"boost")+units.equipment_speed_delta(u))), units.panel_turn(maxf(0,units.turn_degrees(u,"move")+units.equipment_turn_delta(u))), units.panel_turn(maxf(0,units.turn_degrees(u,"boost")+units.equipment_turn_delta(u)))]
 static func performance(model: Dictionary) -> Array:
  var u: Dictionary = model.unit; var speed := movement(u); var duel: Dictionary = u.get("duel", {})
- return [["耐久", u.stats.hp, menu_data().maxima.hp, ""], ["盾牌耐久", u.get("shield", {}).get("hp", 0), 20000, ""], ["DP 上限", duel.get("dpMax", 1000), 2000, ""], ["步行速度", round(speed[0]), 600, ""], ["推进速度", round(speed[1]), 600, ""], ["费用", model.cost, 1000, ""], ["步行转向", round(speed[2]), 600, ""], ["推进转向", round(speed[3]), 600, ""], ["推进器容量", u.get("boostCapacity", 100), 200, ""], ["推进恢复", duel.get("boostRecoverSpeed", 25), 100, "/秒"], ["过热恢复", duel.get("boostOverHeatRecoverSpeed", 35), 100, "/秒"]]
+ return [["耐久", u.stats.hp, menu_data().maxima.hp, ""], ["盾牌耐久", u.get("shield", {}).get("hp", 0), 20000, ""], ["DP 上限", duel.get("dpMax", 1000), 2000, ""], ["步行速度", round(speed[0]), 600, ""], ["推进速度", round(speed[1]), 600, ""], ["费用", model.cost, 1000, ""], ["步行转向", round(speed[2]), 600, ""], ["推进转向", round(speed[3]), 600, ""], ["推进器容量", u.get("boostCapacity", 100), 200, ""], ["推进恢复", duel.get("boostRecoverSpeed", float(u.get("boostCapacity", 100)) / 7.5), 100, "/秒"], ["过热恢复", duel.get("boostOverHeatRecoverSpeed", float(u.get("boostCapacity", 100)) / 5.0), 100, "/秒"]]
 static func bonuses(u: Dictionary) -> Array:
  var rows: Array = []
  for pair in [["shooting", "射击加成"], ["melee", "格斗加成"], ["beam", "光束加成"], ["shell", "实弹加成"]]: rows.append([pair[1], u.get("attackBonuses", {}).get(pair[0], 0), 100, "%"])
@@ -23,7 +23,7 @@ static func axes(u: Dictionary) -> Array:
  var speed := movement(u); var attack: Dictionary = u.get("attackBonuses", {}); var percent := 0.0; var flat := 0.0
  for key in ["shell", "beam", "melee", "dp"]:
   percent += float(u.get("defenses", {}).get(key, {}).get("percent", 0)); flat += float(u.get("defenses", {}).get(key, {}).get("flat", 0))
- return [[[u.stats.hp, 0.8], [u.get("shield", {}).get("hp", 0), 0.2]], [[speed[0], 0.65], [speed[2], 0.35]], [[100 + float(attack.get("shooting", 0)), 0.35], [100 + float(attack.get("beam", 0)), 0.075], [100 + float(attack.get("shell", 0)), 0.075], [100 + float(attack.get("melee", 0)), 0.5]], [[u.get("duel", {}).get("dpMax", 1000), 1.0]], [[percent, 0.7], [flat, 0.3]], [[speed[1], 0.4], [u.get("boostCapacity", 100), 0.4], [u.get("duel", {}).get("boostRecoverSpeed", 25), 0.2]]]
+ return [[[u.stats.hp, 0.8], [u.get("shield", {}).get("hp", 0), 0.2]], [[speed[0], 0.65], [speed[2], 0.35]], [[100 + float(attack.get("shooting", 0)), 0.35], [100 + float(attack.get("beam", 0)), 0.075], [100 + float(attack.get("shell", 0)), 0.075], [100 + float(attack.get("melee", 0)), 0.5]], [[u.get("duel", {}).get("dpMax", 1000), 1.0]], [[percent, 0.7], [flat, 0.3]], [[speed[1], 0.4], [u.get("boostCapacity", 100), 0.4], [u.get("duel", {}).get("boostRecoverSpeed", float(u.get("boostCapacity", 100)) / 7.5), 0.2]]]
 static func ratings(u: Dictionary) -> Array:
  var baseline := axes(menu_data().reference); var values := axes(u); var result: Array = []
  for i in range(6):

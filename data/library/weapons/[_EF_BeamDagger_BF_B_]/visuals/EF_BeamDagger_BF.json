@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "EF_BeamDagger_BF",
+    "texture": "EF_BeamDagger.png",
+    "bone": "RightArm",
+    "order": 5.4,
+    "scale": 1.0,
+    "scaleX": -1.0,
+    "rotation": 25.0,
+    "offset": {
+      "x": 0.0,
+      "y": 22.0
+    },
+    "requiredParts": ["rightArm"],
+    "visibleWhen": {
+      "kit": ["kit_0", "kit_2", "kit_1"],
+      "weaponDisplayIndex": 1.0,
+      "heldWeapon": ["EF_BeamDagger_BF_B"]
+    },
+    "equipmentOwners": ["EF_BeamDagger_BF_B"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BeamDagger.png"
+}

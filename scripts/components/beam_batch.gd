@@ -787,7 +787,10 @@ func gather(actor: WarCombatActor) -> void:
 	var windup := float(weapon.get("tuning", {}).get("windup", 0))
 	if windup <= 0: return
 	if not job.has("remaining") and actor.visual.attack_clip != weapon.get("clip", ""): return
-	var remaining := float(job.get("remaining", windup - actor.visual.attack_time))
+	# Queued rounds use real seconds. Remote attack_time uses clip seconds.
+	var rate := preload("res://scripts/core/launcher_rules.gd").shooting_speed(weapon)
+	windup /= rate
+	var remaining := float(job.get("remaining", windup - actor.visual.attack_time / rate))
 	var progress := 1.0 - remaining / minf(0.24, windup)
 	if progress < 0 or progress >= 1: return
 	if slot == actor.arsenal.charge_slot or slot == actor.arsenal.secondary_charge_slot: return

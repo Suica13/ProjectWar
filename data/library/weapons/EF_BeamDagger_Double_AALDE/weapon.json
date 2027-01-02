@@ -1,13 +1,13 @@
 {
   "id": "EF_BeamDagger_Double_AALDE",
-  "name": "近身格斗",
+  "name": "双光束匕首 · 回旋连斩 (AALDE)",
   "type": "melee",
   "slot": "secondary",
-  "clip": "Common_Melee_A__Armory_EF_BeamDagger_Double_AALDE",
-  "damagePerShot": 8750,
+  "clip": "Common_Melee_Dagger_R",
+  "damagePerShot": 20000,
   "damageComponents": {
-    "melee": 4375,
-    "meleeBeam": 4375
+    "melee": 10000,
+    "meleeBeam": 10000
   },
   "partBreakModifier": 1.25,
   "hitEffect": "Cqb_Hit_1",
@@ -23,9 +23,9 @@
   },
   "category": "melee",
   "nativePayload": {
-    "CqbDamage": 1750,
-    "CqbBeamDamage": 1750,
-    "DpDamage": 750,
+    "CqbDamage": 10000,
+    "CqbBeamDamage": 10000,
+    "DpDamage": 1000,
     "PartBreakModifier": 1.25,
     "CockpitBreakModifier": 0.75,
     "PilotDamageModifier": 1,
@@ -55,7 +55,7 @@
   "level": 1,
   "localization": {
     "zh": {
-      "name": "近身格斗"
+      "name": "双光束匕首 · 回旋连斩 (AALDE)"
     }
   },
   "requiredParts": [],
@@ -73,7 +73,8 @@
     "windup": 0,
     "range": 140,
     "speed": 0,
-    "switchTime": 0.35
+    "switchTime": 0.35,
+    "returnTime": 0.42
   },
   "energyMode": "none",
   "energyCost": 0,
@@ -81,12 +82,11 @@
   "infiniteAmmo": true,
   "icon": "res://assets/ui/weapon-icons/Cqb_1.png",
   "anyParts": ["leftArm", "rightArm"],
-  "template": "melee_A_A_L_Double_G_Common_Pose_A",
+  "template": "melee_A_A_L_Double_G",
   "meleeEffects": [
     ["Cqb_Fire_1_Pink_R_S"],
     ["Cqb_Fire_1_Pink_L_S"],
-    ["Cqb_Fire_1_Pink_R_S", "Cqb_Fire_1_Pink_L_S"],
-    []
+    ["Cqb_Fire_1_Pink_R_S", "Cqb_Fire_1_Pink_L_S"]
   ],
   "swingEffects": ["Cqb_Fire_1_Pink_R", "Cqb_Fire_1_Pink_L"],
   "pilotRequirements": [
@@ -99,14 +99,14 @@
   "damageProfile": {
     "direct": {
       "components": {
-        "melee": 4375,
-        "meleeBeam": 4375
+        "melee": 10000,
+        "meleeBeam": 10000
       },
-      "dp": 750
+      "dp": 1000
     }
   },
-  "boostLungeSpeedPercent": 50,
-  "boostLungeHeat": 10,
+  "boostLungeSpeedPercent": 75,
+  "boostLungeHeat": 25,
   "swingAnchor": "weapon",
   "continuousFirePose": false,
   "combos": [
@@ -132,17 +132,17 @@
       "additionalMovementMaxDistance": 4,
       "additionalMovementSpeedFactor": 0.15,
       "playBoostStartEffect": 0,
-      "clip": "Common_Melee_A__Armory_EF_BeamDagger_Double_AALDE",
+      "clip": "Common_Melee_Dagger_R",
       "sourceWindup": 0.2,
       "hitStart": 0.2,
       "hitEnd": 0.4,
-      "playbackRate": 1.25,
-      "animationDuration": 0.6800000000000002,
+      "playbackRate": 1,
+      "animationDuration": 0.82,
       "strikes": 1,
       "beamDamage": 0,
       "shellDamage": 0,
-      "cqbDamage": 4375,
-      "dpDamage": 750,
+      "cqbDamage": 10000,
+      "dpDamage": 1000,
       "swingEffects": ["Cqb_Fire_1_Pink_R_S"],
       "displayIndex": 1
     },
@@ -168,17 +168,17 @@
       "additionalMovementMaxDistance": 4,
       "additionalMovementSpeedFactor": 0.15,
       "playBoostStartEffect": 0,
-      "clip": "Common_Melee_A_L__Armory_EF_BeamDagger_Double_AALDE",
-      "sourceWindup": 0.20000000000000007,
+      "clip": "Common_Melee_Dagger_L",
+      "sourceWindup": 0.2,
       "hitStart": 0.2,
       "hitEnd": 0.4,
-      "playbackRate": 1.25,
-      "animationDuration": 0.6799999999999999,
-      "strikes": 2,
+      "playbackRate": 1,
+      "animationDuration": 0.82,
+      "strikes": 1,
       "beamDamage": 0,
       "shellDamage": 0,
-      "cqbDamage": 4375,
-      "dpDamage": 750,
+      "cqbDamage": 10000,
+      "dpDamage": 1000,
       "swingEffects": ["Cqb_Fire_1_Pink_L_S"],
       "displayIndex": 1
     },
@@ -195,7 +195,7 @@
       "comboAcceptStart": 0.5,
       "comboHoldTime": 0.5,
       "partBreakMultiplierPercent": 100,
-      "maxTargets": 2,
+      "maxTargets": -1,
       "damageFalloffRate": 1,
       "additionalMovementStart": 0,
       "additionalMovementEnd": 0.25,
@@ -204,58 +204,31 @@
       "additionalMovementMaxDistance": 4,
       "additionalMovementSpeedFactor": 0.15,
       "playBoostStartEffect": 0,
-      "clip": "Common_Melee_Double_G__Armory_EF_BeamDagger_Double_AALDE",
-      "sourceWindup": 0.12,
-      "hitStart": 0.2,
-      "hitEnd": 0.4,
-      "playbackRate": 1.25,
-      "animationDuration": 1.704,
-      "strikes": 2,
+      "clip": "Common_Melee_Double_DaggerSpin",
+      "sourceWindup": 0.25,
+      "hitStart": 0.25,
+      "hitEnd": 0.61,
+      "playbackRate": 1,
+      "animationDuration": 0.97,
+      "strikes": 1,
       "spinDegrees": -360,
       "spinStart": 0.25,
       "spinDuration": 0.36,
       "beamDamage": 0,
       "shellDamage": 0,
-      "cqbDamage": 4375,
+      "cqbDamage": 7500,
       "dpDamage": 750,
-      "swingEffects": ["Cqb_Fire_1_Pink_R_S", "Cqb_Fire_1_Pink_L_S"],
-      "displayIndex": 1
-    },
-    {
-      "playOnFullBodyLayer": 0,
-      "attackSoundVolume": 0.15,
-      "effectStart": 0,
-      "effectPlaybackSpeed": 1,
-      "effectSkipSound": 0,
-      "hitEffectSkipSound": 0,
-      "hitFeedbackStrength": 1,
-      "hitboxStartFrame": 7,
-      "hitboxEndFrame": 23,
-      "comboAcceptStart": 0.5,
-      "comboHoldTime": 0.5,
-      "partBreakMultiplierPercent": 100,
-      "maxTargets": 2,
-      "damageFalloffRate": 1,
-      "additionalMovementStart": 0,
-      "additionalMovementEnd": 0.25,
-      "additionalMovementDirection": 0,
-      "additionalMovementBaseDistance": 2,
-      "additionalMovementMaxDistance": 4,
-      "additionalMovementSpeedFactor": 0.15,
-      "playBoostStartEffect": 0,
-      "clip": "Common_Pose_A__Armory_EF_BeamDagger_Double_AALDE",
-      "sourceWindup": 0,
-      "hitStart": 0.2,
-      "hitEnd": 0.4,
-      "playbackRate": 1.25,
-      "animationDuration": 1.8,
-      "strikes": 4,
-      "beamDamage": 0,
-      "shellDamage": 0,
-      "cqbDamage": 4375,
-      "dpDamage": 750,
-      "swingEffects": [],
-      "displayIndex": 1
+      "swingEffects": [
+        "Cqb_Fire_1_Pink_R_S",
+        "Cqb_Fire_1_Pink_L_S"
+      ],
+      "displayIndex": 1,
+      "spinOffsetDegrees": 145,
+      "damageComponents": {
+        "melee": 7500,
+        "meleeBeam": 7500
+      },
+      "swingPulses": 3
     }
   ],
   "clashFinish": {
@@ -286,9 +259,14 @@
     "hitEnd": 0.38,
     "playbackRate": 1.25,
     "animationDuration": 1.6,
-    "strikes": 1,
+    "strikes": 2,
     "displayIndex": 1,
-    "swingEffects": ["Cqb_Fire_1_Pink_R_S"]
+    "swingEffects": ["Cqb_Fire_1_Pink_R_S"],
+    "damageComponents": {
+      "melee": 7500,
+      "meleeBeam": 7500
+    },
+    "dpDamage": 750
   },
-  "damage": 8750
+  "damage": 20000
 }

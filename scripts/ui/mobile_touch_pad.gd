@@ -7,12 +7,17 @@ const Art = preload("res://scripts/ui/battle_touch_art.gd")
 var pressed := false
 var stage_two := false
 var knob := Vector2.ZERO
+var icon_override := "":
+	set(value):
+		if icon_override == value: return
+		icon_override = value
+		queue_redraw()
 
 func _ready() -> void: mouse_filter=Control.MOUSE_FILTER_IGNORE
 
 func _draw() -> void:
 	if not joystick:
-		Art.action(self,str(name),caption,pressed)
+		Art.action(self,str(name) if icon_override.is_empty() else icon_override,caption,pressed)
 		return
 	var center := size/2
 	var radius := minf(center.x,center.y)-3

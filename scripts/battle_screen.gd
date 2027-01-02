@@ -264,8 +264,11 @@ const LOCK_RADIUS := 105.0
 var last_lock_position := Vector2.INF
 var held_aim_position := Vector2.INF
 var lock_candidates: Array[WarCombatActor] = []
+const ENCOUNTER_SCAN_SECONDS := 0.15
+var human_lock := false
+var _encounter_wait_for_clear := false
+var _encounter_scan_in := 0.0
 const STICK_AIM_NEAR := 180.0
-const STICK_AIM_FAR := 2400.0
 const STICK_AIM_SPEED := 900.0
 const GAMEPAD_AIM_RETURN_SECONDS := 0.8
 var stick_aim_offset := Vector2.RIGHT * STICK_AIM_NEAR
@@ -288,6 +291,7 @@ var lock_target = null:
 		if lock_target == value: return
 		if is_instance_valid(lock_target): lock_target.set_viewer_lock(false)
 		lock_target = value
+		human_lock = false
 		last_lock_position = Vector2.INF
 		if is_instance_valid(value):
 			last_lock_position = value.position
@@ -696,9 +700,9 @@ func _physics_process(_delta: float) -> void:
 	if builder.field.equipped(world.player): lock_target = null
 	else:
 		if lock_point.is_finite() and not spectating and world.player.hp > 0 and not world.player.awaiting_deployment:
-			_acquire_lock(lock_point)
+			_cycle_lock(lock_point)
 		_update_target_lock(_delta, cursor)
-		if held_aim_position.is_finite() and (Gamepad.active or touch_mode): cursor = held_aim_position
+		if held_aim_position.is_finite() and (Gamepad.active or touch_mode): cursor = _aim_world_position()
 	var target_point: Vector2 = Aim.lead(world.player,lock_target) if is_instance_valid(lock_target) else cursor
 	var aim: Vector2 = target_point - world.player.position
 	var boost_button := weapon_wheel.pad_held(pad_keys.boost) or Bindings.held(keys.boost, allow_mouse)
@@ -1112,6 +1116,7 @@ func _process(delta: float) -> void:
 	if not spec.is_empty():
 		system_button.text = Bindings.caption(keys.system)+" "+str(spec.name)
 		if player.abilities.active.is_empty() and player.abilities.cooldown > 0: system_button.text += " %ds" % ceili(player.abilities.cooldown)
+		elif player.abilities.cooldown < 0: system_button.text += " "+tr("维修")
 		system_button.tooltip_text = tr("长按 1 秒启动")+"\n"+tr(str(spec.get("description","")))
 	hud.get_node("Abilities/Transform").hide()
 	hud.get_node("Abilities/CycleSecondary").visible = touch_mode and player.model.secondary_slots.size() > 1
@@ -1444,7 +1449,7 @@ func _input(event: InputEvent) -> void:
 					if key in ["move","aim"] or not mobile_controls.get_node(key).visible: continue
 					if event.position.distance_to(touch_zones[key]) <= _touch_radius(key):
 						if key in ["main_wheel","sub_wheel"]:
-							weapon_wheel.open_touch(key=="sub_wheel",event.index)
+							weapon_wheel.open_touch(key=="sub_wheel",event.index,event.position)
 							get_viewport().set_input_as_handled()
 							return
 						touches[event.index] = {"zone":key,"position":event.position}
@@ -1511,13 +1516,13 @@ func _cycle_main_card() -> void:
 func _mobile_card_touch(point: Vector2, finger:int) -> bool:
 	var cycle:Button = hud.get_node("Abilities/CycleSecondary")
 	if cycle.is_visible_in_tree() and cycle.get_global_rect().has_point(point):
-		weapon_wheel.open_touch(true,finger)
+		weapon_wheel.open_touch(true,finger,point)
 		return true
 	if primary_card.is_visible_in_tree() and not primary_card.disabled and primary_card.get_global_rect().has_point(point):
-		weapon_wheel.open_touch(false,finger)
+		weapon_wheel.open_touch(false,finger,point)
 		return true
 	if secondary_card.is_visible_in_tree() and not secondary_card.disabled and secondary_card.get_global_rect().has_point(point):
-		weapon_wheel.open_touch(true,finger)
+		weapon_wheel.open_touch(true,finger,point)
 		return true
 	return false
 
@@ -1549,6 +1554,7 @@ func _update_mobile_controls() -> void:
 		form.queue_redraw()
 	for key in TouchLayout.PADS:
 		var pad=mobile_controls.get_node(key)
+		if key == "lock": pad.icon_override = lock_symbol()
 		var pressed := false
 		var outer := false
 		var knob := Vector2.ZERO
@@ -1605,7 +1611,10 @@ func _clear_inputs(reset_aim := false) -> void:
 	mobile_fire_pending = false
 	mobile_zoom_touch = -1
 	trigger_down.clear()
-	if reset_aim: held_aim_position = Vector2.INF
+	if reset_aim:
+		held_aim_position = Vector2.INF
+		_encounter_wait_for_clear = false
+		_encounter_scan_in = 0.0
 	if reset_aim or not touch_mode or Gamepad.active:
 		stick_aim_offset = Vector2.from_angle(world.player.facing) * STICK_AIM_NEAR
 	fire_input = false
@@ -1616,21 +1625,44 @@ func _clear_inputs(reset_aim := false) -> void:
 	if world != null:
 		world.submit_command(world.player.actor_id, {"move": Vector2.ZERO, "fire": false, "boost": false, "guard": false, "secondary": false})
 
+func lock_symbol() -> String:
+	if not is_instance_valid(lock_target): return "lock"
+	return "lock_player" if human_lock else "lock_priority"
+
 func _toggle_lock() -> void:
 	if _lock_request.is_finite():
 		_lock_request = Vector2.INF
+		_unlock_manually()
 		return
 	if scope_capable(world.player.weapon_data()):
 		scoped = not scoped
 		return
-	if lock_target != null:
-		lock_target = null
+	if human_lock:
+		_unlock_manually()
 		return
 	var point := _aim_world_position()
 	if WarBattleWorld.physics_locked():
 		_lock_request = point
 	else:
-		_acquire_lock(point)
+		_cycle_lock(point)
+
+func _unlock_manually() -> void:
+	lock_target = null
+	# A manual release wins over auto-lock until the current encounter ends.
+	_encounter_wait_for_clear = Session.settings.autoLockOnEncounter
+	_encounter_scan_in = 0.0
+
+func _cycle_lock(cursor: Vector2) -> void:
+	_encounter_wait_for_clear = false
+	if is_instance_valid(lock_target):
+		var player_target = _find_lock(cursor, true, true)
+		if player_target == null:
+			_unlock_manually()
+		else:
+			lock_target = player_target
+			human_lock = true
+	else:
+		_acquire_lock(cursor)
 
 func _guided_equipped() -> bool:
 	var actor = world.player
@@ -1643,22 +1675,34 @@ func _lock_visible(point: Vector2) -> bool:
 	var half_view := get_viewport_rect().size * 0.5
 	return offset.x <= half_view.x and offset.y <= half_view.y
 
-func _update_target_lock(_delta: float, _cursor: Vector2) -> void:
+func _update_target_lock(delta: float, cursor: Vector2) -> void:
 	var actor = world.player
 	if actor.hp <= 0 or actor.awaiting_deployment or spectating or scope_capable(actor.weapon_data(requested_slot if requested_slot >= 0 else actor.slot)):
 		lock_target = null
 		held_aim_position = Vector2.INF
+		_encounter_scan_in = 0.0
 		return
-	if not last_lock_position.is_finite(): return
+	if not last_lock_position.is_finite():
+		if not Session.settings.autoLockOnEncounter:
+			_encounter_wait_for_clear = false
+			return
+		_encounter_scan_in -= delta
+		if _encounter_scan_in > 0.0 or weapon_wheel.visible or builder.modal() or WarBattleWorld.physics_locked(): return
+		_encounter_scan_in = ENCOUNTER_SCAN_SECONDS
+		var enemy = _find_lock(cursor, true)
+		if enemy == null: _encounter_wait_for_clear = false
+		elif not _encounter_wait_for_clear: lock_target = enemy
+		return
 	var stick: bool = Gamepad.active or touch_mode
 	if is_instance_valid(lock_target):
 		var reach := GUIDED_LOCK_RANGE if _guided_equipped() else LOCK_RANGE
 		var valid: bool = lock_target.hp > 0 and actor.position.distance_squared_to(lock_target.position) <= reach*reach
 		if lock_target is WarCombatActor:
-			valid = valid and not lock_target.fog_hidden and not lock_target.awaiting_deployment and lock_target.team != actor.team and actor.UnitEnvironment.can_shoot(actor,lock_target)
+			valid = valid and not lock_target.fog_hidden and not lock_target.silhouette and not lock_target.awaiting_deployment and lock_target.team != actor.team and actor.UnitEnvironment.can_shoot(actor,lock_target)
+			if human_lock: valid = valid and lock_target.owner_peer > 0 and lock_target.parked_by < 0
 		else:
 			valid = valid and lock_target.carrier == null
-		if valid and (not stick or _lock_visible(lock_target.position)):
+		if valid and _lock_visible(lock_target.position):
 			last_lock_position = lock_target.position
 			return
 	var lost := last_lock_position
@@ -1672,32 +1716,41 @@ func _update_target_lock(_delta: float, _cursor: Vector2) -> void:
 		_acquire_lock(lost,true)
 
 func _acquire_lock(cursor: Vector2, handoff := false) -> void:
+	var target = _find_lock(cursor, handoff)
+	if target != null: lock_target = target
+
+func _find_lock(cursor: Vector2, full_view: bool, humans_only := false):
 	var guided := _guided_equipped()
 	var reach := GUIDED_LOCK_RANGE if guided else LOCK_RANGE
 	var radius := (LauncherRules.GUIDED_AIM_RADIUS if guided else LOCK_RADIUS) / maxf(0.1, displayed_zoom * altitude_zoom)
-	var best_distance_sq := INF if handoff else radius*radius
+	var by_cost: bool = Session.settings.lockPriority == "cost"
+	var best_cost := -1
+	var best_distance_sq := INF if full_view or by_cost else radius*radius
 	var target = null
-	if not handoff and world.strategic != null:
+	# Only an explicit press over a strategic device can select it.
+	if not full_view and world.strategic != null:
 		for device in world.strategic.devices:
 			if device.hp <= 0 or device.carrier != null or world.player.position.distance_to(device.position)>reach: continue
 			var distance: float = cursor.distance_squared_to(device.position)
-			if distance < best_distance_sq and world.line_clear(world.player.position,device.position):
+			if distance < minf(best_distance_sq,radius*radius) and world.line_clear(world.player.position,device.position):
 				best_distance_sq = distance
 				target = device
-	if handoff: world.spatial.query_into(lock_candidates, world.player.position, reach)
+		if target != null and by_cost: return target
+	if full_view or by_cost: world.spatial.query_into(lock_candidates, world.player.position, reach)
 	else: world.spatial.query_into(lock_candidates, cursor, radius)
 	for candidate in lock_candidates:
-		if candidate.hp <= 0 or candidate.fog_hidden or candidate.awaiting_deployment or candidate.team == world.player.team: continue
+		if candidate.hp <= 0 or candidate.fog_hidden or candidate.silhouette or candidate.awaiting_deployment or candidate.team == world.player.team: continue
+		if humans_only and (candidate.owner_peer <= 0 or candidate.parked_by >= 0): continue
 		if world.player.position.distance_squared_to(candidate.position) > reach * reach: continue
 		var distance_sq := cursor.distance_squared_to(candidate.position)
-		if distance_sq >= best_distance_sq: continue
-		if (Gamepad.active or touch_mode) and not _lock_visible(candidate.position): continue
+		var cost := int(candidate.model.cost) if by_cost else -1
+		if cost < best_cost or (cost == best_cost and distance_sq >= best_distance_sq): continue
+		if not _lock_visible(candidate.position): continue
 		if world.player.UnitEnvironment.can_shoot(world.player,candidate) and world.line_clear(world.player.position, candidate.position):
+			best_cost = cost
 			best_distance_sq = distance_sq
 			target = candidate
-	if target != null:
-		lock_target = target
-		GameAudio.play_at(Catalog.audio.get("lock"), world.player.position, world.player.position, "Sfx", 1.0, true)
+	return target
 
 func toggle_pause() -> void:
 	if is_instance_valid(settings_overlay): settings_overlay.close()
@@ -2241,19 +2294,32 @@ func _update_stick_aim(delta: float) -> void:
 				if stick.length_squared() < 0.15 * 0.15: stick = Vector2.ZERO
 				break
 	if held_aim_position.is_finite():
-		stick_aim_offset = held_aim_position - world.player.position
+		stick_aim_offset = _bounded_aim_offset(held_aim_position - world.player.position)
 		if stick.is_zero_approx(): return
 		held_aim_position = Vector2.INF
 	if not stick.is_zero_approx():
-		stick_aim_offset = (stick_aim_offset + stick * STICK_AIM_SPEED * delta).limit_length(STICK_AIM_FAR * (LauncherRules.GUIDED_LOCK_SCALE if _guided_equipped() else 1.0))
+		var sensitivity: float = Session.settings.gamepadAimSensitivity if Gamepad.active else Session.settings.mobileAimSensitivity
+		stick_aim_offset += stick * STICK_AIM_SPEED * sensitivity * delta
 	elif Gamepad.active and not builder.field.equipped(world.player):
 		var direction:=stick_aim_offset.normalized() if not stick_aim_offset.is_zero_approx() else Vector2.from_angle(world.player.facing)
 		stick_aim_offset=stick_aim_offset.lerp(direction*STICK_AIM_NEAR,1-exp(-delta/GAMEPAD_AIM_RETURN_SECONDS))
+	stick_aim_offset = _bounded_aim_offset(stick_aim_offset)
+
+# Clip the stored input too, so reversing direction at an edge responds immediately.
+# Pan is in world units. Camera shake is visual and must not move the player's aim.
+func _bounded_aim_offset(offset: Vector2) -> Vector2:
+	var half_view := get_viewport_rect().size * 0.5
+	var zoom := displayed_zoom * altitude_zoom
+	return offset.clamp(scope_pan - half_view / zoom, scope_pan + (half_view - Vector2.ONE) / zoom)
+
+func clamp_aim_screen(point: Vector2) -> Vector2:
+	return point.clamp(Vector2.ZERO, get_viewport_rect().size - Vector2.ONE)
 
 func _aim_world_position() -> Vector2:
 	if Gamepad.active or touch_mode:
-		return held_aim_position if held_aim_position.is_finite() else world.player.position+stick_aim_offset
-	return world.get_global_transform_with_canvas().affine_inverse() * (get_viewport().get_mouse_position() / view_shrink)
+		var offset: Vector2 = held_aim_position - world.player.position if held_aim_position.is_finite() else stick_aim_offset
+		return world.player.position + _bounded_aim_offset(offset)
+	return world.get_global_transform_with_canvas().affine_inverse() * (aim_screen_position() / view_shrink)
 
 
 func _open_artillery(slot: int) -> void:
@@ -2354,8 +2420,8 @@ func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func aim_screen_position() -> Vector2:
-	if Gamepad.active or touch_mode:return world_to_hud(_aim_world_position())
-	return get_viewport().get_mouse_position()
+	if Gamepad.active or touch_mode: return clamp_aim_screen(world_to_hud(_aim_world_position()))
+	return clamp_aim_screen(get_viewport().get_mouse_position())
 
 func _gamepad_event(event: InputEvent) -> bool:
 	var code := PadBindings.event_code(event)

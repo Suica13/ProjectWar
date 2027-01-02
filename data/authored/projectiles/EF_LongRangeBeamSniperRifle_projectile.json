@@ -19,20 +19,20 @@
     "groundTarget": false
   },
   "tuning": {
-    "speed": 3250.0,
+    "speed": 4000.0,
     "lifetime": 2.0
   },
   "damageComponents": {
-    "beam": 10000.0
+    "beam": 15000.0
   },
   "explicitLifetime": true,
-  "damage": 15000.0,
+  "damage": 20000.0,
   "damageProfile": {
     "direct": {
       "components": {
-        "beam": 10000.0
+        "beam": 15000.0
       }
     }
   },
-  "damagePerShot": 15000.0
+  "damagePerShot": 20000.0
 }

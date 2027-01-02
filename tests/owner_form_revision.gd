@@ -45,7 +45,7 @@ func run():
 			for ability in catalog.model(loadout).unit.get("abilities",[]):
 				if ability.type in ["overdrive","transform"]:
 					cases.append([loadout,entry.id+"/"+kit.id,ability.id if ability.type=="overdrive" else ""])
-	check(cases.any(func(sample):return sample[1]=="RX_79_BD_1/kit_0"),"includes EXAM with extra slot")
+	check(cases.any(func(sample):return sample[1]=="RX_79_BD_1/kit_0"),"includes EXAM")
 	for compact in [true,false]:
 		guest.network.compact_inputs=compact
 		for sample in cases:verify(sample[0],sample[1],sample[2])
@@ -65,6 +65,36 @@ func send_input():
 	host.network.receive({"type":"battle_input","peer":2,"data":wire})
 	c.peer_id=2
 
+func verify_system(actor, before, system, label, enabled):
+	var rate := (1.35 if system=="EXAM" else 1.25) if enabled else 1.0
+	var bonus := 25 if enabled else 0
+	check(actor.abilities.attack_bonus("shooting") == bonus and actor.abilities.attack_bonus("melee") == bonus,label+" attack bonus")
+	var spec: Dictionary = actor.abilities.active
+	check(spec.get("boostSpeedBonus",0) == (50 if enabled else 0) and spec.get("boostRecoveryMultiplier",1.0) == (1.25 if enabled else 1.0),label+" boost bonuses")
+	for key in ["stats","mobility","attackBonuses","defenses","shield"]:
+		check(actor.model.unit.get(key)==before.unit.get(key),label+" unchanged "+key)
+	var dual: bool = enabled and not before.unit.get("wip",false) and (str(before.unit.id).begins_with("RX_79_BD_") or before.unit.id=="RX_80PR")
+	for group in ["main_slots","secondary_slots"]:
+		var expected:Array=before[group].duplicate()
+		if dual and group=="main_slots":
+			expected[0]=before.weapons.find_custom(func(w):return w.id=="EF_BeamSaber_Double_AALDF")
+		check(actor.model[group]==expected,label+" equipped "+group)
+		for slot in actor.model[group]:
+			var source:Dictionary=before.weapons[slot]
+			var w:Dictionary=actor.weapon_data(slot)
+			check(source.id==w.id,label+" original "+source.id)
+			if w.get("combos",[]).is_empty():
+				check(is_equal_approx(actor.arsenal.plans[slot].shooting_speed,source.get("shootingSpeed",1.0)*rate),label+" firing speed "+source.id)
+			else:
+				check(is_equal_approx(w.meleeSpeed,source.get("meleeSpeed",1.0)*rate),label+" melee speed "+source.id)
+	if label.begins_with("RX_79_BD_") and not label.begins_with("RX_79_BD_1/kit_0"):
+		var main=actor.model.main_slots.map(func(slot):return actor.weapon_data(slot).id)
+		var aux=actor.model.secondary_slots.map(func(slot):return actor.weapon_data(slot).id)
+		check(main==["EF_BeamSaber_Double_AALDF" if dual else "EF_BeamSaber_AF_A","EF_GroundTypeBeamRifle_Blue","EF_RX_79_BD_ChestMG"],label+" BD1 main "+str(main))
+		check(aux==["EF_RX_79_BD_ChestMS_Line","Common_DoubleVulcan_MS"],label+" BD1 secondary "+str(aux))
+		for layer in ["EF_BeamSaber_AF","EF_GroundTypeBeamRifle_Blue","EF_GroundTypeBeamRifle_Blue_NotUsing"]:
+			check(actor.model.unit.layers.any(func(l):return l.name==layer),label+" present "+layer)
+
 func verify(cfg,id,system):
 	c.peer_id=1
 	var h=host.actors[1]
@@ -77,13 +107,22 @@ func verify(cfg,id,system):
 	deliver(before)
 	var a=guest.player
 	var base=a.weapon_ids.duplicate()
+	var original=a.model
 	guest.network.sequence=10*(1+int(guest.network.sequence/10.0))-1
 	send_input()
 	if system!="":
+		a.secondary_slot=a.model.secondary_slots.back() if not a.model.secondary_slots.is_empty() else -1
+		var selected_sub:int=a.secondary_slot
+		a.arsenal.heats[a.slot]=31.0
+		a.ammo[a.slot]=maxi(0,a.ammo[a.slot]-1)
+		var stock=a.ammo.duplicate()
 		guest._apply_command(a,{"system":true})
 		for tick in 66:a.abilities.step(1.0/60)
 		guest._apply_command(a,{})
 		check(a.abilities.active.get("id","")==system and a.abilities.remaining>0,id+" started")
+		check(a.ammo==stock and a.arsenal.heats[a.slot]==31.0,id+" preserved ammo and heat")
+		check(a.secondary_slot==selected_sub,id+" selected secondary retained")
+		verify_system(a,original,system,id+" guest",true)
 	else:
 		guest._apply_command(a,{"transform":true})
 		a.abilities.step(0.1)
@@ -106,6 +145,7 @@ func verify(cfg,id,system):
 	check(is_equal_approx(h.arsenal.weapon_ready[h.slot],0.37),id+" incoming cooldown survives rig rebuild")
 	if system!="":
 		check(h.hp>h.attributes.hp*0.5,id+" start heal applied by host")
+		verify_system(h,original,system,id+" host",true)
 	host.network.owners.step_remote(h,0.05)
 	check(h.abilities.active.get("id","")==system and h.abilities.transformed==(system==""),id+" host accepted")
 	check(h.weapon_ids==ids and h.ammo.size()==ids.size(),id+" host loadout")
@@ -128,3 +168,8 @@ func verify(cfg,id,system):
 	check(is_same(restored,a.model) and a.weapon_ids==base and a.ammo.size()==base.size(),id+" late active snapshot did not reactivate")
 	send_input()
 	check(h.weapon_ids==base and h.abilities.active.is_empty() and not h.abilities.transformed,id+" return to base")
+	if system!="":
+		verify_system(a,original,system,id+" ended",false)
+		verify_system(h,original,system,id+" host ended",false)
+		var expected:float=-1.0 if system=="EXAM" else 90.0
+		check(a.abilities.cooldown==expected and h.abilities.cooldown==expected,id+" cooldown replicated")

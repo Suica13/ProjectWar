@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "EF_BeamGun_NotUsing",
+    "texture": "EF_BeamGun_Black.png",
+    "bone": "Pelvis",
+    "order": 3.0,
+    "scale": 0.8,
+    "rotation": -90.0,
+    "offset": {
+      "x": -1.0,
+      "y": -9.0
+    },
+    "visibleWhen": {
+      "kit": ["kit_0"],
+      "weaponDisplayIndex": {
+        "not": 0.0
+      }
+    },
+    "requiredParts": ["rightArm"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BeamGun_Black.png"
+}

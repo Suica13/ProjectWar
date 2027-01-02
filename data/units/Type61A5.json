@@ -378,8 +378,8 @@
         "wip": true,
         "abilities": [],
         "duel": {
-          "boostRecoverSpeed": 25,
-          "boostOverHeatRecoverSpeed": 35
+          "boostRecoverSpeed": 0,
+          "boostOverHeatRecoverSpeed": 0
         },
         "abilityOptions": [],
         "equipmentBoostSpeedPenalty": 0,

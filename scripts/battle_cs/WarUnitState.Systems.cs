@@ -110,6 +110,14 @@ public partial class WarUnitState
     public void close_ability(bool dead)
     {
         bool restore = current_system.ContainsKey("form");
+        // A negative value travels in the existing signed skill timer, but only
+        // successful parts service can clear it. HADES starts its full cooldown
+        // even when low HP ends the effect early.
+        if (!dead && Label(current_system, "type") == "overdrive")
+        {
+            if (Enabled(current_system, "requiresPartRepair")) skill_cooldown = -1;
+            else if (Label(current_system, "id") == "HADES") skill_cooldown = Setting(current_system, "cooldown");
+        }
         set_system_spec(new());
         end_system(dead);
         if (dead) detonation_payload.Clear();
@@ -118,5 +126,10 @@ public partial class WarUnitState
             using var empty = new GDictionary();
             _actionNode.Call(SystemVisual, empty);
         }
+    }
+
+    public void complete_system_repair()
+    {
+        if (skill_cooldown < 0) skill_cooldown = 0;
     }
 }

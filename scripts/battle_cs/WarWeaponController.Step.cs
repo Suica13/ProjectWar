@@ -399,7 +399,19 @@ public partial class WarWeaponController
         var window = CaptureSwing(special);
         combo_age += delta;
         if (projected == default || window != projected) actions = window.Advance(delta);
-        if ((actions & 1) != 0) _actor.EmitSignal(ShotSignal, _actor, _state.Body.Position, Vector2.FromAngle((float)_state.body_facing()), melee_payload);
+        int active = combo;
+        var attack = serial;
+        if (!special && HasStrike(combo_slot, combo) && _strikes[combo_slot][combo].SpinRate != 0)
+        {
+            if (window.Age < window.End && combo_age >= window.Start)
+            {
+                EmitSweep(_strikes[combo_slot][combo], window.Age);
+                actions |= 1;
+            }
+        }
+        else if ((actions & 1) != 0) _actor.EmitSignal(ShotSignal, _actor, _state.Body.Position, Vector2.FromAngle((float)_state.body_facing()), melee_payload);
+        // A synchronous counter or clash overrides a chain/end in the same tick.
+        if (combo != active || serial != attack) return true;
         if ((actions & 2) != 0) begin_melee(combo_slot, combo + 1, 0);
         else if ((actions & 4) != 0)
         {

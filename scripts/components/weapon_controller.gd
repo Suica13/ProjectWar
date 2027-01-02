@@ -74,6 +74,7 @@ class SlotPlan:
 	var hot_recovery: float
 	var reload_time: float
 	var ranged: bool
+	var shooting_speed: float
 	var damage_rate: float
 	var max_range: float
 	var sniper: bool
@@ -116,6 +117,7 @@ class SlotPlan:
 		# Target selection reads this data several times per decision. Only
 		# equipment changes can alter the underlying tuning.
 		ranged = w.get("combos", []).is_empty()
+		shooting_speed = Launcher.shooting_speed(w)
 		var damage := maxf(float(w.get("damage", 0)), float(w.get("explosionDamage", 0)))
 		damage_rate = damage / maxf(0.2, float(tuning.get("interval", 1)))
 		if w.has("irradiation") and not w.irradiation.get("short",false): damage_rate *= int(w.irradiation.ticks)
@@ -133,7 +135,7 @@ class SlotPlan:
 			# All emitters belong to one action, even when the source gun has
 			# a burst schedule. Don't spend more ammunition during the warning.
 			cooldown = maxf(float(tuning.get("interval",0.0)),float(tuning.get("windup",0.0))+w.irradiation.warningSeconds+w.irradiation.duration)
-			offsets.append(float(tuning.get("windup",0.0)))
+			offsets.append(float(tuning.get("windup",0.0)) / shooting_speed)
 			return
 		var burst: Dictionary = w.get("mortar", w.get("volley", w.get("burst", {})))
 		var count := maxi(1, int(burst.get("count", 1)))
@@ -144,7 +146,7 @@ class SlotPlan:
 		var mounts: int = w.get("muzzle", {}).get("mounts", []).size() if burst.get("fixedBarrels", false) else 0
 		var channel := float(burst.get("channel", 3)) if w.get("locksActions", true) else 0.0
 		var sequence: Array = controller.compile_sequence(count, interval, windup, recovery,
-			float(tuning.get("interval", 0.5)), schedule, mounts, w.has("mortar"), channel)
+			float(tuning.get("interval", 0.5)), schedule, mounts, w.has("mortar"), channel, shooting_speed)
 		cooldown = sequence[0]
 		artillery_start = sequence[1]
 		offsets = sequence[2]
@@ -325,8 +327,8 @@ static func _catalog_rules():
 		_catalog = preload("res://scripts/core/battle_backend.gd").required("WarWeaponController")
 	return _catalog
 
-static func timed_melee_weapon(source: Dictionary, animations: Dictionary = {}) -> Dictionary:
-	return _catalog_rules().timed_melee_weapon(source, animations, MELEE_COOLDOWN, MELEE_RECOVERY_SCALE, B_WINDUP_LIMIT)
+static func timed_melee_weapon(source: Dictionary, animations: Dictionary = {}, passive_speed := 1.0) -> Dictionary:
+	return _catalog_rules().timed_melee_weapon(source, animations, MELEE_COOLDOWN, MELEE_RECOVERY_SCALE, B_WINDUP_LIMIT, passive_speed)
 
 func reset() -> void:
 	_exposed = ALL_COLUMNS
@@ -346,47 +348,11 @@ func reset() -> void:
 	simulated_slots.clear()
 	for slot in actor.model.main_slots + actor.model.secondary_slots:
 		if not simulated_slots.has(int(slot)): simulated_slots.append(int(slot))
+	compile_timings({})
 	for index in range(count):
-		var w := active_weapons[index]
-		if not w.get("combos", []).is_empty():
-			w = timed_melee_weapon(w, actor.model.animations)
-			active_weapons[index] = w
-		if beam_reserve_limit(w) > 0 and not w.get("heat") is Dictionary:
-			var spec: Dictionary = w.get("parameters", {})
-			w.heat = {"perShot":float(spec.get("heat",30)),"recovery":float(spec.get("recovery",7.5)),"overheatRecovery":float(spec.get("overheatedRecovery",10))}
-		capacities[index] = magazine_capacity(w)
-		lock_seconds[index] = float(w.get("lockSeconds", 0))
-		var plan := SlotPlan.new(w, initial_reserve(w), native_kernel)
-		if not plan.ranged:
-			plan.cooldown = MELEE_COOLDOWN
-			if plan.charge > 0 and w.has("meleeCharge"):
-				native_kernel.charge_stages(w, plan)
-		plans[index] = plan
-		native_kernel.define_slot(index, capacities[index], plan.reserve_limit, plan.reserve_feed,
-			plan.has_heat, plan.reload_time, plan.ranged,
-			plan.charge, plan.cooldown, plan.primary_repeat, plan.secondary_repeat, plan.wrist,
-			plan.offsets.size() == 1 and plan.offsets[0] == 0.0, plan.recovery, plan.hot_recovery)
-		native_kernel.define_handling(index, w.get("fireMode") == "auto", w.has("irradiation"),
-			lock_seconds[index] > 0, float(w.get("mortar", {}).get("channel", 3.0)),
-			float(w.get("recovery", w.get("tuning", {}).get("interval", 0.75))), not plan.charge_stage.is_empty(),
-			not plan.fixed_barrels.is_empty())
-		native_kernel.define_order(index, _ordered_weapon(w), plan.ranged)
-		_bind_ai_profile(index)
-		if not plan.ranged:
-			native_kernel.define_melee(index, w.combos, plan.charged_release, plan.charge_stage,
-				float(w.get("meleeMotion", {}).get("lungeDuration", NAN)), float(w.get("boostLungeSpeedPercent", 50)))
+		var plan := plans[index]
 		weapon_ready.append(0.0); reloads.append(0.0); heats.append(0.0); locked.append(false); barrels.append(0)
 		actor.ammo.append(0 if plan.reserve_feed else capacities[index]); reserves.append(plan.reserve_limit); empty_notified.append(false)
-		w["locksActions"] = bool(w.get("locksActions", w.has("mortar")))
-		var immediate: bool = w.has("mortar") or w.get("type") == "welder"
-		var ordinary: bool = plan.ranged and plan.battery == null and not immediate and not plan.wrist \
-			and plan.charge <= 0 and lock_seconds[index] <= 0 and not w.has("delivery") \
-			and not w.has("counter") and not w.has("irradiation") and not w.get("placeholder", false) \
-			and w.get("id") != "none" and w.get("id") != TOOL_ID and float(w.get("stopToFireDuration",0)) <= 0 \
-			and not preload("res://scripts/core/weapon_modules.gd").blocked(w,actor)
-		var clip: String = w.clip if w.get("clip") is String else ""
-		var duration: float = float(actor.model.get("animations",{}).get(clip,{}).get("duration",0.5)) if not clip.is_empty() else 0.5
-		native_kernel.define_burst(index, plan.offsets, immediate, ordinary, clip, duration, Launcher.independent_landing(w))
 	full_magazines = actor.ammo.duplicate()
 	_bind_columns()
 	native_kernel.seal_loadout(simulated_slots)
@@ -402,6 +368,55 @@ func reset() -> void:
 	native_kernel.lock_targets = lock_targets
 	native_kernel.lock_progress = lock_progress
 	clear_pending(); special_stage = {}; melee_payload = {}; channel_target = Vector2.ZERO
+
+# Recompile from the original weapons when a system starts or ends. Keep all
+# live ammo, heat, switch and reload clocks bound to the same slot arrays.
+func compile_timings(system: Dictionary) -> void:
+	var passive_speed := preload("res://scripts/core/unit_balance.gd").melee_speed_multiplier(actor.model.unit)
+	passive_speed *= float(system.get("meleeSpeedMultiplier", 1.0))
+	var shooting_multiplier := float(system.get("shootingSpeedMultiplier", 1.0))
+	for index in range(active_weapons.size()):
+		var w: Dictionary = actor.model.weapons[index]
+		if w.get("combos", []).is_empty() and shooting_multiplier != 1.0:
+			w = w.duplicate()
+			w.shootingSpeed = Launcher.shooting_speed(w) * shooting_multiplier
+		if not w.get("combos", []).is_empty():
+			w = timed_melee_weapon(w, actor.model.animations, passive_speed)
+		active_weapons[index] = w
+		if beam_reserve_limit(w) > 0 and not w.get("heat") is Dictionary:
+			var spec: Dictionary = w.get("parameters", {})
+			w.heat = {"perShot":float(spec.get("heat",30)),"recovery":float(spec.get("recovery",7.5)),"overheatRecovery":float(spec.get("overheatedRecovery",10))}
+		capacities[index] = magazine_capacity(w)
+		lock_seconds[index] = float(w.get("lockSeconds", 0))
+		var plan := SlotPlan.new(w, initial_reserve(w), native_kernel)
+		if not plan.ranged:
+			plan.cooldown = w.recovery
+			if plan.charge > 0 and w.has("meleeCharge"):
+				native_kernel.charge_stages(w, plan)
+		plans[index] = plan
+		native_kernel.define_slot(index, capacities[index], plan.reserve_limit, plan.reserve_feed,
+			plan.has_heat, plan.reload_time, plan.ranged,
+			plan.charge, plan.cooldown, plan.primary_repeat, plan.secondary_repeat, plan.wrist,
+			plan.offsets.size() == 1 and plan.offsets[0] == 0.0, plan.recovery, plan.hot_recovery)
+		native_kernel.define_handling(index, plan.secondary_repeat, w.has("irradiation"),
+			lock_seconds[index] > 0, float(w.get("mortar", {}).get("channel", 3.0)),
+			float(w.get("recovery", w.get("tuning", {}).get("interval", 0.75))), not plan.charge_stage.is_empty(),
+			not plan.fixed_barrels.is_empty())
+		native_kernel.define_order(index, _ordered_weapon(w), plan.ranged)
+		_bind_ai_profile(index)
+		if not plan.ranged:
+			native_kernel.define_melee(index, w.combos, plan.charged_release, plan.charge_stage,
+				float(w.get("meleeMotion", {}).get("lungeDuration", NAN)), float(w.get("boostLungeSpeedPercent", 75)), w.meleeSpeed)
+		w["locksActions"] = bool(w.get("locksActions", w.has("mortar")))
+		var immediate: bool = w.has("mortar") or w.get("type") == "welder"
+		var ordinary: bool = plan.ranged and plan.battery == null and not immediate and not plan.wrist \
+			and plan.charge <= 0 and lock_seconds[index] <= 0 and not w.has("delivery") \
+			and not w.has("counter") and not w.has("irradiation") and not w.get("placeholder", false) \
+			and w.get("id") != "none" and w.get("id") != TOOL_ID and float(w.get("stopToFireDuration",0)) <= 0 \
+			and not preload("res://scripts/core/weapon_modules.gd").blocked(w,actor)
+		var clip: String = w.clip if w.get("clip") is String else ""
+		var duration: float = float(actor.model.get("animations",{}).get(clip,{}).get("duration",0.5)) if not clip.is_empty() else 0.5
+		native_kernel.define_burst(index, plan.offsets, immediate, ordinary, clip, duration, Launcher.independent_landing(w), plan.shooting_speed)
 
 const Modes = preload("res://scripts/core/cannon_modes.gd")
 
@@ -424,7 +439,7 @@ func _bind_ai_profile(index: int) -> void:
 		float(w.get("explosionRadius",120)), safety,
 		float(tuning.get("range",300)) if w.get("counter",{}).get("active",false) else -1.0,
 		float(tuning.get("switchTime",0.2)), float(w.get("lockSeconds",0)), str(mount.get("bone","")),
-		w.get("fireMode","auto") == "auto")
+		Launcher.mode(w) == "auto")
 
 func _outer_radius(weapon_data: Dictionary) -> float:
 	return preload("res://scripts/core/weapon_distances.gd").outer(weapon_data)

@@ -49,6 +49,7 @@ func _ready() -> void:
 	tabs.set_tab_title(gamepad_panel.get_index(),"手柄按钮")
 	_add_lock_option(mobile,"mobileAutoLock")
 	_add_lock_option(gamepad_panel,"gamepadAutoLock")
+	_add_aim_tab()
 	var controls := tabs.get_node("Controls")
 	var edit := Button.new()
 	edit.name = "EditTouch"
@@ -86,12 +87,76 @@ func _ready() -> void:
 func _add_lock_option(panel: VBoxContainer, key: String) -> void:
 	var option := CheckButton.new()
 	option.name = "AutoLock"
-	option.text = "自动锁定 · 目标丢失时切换一次"
+	option.text = "目标丢失时自动切换一次"
 	option.custom_minimum_size.y = 40
 	option.button_pressed = Session.settings[key] == true
 	option.toggled.connect(func(value): Session.set_setting(key,value))
 	panel.add_child(option)
 	panel.move_child(option,0)
+
+func _add_aim_tab() -> void:
+	var panel := VBoxContainer.new()
+	panel.name = "Aim"
+	panel.add_theme_constant_override("separation", 14)
+	tabs.add_child(panel)
+	tabs.set_tab_title(panel.get_index(), "瞄准")
+	var auto_lock := CheckButton.new()
+	auto_lock.name = "Encounter"
+	auto_lock.text = "遇敌自动锁定"
+	auto_lock.custom_minimum_size.y = 44
+	auto_lock.button_pressed = Session.settings.autoLockOnEncounter
+	auto_lock.toggled.connect(func(value): Session.set_setting("autoLockOnEncounter", value))
+	panel.add_child(auto_lock)
+	var priority := OptionButton.new()
+	priority.name = "Priority"
+	priority.custom_minimum_size = Vector2(240, 44)
+	priority.add_item("准星距离优先")
+	priority.add_item("COST 优先")
+	priority.select(Session.LOCK_PRIORITIES.find(Session.settings.lockPriority))
+	priority.item_selected.connect(func(index): Session.set_setting("lockPriority", Session.LOCK_PRIORITIES[index]))
+	_aim_row(panel, "锁定优先级").add_child(priority)
+	_add_sensitivity(panel, "手机准星灵敏度", "mobileAimSensitivity")
+	_add_sensitivity(panel, "手柄准星灵敏度", "gamepadAimSensitivity")
+	var hint := Label.new()
+	hint.text = "锁定键依次选择优先目标、视野内的敌方玩家、解除锁定。没有敌方玩家时直接解除。"
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.modulate = Color("a4c7d8")
+	panel.add_child(hint)
+
+func _aim_row(panel: Control, title: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	panel.add_child(row)
+	row.add_theme_constant_override("separation", 16)
+	var label := Label.new()
+	label.text = title
+	label.custom_minimum_size.x = 240
+	row.add_child(label)
+	return row
+
+func _add_sensitivity(panel: Control, title: String, key: String) -> void:
+	var row := _aim_row(panel, title)
+	var slider := HSlider.new()
+	slider.name = key
+	slider.custom_minimum_size.y = 44
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.min_value = Session.AIM_MIN * 100
+	slider.max_value = Session.AIM_MAX * 100
+	slider.step = 5
+	slider.value = float(Session.settings[key]) * 100
+	row.add_child(slider)
+	var percent := Label.new()
+	percent.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	percent.custom_minimum_size.x = 70
+	percent.text = "%d%%" % slider.value
+	row.add_child(percent)
+	# Only persist the final drag value. Keyboard and gamepad steps save immediately.
+	slider.drag_started.connect(func(): slider.set_meta("dragging", true))
+	slider.value_changed.connect(func(value):
+		percent.text = "%d%%" % value
+		if not slider.has_meta("dragging"): Session.set_setting(key, value / 100.0))
+	slider.drag_ended.connect(func(changed):
+		slider.remove_meta("dragging")
+		if changed: Session.set_setting(key, slider.value / 100.0))
 
 func _edit_touch() -> void:
 	if is_instance_valid(layout_editor): return

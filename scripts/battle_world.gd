@@ -581,6 +581,7 @@ func _finish_emergency_return(actor: WarCombatActor) -> bool:
 		actor.cancel_emergency_return()
 		if not engineering.depot_available(actor,destination.trim_prefix(actor.REPAIR_PREFIX)): return false
 		actor.parts.reset(actor)
+		actor.state_kernel.complete_system_repair()
 		actor.shield_hp = actor.attributes.shield
 		actor.visual.shield_visible = actor.shield_hp > 0
 		actor.visual.last_flags = -1
@@ -869,7 +870,9 @@ func line_clear(from: Vector2, to: Vector2) -> bool:
 const Welder = preload("res://scripts/components/pilot_welder.gd")
 func _fire(actor, origin: Vector2, direction: Vector2, weapon_data: Dictionary) -> void:
 	if ended or actor.hp <= 0: return
-	if weapon_data.get("symmetricWrist",false): actor.visual.show_wrist_fire(int(weapon_data.get("wrist_barrel",0)))
+	var wrist := bool(weapon_data.get("symmetricWrist", false))
+	var wrist_rate := preload("res://scripts/core/launcher_rules.gd").shooting_speed(weapon_data) if wrist else 1.0
+	if wrist: actor.visual.show_wrist_fire(int(weapon_data.get("wrist_barrel",0)), wrist_rate)
 	if weapon_data.get("id") == Welder.ID:
 		if network != null and not is_authority:
 			if not network.owners.local(actor): return
@@ -887,7 +890,9 @@ func _fire(actor, origin: Vector2, direction: Vector2, weapon_data: Dictionary) 
 		if weapon_data.has("irradiation"):
 			details.irradiation = int(weapon_data.runtime_slot)
 			details.bearing = direction.angle()
-		if weapon_data.get("symmetricWrist",false): details.wrist = int(weapon_data.get("wrist_barrel",0))
+		if wrist:
+			details.wrist = int(weapon_data.get("wrist_barrel",0))
+			if wrist_rate != 1.0: details.wristRate = wrist_rate
 		combat_event.emit(actor,"networkShot",details)
 
 func _effect(point: Vector2, color: Color, radius: float) -> void:
@@ -1082,7 +1087,7 @@ func _feedback(actor, event: String, details: Dictionary) -> void:
 				var stream: Dictionary = preload("res://scripts/core/developer_weapon_rules.gd").charged_weapon(actor.weapon_data(emitter))
 				stream.runtime_slot = emitter
 				projectile_system.irradiation.start(actor,actor.visual.muzzle_position(emitter),Vector2.from_angle(details.bearing),stream)
-		if details.has("wrist"): actor.visual.show_wrist_fire(int(details.wrist))
+		if details.has("wrist"): actor.visual.show_wrist_fire(int(details.wrist), clampf(float(details.get("wristRate", 1.0)), 0.1, 5.0))
 		if details.has("weld"): Welder.present(self,actor,details.weld)
 		elif not details.has("irradiation"): GameAudio.play_at(details.get("sound",""),actor.position,player.position,"Sfx",1.0,actor == player)
 	if event == "waterTransition" and environment_fx != null and not headless_worker:

@@ -2,7 +2,6 @@ extends RefCounted
 # EXAM/HADES forms are overlays. Preserve inheritance of untouched base
 # attributes and never serialize the activating ability inside its own form.
 const Forms=preload("res://scripts/core/unit_form.gd")
-const Loadouts=preload("res://scripts/core/loadout_builder.gd")
 var source:Dictionary
 var baseline:Dictionary
 var original:Dictionary
@@ -14,12 +13,6 @@ func open(base:Dictionary,skill:Dictionary)->Dictionary:
  draft.erase("transformed")
  for ability in draft.unit.get("abilities",[]):
   if ability.id==skill.id:ability.erase("form")
- if source.has("loadout"):draft.loadout=source.loadout.duplicate(true)
- for override in source.get("layers",[]):
-  for layer in draft.loadout.layers:
-   if layer.name==override.name:layer.merge(override,true)
- for key in ["boostSpeedDelta","turnSpeedDelta"]:
-  if source.has(key):draft[key]=source[key]
  baseline=draft.duplicate(true)
  return draft
 
@@ -36,16 +29,16 @@ func commit(draft:Dictionary):
  if unit_patch.has("abilities"):
   next.abilities=unit_patch.abilities
   unit_patch.erase("abilities")
- for field in ["weapons","main_slots","secondary_slots","skills","boostSpeedDelta","turnSpeedDelta"]:
+ for field in ["skills","boostSpeedDelta","turnSpeedDelta","animations"]:
   if draft.get(field)!=baseline.get(field):next[field]=draft[field]
- if draft.loadout!=baseline.loadout or draft.weapons!=baseline.weapons or draft.main_slots!=baseline.main_slots or draft.secondary_slots!=baseline.secondary_slots or next.has("loadout") or next.has("boostSpeedDelta") or next.has("turnSpeedDelta"):
-  var effective=Loadouts.build(draft,{})
-  if draft.loadout!=baseline.loadout:
-   next.weapons=draft.weapons
-   next.loadout=draft.loadout
-  for field in ["layers","shield","equipmentBoostSpeedPenalty","equipmentTurnSpeedPenalty"]:
-   unit_patch[field]=effective.unit[field]
-  if effective.unit.materials!=baseline.unit.materials:unit_patch.materials=_changes(baseline.unit.materials,effective.unit.materials)
+ # A slot change only needs two lists. A new weapon also needs its own
+ # binding table. Never save filtered layers from the editor preview.
+ if draft.loadout!=baseline.loadout or draft.weapons!=baseline.weapons:
+  next.weapons=draft.weapons
+  next.loadout=draft.loadout
+ if next.has("weapons") or draft.main_slots!=baseline.main_slots or draft.secondary_slots!=baseline.secondary_slots:
+  next.main_slots=draft.main_slots
+  next.secondary_slots=draft.secondary_slots
  if not unit_patch.is_empty():next.unit=preload("res://scripts/core/authored_catalog.gd").merge(next.get("unit",{}),unit_patch)
  source.clear()
  source.merge(next,true)

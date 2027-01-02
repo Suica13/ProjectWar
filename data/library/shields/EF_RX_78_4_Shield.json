@@ -1,0 +1,53 @@
+{
+  "hp": 8500.0,
+  "boostSpeedPenalty": -15.0,
+  "turnSpeedPenalty": -5.0,
+  "blockChance": 0.55,
+  "coverage": 0.75,
+  "defenses": {
+    "beam": {
+      "percent": 5.0,
+      "flat": 25.0
+    },
+    "shell": {
+      "percent": 10.0,
+      "flat": 25.0
+    },
+    "melee": {
+      "percent": 5.0,
+      "flat": 150.0
+    },
+    "dp": {
+      "percent": 10.0,
+      "flat": 25.0
+    }
+  },
+  "requiredParts": ["leftArm"],
+  "texture": "EF_RX_78_4_Shield.png",
+  "art": "res://assets/units/RX_78_4/textures/EF_RX_78_4_Shield.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "EF_RX_78_4_Shield.png",
+    "bone": "LeftArm",
+    "order": 6.5,
+    "scale": 1.0,
+    "rotation": 10.0,
+    "offset": {
+      "x": -7.0,
+      "y": 6.0
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": ["leftArm"],
+    "paintScope": "weapon"
+  },
+  "hitbox": {
+    "width": 14,
+    "length": 62
+  },
+  "id": "EF_RX_78_4_Shield",
+  "name": "EF_RX_78_4_Shield",
+  "category": "shield",
+  "bindings": []
+}

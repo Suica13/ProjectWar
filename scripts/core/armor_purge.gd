@@ -16,6 +16,7 @@ static func tank_top(base: Dictionary) -> Dictionary:
 	# MTank_Top.ini maxHp 3000, with the standard 0079 durability conversion.
 	unit.stats.hp = 14500
 	unit.boostCapacity = 100
+	preload("res://scripts/core/unit_balance.gd").reset_boost_recovery(unit)
 	top.weapons = [top.weapons[top.main_slots[0]]]
 	top.main_slots = [0]
 	top.secondary_slots = []

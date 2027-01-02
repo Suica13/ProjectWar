@@ -2,7 +2,7 @@ extends SceneTree
 
 const PAIRS := {
 	"FA_78_1":"FA_78_1_NA", "FA_78_3":"RX_78_7",
-	"RX_78NT_1_FA":"RX_78NT_1", "FA_78NT_1":"RX_78NT_1", "RGM_79FP":"RGM_79C",
+	"RX_78NT_1_FA":"RX_78NT_1", "FA_78NT_1":"RX_78NT_1",
 	"RX_79_G_WithBackpack":"RX_79_G", "RGM_79_G_WithBackpack":"RGM_79_G",
 	"RX_79_G_Ez8_WithBackpack":"RX_79_G_Ez8"
 }
@@ -111,7 +111,7 @@ func run():
 			check(a.model.unit.id==PAIRS[id] and a.hp==hp and a.abilities.system_spec().is_empty(),label+" reboard")
 			a.restore()
 			check(a.config==before and a.model.unit.id==id and a.broken_parts.is_empty(),label+" next life")
-	check(count>=20,"all kits")
+	check(count>=18,"all remaining armor purge kits")
 	deploy(a,session,"RX_78NT_1_FA","")
 	var spec=a.abilities.system_spec().duplicate(true)
 	spec.heal=0.08
@@ -120,16 +120,11 @@ func run():
 	a.hp=a.attributes.hp*0.94
 	activate(a)
 	check(a.hp==a.attributes.hp,"recovery capped by target hull")
-	# The Striker is playable in release while the unarmored chassis is still WIP.
-	var linked=catalog.index["RGM_79C"]
-	catalog.index.erase("RGM_79C")
-	deploy(a,session,"RGM_79FP","kit_1")
-	var original=a.weapon_ids.find("EF_HypeBazooka")
-	a.ammo[original]=1
-	activate(a)
-	var replacement=a.weapon_ids.find("EF_HypeBazookaKai")
-	check(a.model.unit.id=="RGM_79C" and replacement>=0 and a.ammo[replacement]==1 and not catalog.index.has("RGM_79C"),"private WIP chassis preserves ammunition")
-	catalog.index["RGM_79C"]=linked
+	for variant in catalog.definition("RGM_79FP").data.variants:
+		deploy(a,session,"RGM_79FP",variant.id)
+		check(a.abilities.system_spec().get("id","")!="armor_purge","Striker has no purge in "+variant.id)
+		activate(a)
+		check(a.model.unit.id=="RGM_79FP" and a.abilities.active.is_empty(),"Striker keeps armor in "+variant.id)
 	for id in ["RX_79_BD_1","RX_79_BD_2","RX_79_BD_2_NMBS","RX_79_BD_3","MS_08TX_Kai"]:
 		for variant in catalog.definition(id).data.variants:
 			deploy(a,session,id,variant.id)
@@ -140,7 +135,7 @@ func run():
 			check(a.abilities.active.is_empty() and a.abilities.charge==0,id+" interruption during startup")
 			deploy(a,session,id,variant.id)
 			activate(a)
-			check(a.abilities.active.get("id")=="EXAM" and a.abilities.speed_multiplier()==1 and a.abilities.attack_bonus("melee")==0 and a.abilities.attack_bonus("shooting")==0,id+" EXAM")
+			check(a.abilities.active.get("id")=="EXAM" and a.abilities.speed_multiplier()==1 and a.abilities.attack_bonus("melee")==25 and a.abilities.attack_bonus("shooting")==25,id+" EXAM")
 			a.parts.break_part(a,"rightLeg")
 			check(a.abilities.active.get("id")=="EXAM",id+" leg does not shut down")
 			a.parts.break_part(a,"head")

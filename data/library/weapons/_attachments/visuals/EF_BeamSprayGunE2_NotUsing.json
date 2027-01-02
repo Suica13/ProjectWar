@@ -1,0 +1,23 @@
+{
+  "layer": {
+    "name": "EF_BeamSprayGunE2_NotUsing",
+    "texture": "EF_BeamSprayGunE2.png",
+    "bone": "Pelvis",
+    "order": 3.0,
+    "scale": 0.9,
+    "scaleX": -1.0,
+    "rotation": -90.0,
+    "offset": {
+      "x": 2.0,
+      "y": -9.0
+    },
+    "visibleWhen": {
+      "kit": ["kit_0"],
+      "weaponDisplayIndex": {
+        "not": 0.0
+      }
+    },
+    "requiredParts": ["rightArm"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BeamSprayGunE2.png"
+}

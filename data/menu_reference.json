@@ -182,8 +182,8 @@
       "boostFuelMax": 100,
       "boostFuelStartUse": 20,
       "boostFuelUsePerSecond": 10,
-      "boostRecoverSpeed": 25,
-      "boostOverHeatRecoverSpeed": 35,
+      "boostRecoverSpeed": 15.333333333333334,
+      "boostOverHeatRecoverSpeed": 23,
       "boostBlocked": 0,
       "beamAtkPower": 105,
       "shellAtkPower": 105,
@@ -2841,7 +2841,7 @@
       "bindings": {
         "Common_Cqb_A": "无",
         "ZN_120mmMG_Common_Shoot_A": "无",
-        "Common_Cannon_NoStop": "无",
+        "Common_Cannon": "无",
         "ZN_MS_06K_BigGun": "无",
         "ZN_120mmMG_Burst3_Common_Shoot_A": "无",
         "Common_Mortar": "单发肩部加农炮"
@@ -4387,7 +4387,7 @@
         "Common_Cqb_BF_B": "无",
         "EF_RTX_440_Rocket": "无",
         "none": "无",
-        "Common_Cannon_NoStop": "无",
+        "Common_Cannon": "无",
         "EF_RTX_440_HandGun": "无",
         "EF_RTX_440_Flamethrower": "无",
         "Common_Mortar_Bombing_MS": "无"
@@ -6113,7 +6113,7 @@
       },
       "role": "support",
       "parts": [],
-      "equipment": "双管光束步枪 / 单发肩部加农炮 · 停步 · 右 · LV1 / 导弹发射器 / 光束军刀 · A / 头部火神炮",
+      "equipment": "双管光束步枪 / 单发肩部加农炮 · 移动 · 右 · LV1 / 导弹发射器 / 光束军刀 · A / 头部火神炮",
       "bindings": {
         "EF_FA_78_1_BR": "无",
         "Common_Cannon": "FA_78_1_Cannon",
@@ -6260,7 +6260,7 @@
       },
       "role": "support",
       "parts": [],
-      "equipment": "光束步枪 / 单发肩部加农炮 · 停步 · 右 · LV1 / 导弹发射器 / 光束军刀 · AF / 头部火神炮",
+      "equipment": "光束步枪 / 单发肩部加农炮 · 移动 · 右 · LV1 / 导弹发射器 / 光束军刀 · AF / 头部火神炮",
       "bindings": {
         "EF_FA_78_G_BR": "无",
         "Common_Cannon": "FA_78_G_Cannon",
@@ -7354,7 +7354,7 @@
       },
       "role": "support",
       "parts": [],
-      "equipment": "105mm机枪 / 导弹发射器 / 单发肩部加农炮 · 停步 · 右 · LV1 / 单发迫击炮轰炸 / 格斗",
+      "equipment": "105mm机枪 / 导弹发射器 / 单发肩部加农炮 · 移动 · 右 · LV1 / 单发迫击炮轰炸 / 格斗",
       "bindings": {
         "ZN_105mmMG": "无",
         "ZN_MS_06D_HandMS": "ArmL",
@@ -8280,7 +8280,7 @@
       },
       "role": "support",
       "parts": [],
-      "equipment": "光束喷枪 / 单发肩部加农炮 · 停步 · 右 · LV1 / 格斗 / 单发迫击炮轰炸",
+      "equipment": "光束喷枪 / 单发肩部加农炮 · 移动 · 右 · LV1 / 格斗 / 单发迫击炮轰炸",
       "bindings": {
         "EF_BeamSprayGun": "EF_BeamSprayGun",
         "Common_Cannon": "RGC_80_Cannon",
@@ -8308,7 +8308,7 @@
       },
       "role": "support",
       "parts": [],
-      "equipment": "光束喷枪 / 单发肩部加农炮 · 停步 · 右 · LV1 / 迫击炮轰炸 / 格斗",
+      "equipment": "光束喷枪 / 单发肩部加农炮 · 移动 · 右 · LV1 / 迫击炮轰炸 / 格斗",
       "bindings": {
         "EF_BeamSprayGun": "无",
         "Common_Cannon": "RGC_80S_Cannon",
@@ -8363,7 +8363,7 @@
       },
       "role": "support",
       "parts": [],
-      "equipment": "100mm机枪 / 光束军刀 · A / 单发肩部加农炮 · 停步 · 右 · LV1",
+      "equipment": "100mm机枪 / 光束军刀 · A / 单发肩部加农炮 · 移动 · 右 · LV1",
       "bindings": {
         "EF_100mmMG": "无",
         "EF_BeamSaber_A": "无",
@@ -9568,7 +9568,7 @@
       },
       "role": "raid",
       "parts": [],
-      "equipment": "实弹霰弹枪 / 单发肩部加农炮 · 停步 · 右 · LV1 / 热能长矛 / 近身格斗 / 头部火神炮 / 光束军刀 · F",
+      "equipment": "实弹霰弹枪 / 单发肩部加农炮 · 移动 · 右 · LV1 / 热能长矛 / 近身格斗 / 头部火神炮 / 光束军刀 · F",
       "bindings": {
         "EF_RX_81AS_Shotgun": "无",
         "Common_Cannon": "Body_CN",

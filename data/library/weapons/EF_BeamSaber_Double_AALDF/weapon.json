@@ -4,10 +4,10 @@
   "type": "melee",
   "slot": "secondary",
   "clip": "Common_Melee_A",
-  "damagePerShot": 12500,
+  "damagePerShot": 20000,
   "damageComponents": {
-    "melee": 6250,
-    "meleeBeam": 6250
+    "melee": 10000,
+    "meleeBeam": 10000
   },
   "partBreakModifier": 1.25,
   "hitEffect": "Cqb_Hit_1",
@@ -22,9 +22,9 @@
     "space": 1
   },
   "nativePayload": {
-    "CqbDamage": 2500,
-    "CqbBeamDamage": 2500,
-    "DpDamage": 750,
+    "CqbDamage": 10000,
+    "CqbBeamDamage": 10000,
+    "DpDamage": 1000,
     "PartBreakModifier": 1.25,
     "CockpitBreakModifier": 0.75,
     "PilotDamageModifier": 1,
@@ -109,14 +109,14 @@
   "damageProfile": {
     "direct": {
       "components": {
-        "melee": 6250,
-        "meleeBeam": 6250
+        "melee": 10000,
+        "meleeBeam": 10000
       },
-      "dp": 750
+      "dp": 1000
     }
   },
-  "boostLungeSpeedPercent": 50,
-  "boostLungeHeat": 10,
+  "boostLungeSpeedPercent": 75,
+  "boostLungeHeat": 25,
   "continuousFirePose": false,
   "combos": [
     {
@@ -150,8 +150,8 @@
       "strikes": 1,
       "beamDamage": 0,
       "shellDamage": 0,
-      "cqbDamage": 6250,
-      "dpDamage": 750,
+      "cqbDamage": 10000,
+      "dpDamage": 1000,
       "swingEffects": ["Cqb_Fire_1_Pink_R"],
       "displayIndex": 2
     },
@@ -186,8 +186,8 @@
       "strikes": 1,
       "beamDamage": 0,
       "shellDamage": 0,
-      "cqbDamage": 6250,
-      "dpDamage": 750,
+      "cqbDamage": 10000,
+      "dpDamage": 1000,
       "swingEffects": ["Cqb_Fire_1_Pink_L"],
       "displayIndex": 2
     },
@@ -222,10 +222,14 @@
       "strikes": 2,
       "beamDamage": 0,
       "shellDamage": 0,
-      "cqbDamage": 6250,
+      "cqbDamage": 7500,
       "dpDamage": 750,
       "swingEffects": ["Cqb_Fire_1_Pink_R", "Cqb_Fire_1_Pink_L"],
-      "displayIndex": 2
+      "displayIndex": 2,
+      "damageComponents": {
+        "melee": 7500,
+        "meleeBeam": 7500
+      }
     }
   ],
   "clashFinish": {
@@ -256,9 +260,14 @@
     "hitEnd": 0.38,
     "playbackRate": 1.25,
     "animationDuration": 1.6,
-    "strikes": 1,
+    "strikes": 2,
     "displayIndex": 2,
-    "swingEffects": ["Cqb_Fire_1_Pink_R"]
+    "swingEffects": ["Cqb_Fire_1_Pink_R"],
+    "damageComponents": {
+      "melee": 7500,
+      "meleeBeam": 7500
+    },
+    "dpDamage": 750
   },
-  "damage": 12500
+  "damage": 20000
 }

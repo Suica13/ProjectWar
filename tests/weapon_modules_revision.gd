@@ -101,6 +101,14 @@ func run():
 		a.order_target=start+Vector2(350,150)
 		system.step(0.05)
 		check(system.active.size()==1 and system.active[0].direction.y>0,id+" steering")
+		check(w.projectile.trackingSeconds==1.0,id+" one second of wire steering")
+		var missile=system.active[0]
+		missile.age=1.0
+		var heading=missile.direction
+		var last_pos=missile.position
+		a.order_target=start+Vector2(350,-150)
+		system.step(0.05)
+		check(system.active.size()==1 and missile.direction.is_equal_approx(heading) and missile.position!=last_pos,id+" coasts after wire steering expires")
 		system.active.clear()
 	for id in ["MAN_08","MAN_03","MSN_02","MSN_01","MS_06Z"]:
 		ready_actor(a,id,start)

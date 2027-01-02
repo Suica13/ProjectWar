@@ -2,13 +2,14 @@ extends Control
 const SessionData=preload("res://scripts/developer/developer_session.gd")
 const Stats=preload("res://scripts/ui/unit_statistics.gd")
 const Atlas=preload("res://scripts/rendering/unit_texture_atlas.gd")
+const SkillGrades=preload("res://scripts/core/skill_grades.gd")
 const PERFORMANCE=[
  ["耐久",["stats","hp"],30000,1], ["单位基础 COST",["stats","cost"],0,1],
  ["DP 上限",["duel","dpMax"],1000,1], ["步行速度",["mobility","moveSpeed"],65,1],
  ["推进速度",["mobility","boostSpeed"],140,1], ["步行转向",["mobility","moveRotateSpeed"],200,1],
  ["推进转向",["mobility","boostRotateSpeed"],200,1], ["推进器容量",["boostCapacity"],100,1],
- ["推进恢复 / 秒",["duel","boostRecoverSpeed"],25,1],
- ["过热恢复 / 秒",["duel","boostOverHeatRecoverSpeed"],35,1]]
+ ["推进恢复 / 秒",["duel","boostRecoverSpeed"],100.0/7.5,1],
+ ["过热恢复 / 秒",["duel","boostOverHeatRecoverSpeed"],20,1]]
 const ViewState=preload("res://scripts/developer/editor_view_state.gd")
 var session
 var training_screen
@@ -243,13 +244,18 @@ func stat_columns(parent,unit,editable,effective_unit:Dictionary={}):
  var row=box(parent,true);row.size_flags_vertical=SIZE_EXPAND_FILL
  for group in [["性能",PERFORMANCE],["加成",bonuses()]]:
   var col=box(row);label(col,group[0],18);var list=scroll(col)
+  var recovery_inputs:Dictionary={}
   for field in group[1]:
    var path:Array=field[1];var scale=float(field[3]);var value=float(session.get_value(unit,path,field[2]))*scale
    var input=number(list,field[0],value,func(v):
     session.put(unit,path,v/scale)
+    if path==["boostCapacity"]:
+     preload("res://scripts/core/unit_balance.gd").reset_boost_recovery(unit)
+     for key in recovery_inputs:recovery_inputs[key].set_value_no_signal(unit.duel[key])
     if path==["stats","cost"]:
      for variant in session.attribute_targets():variant.unit.stats.cost=v/scale
-    session.touch_unit();radar.values=Stats.ratings(session.preview_model().unit);radar.queue_redraw(),editable)
+    session.touch_unit();radar.values=Stats.ratings(session.preview_model().unit);radar.queue_redraw(),editable,0.001 if path[-1] in ["boostRecoverSpeed","boostOverHeatRecoverSpeed"] else 0.1)
+   if path[-1] in ["boostRecoverSpeed","boostOverHeatRecoverSpeed"]:recovery_inputs[path[-1]]=input
    if editable and path.size()==2 and path[0]=="mobility" and path[1] in ["moveSpeed","boostSpeed","moveRotateSpeed","boostRotateSpeed"]:
     var badge=label(input.get_parent(),"",12);badge.name="EffectiveMobility";badge.set_meta("field",path[1])
     update_effective_mobility(badge,unit,effective_unit,path[1])
@@ -404,7 +410,9 @@ func render_skills():
  label(middle,"单位技能",22);var list=scroll(middle);var abilities=session.variant().unit.get("abilities",[])
  for i in range(abilities.size()):
   var skill=abilities[i];var row=box(list,true)
-  var b=button(row,str(skill.get("name",skill.id)),func():skill_index=i;render());b.size_flags_horizontal=SIZE_EXPAND_FILL;b.custom_minimum_size.y=72;b.modulate=Color("58e7e2") if i==skill_index else Color.WHITE
+  var title=str(skill.get("name",skill.id))
+  if SkillGrades.descriptions.has(skill.id):title+="  Lv.%d"%int(skill.get("level",1))
+  var b=button(row,title,func():skill_index=i;render());b.size_flags_horizontal=SIZE_EXPAND_FILL;b.custom_minimum_size.y=72;b.modulate=Color("58e7e2") if i==skill_index else Color.WHITE
   button(row,"删除",func():abilities.remove_at(i);session.touch_unit();render())
  button(middle,"＋ 添加技能",func():
   var rows=[]
@@ -421,15 +429,33 @@ func render_skills():
  text_field(right,"技能名称",str(skill.get("name",skill.id)),func(value):skill.name=value;session.touch_unit())
  var body=scroll(right);label(body,"操作与效果参数",18)
  label(body,"技能 ID · "+str(skill.id),12)
+ if SkillGrades.descriptions.has(skill.id):
+  var level=number(body,"技能等级",int(skill.get("level",1)),func(value):
+   SkillGrades.apply(skill,int(value))
+   session.touch_unit()
+   call_deferred("render"),true,1)
+  level.name="SkillGrade"
+  level.min_value=1
+  level.max_value=3
+ for timing in [["meleeSpeedMultiplier","格斗速度倍率"],["shootingSpeedMultiplier","射击速度倍率"]]:
+  var property=timing[0]
+  if not skill.has(property):continue
+  var rate=number(body,timing[1],float(skill[property]),func(value):skill[property]=value;session.touch_unit(),true,0.01)
+  rate.min_value=0.1
+  rate.max_value=5.0
+  rate.suffix="×"
  if skill.type in ["armor_purge","ejection"]:
   text_field(body,"脱离后机体 ID",str(skill.get("targetUnit","")),func(value):skill.targetUnit=value.strip_edges();session.touch_unit())
   var kit_id=str(session.variant().id)
   text_field(body,"脱离后套件 ID",str(skill.get("targetKits",{}).get(kit_id,"" if skill.type=="ejection" else kit_id)),func(value):session.put(skill,["targetKits",kit_id],value.strip_edges());session.touch_unit())
  var controls={"emergency_evasion":"紧急回避键","tackle":"E / 冲撞","emergency_return":"Z / 紧急归投"}
  label(body,controls.get(str(skill.id),"操作键 · "+str(skill.key) if skill.has("key") else "按技能既定触发条件执行"),14)
- for field in [["duration","持续时间 / 秒"],["cooldown","冷却时间 / 秒"],["chargeSeconds","启动时间 / 秒"],["speedMultiplier","速度倍率"],["level","技能等级"],["heal","启动恢复耐久比例"],["hpDrain","每秒耐久消耗比例"],["minHp","最低启动耐久比例"],["stopHp","终止耐久比例"],["startDuration","发动演出时长"],["height","飞行高度"],["heatPerSecond","每秒推进器消耗"],["boostConsumptionMultiplier","推进器消耗倍率"],["boostRecoveryMultiplier","推进器恢复倍率"]]:
-  if skill.has(field[0]):
-   var key=field[0];number(body,field[1],float(skill[key]),func(value):skill[key]=value;session.touch_unit())
+ for field in [["duration","持续时间 / 秒"],["cooldown","冷却时间 / 秒"],["chargeSeconds","启动时间 / 秒"],["speedMultiplier","速度倍率"],["level","技能等级"],["heal","启动恢复耐久比例"],["hpDrain","每秒耐久消耗比例"],["minHp","最低启动耐久比例"],["stopHp","终止耐久比例"],["startDuration","发动演出时长"],["height","飞行高度"],["heatPerSecond","每秒推进器消耗"],["boostConsumptionMultiplier","推进器消耗倍率"],["boostRecoveryMultiplier","推进器恢复倍率"],["boostSpeedBonus","推进速度加成"]]:
+  if field[0]=="level" and SkillGrades.descriptions.has(skill.id):continue
+  if field[0]=="cooldown" and skill.get("requiresPartRepair",false):
+   label(body,"结束后需维修零件",14)
+  elif skill.has(field[0]):
+   var key=field[0];number(body,field[1],float(skill[key]),func(value):skill[key]=value;session.touch_unit(),true,0.01)
  for field in [["attackBonus","melee","格斗加成 %"],["attackBonus","shooting","射击加成 %"],["selfDestruct","shellDamage","自爆伤害"],["selfDestruct","radius","自爆半径"],["selfDestruct","dp","自爆 DP"]]:
   var path=[field[0],field[1]]
   if session.get_value(skill,path)!=null:number(body,field[2],float(session.get_value(skill,path)),func(value):session.put(skill,path,value);session.touch_unit())

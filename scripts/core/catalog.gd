@@ -86,6 +86,17 @@ func model(config: Dictionary) -> Dictionary:
 	model_cache[key] = result
 	return result
 
+# Resolve equipment on the raw kit. The ordinary runtime model has already
+# filtered out inactive bindings and hidden the other form's weapon layers.
+func system_model(base: Dictionary, form: Dictionary) -> Dictionary:
+	const Forms = preload("res://scripts/core/unit_form.gd")
+	if form.is_empty(): return base
+	if not (form.has("main_slots") or form.has("secondary_slots") or form.has("weapons") or form.has("loadout") or form.has("boostSpeedDelta") or form.has("turnSpeedDelta")):
+		return Forms.apply(base, form)
+	var resource := definition(base.unit.id)
+	var variant := Forms.apply(resource.variant(base.kit), form)
+	return _build_model(resource, variant, {})
+
 func _build_model(resource: Resource, variant: Dictionary, config: Dictionary) -> Dictionary:
 	var result: Dictionary = Loadouts.build(variant, config)
 	preload("res://scripts/core/weapon_balance.gd").apply(result)
@@ -106,7 +117,7 @@ func purged_model(base: Dictionary, spec: Dictionary, config: Dictionary) -> Dic
 		var chassis: Resource
 		if index.has(target):
 			chassis = definition(target)
-		elif (target == "RGM_79C" and base.unit.id == "RGM_79FP") or target in ["FF_X7","FF_X_II","FF_X_II_FB","FF_X_II_GP00","MSN_02_Head","RX_78GP03S","FA_78_1_NA"]:
+		elif target in ["FF_X7","FF_X_II","FF_X_II_FB","FF_X_II_GP00","MSN_02_Head","RX_78GP03S","FA_78_1_NA"]:
 			# Linked hulls can be flown without being listed in the public catalog.
 			chassis = load("res://resources/units/" + target + ".tres")
 			chassis.ensure_loaded()

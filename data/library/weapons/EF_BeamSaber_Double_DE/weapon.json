@@ -4,10 +4,10 @@
   "type": "melee",
   "slot": "secondary",
   "clip": "Common_Melee_Double_G__Armory_EF_BeamSaber_Double_DE",
-  "damagePerShot": 7750,
+  "damagePerShot": 15000,
   "damageComponents": {
-    "melee": 3875,
-    "meleeBeam": 3875
+    "melee": 7500,
+    "meleeBeam": 7500
   },
   "partBreakModifier": 1.25,
   "hitEffect": "Cqb_Hit_1",
@@ -23,9 +23,9 @@
   },
   "category": "melee",
   "nativePayload": {
-    "CqbDamage": 1550,
-    "CqbBeamDamage": 1550,
-    "DpDamage": 350,
+    "CqbDamage": 7500,
+    "CqbBeamDamage": 7500,
+    "DpDamage": 750,
     "PartBreakModifier": 1.25,
     "CockpitBreakModifier": 0.75,
     "PilotDamageModifier": 1,
@@ -96,14 +96,14 @@
   "damageProfile": {
     "direct": {
       "components": {
-        "melee": 3875,
-        "meleeBeam": 3875
+        "melee": 7500,
+        "meleeBeam": 7500
       },
-      "dp": 350
+      "dp": 750
     }
   },
-  "boostLungeSpeedPercent": 50,
-  "boostLungeHeat": 10,
+  "boostLungeSpeedPercent": 75,
+  "boostLungeHeat": 25,
   "continuousFirePose": false,
   "combos": [
     {
@@ -137,8 +137,8 @@
       "strikes": 2,
       "beamDamage": 0,
       "shellDamage": 0,
-      "cqbDamage": 3875,
-      "dpDamage": 350,
+      "cqbDamage": 7500,
+      "dpDamage": 750,
       "swingEffects": [],
       "displayIndex": 11
     },
@@ -173,8 +173,8 @@
       "strikes": 4,
       "beamDamage": 0,
       "shellDamage": 0,
-      "cqbDamage": 3875,
-      "dpDamage": 350,
+      "cqbDamage": 7500,
+      "dpDamage": 750,
       "swingEffects": [],
       "displayIndex": 11
     }
@@ -207,9 +207,9 @@
     "hitEnd": 0.38,
     "playbackRate": 1.25,
     "animationDuration": 1.6,
-    "strikes": 1,
+    "strikes": 2,
     "displayIndex": 11,
     "swingEffects": []
   },
-  "damage": 7750
+  "damage": 15000
 }

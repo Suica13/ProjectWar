@@ -22,6 +22,33 @@ public partial class WarWeaponController
         special_stage = empty;
     }
 
+    // A combo step is one contact per target. The two weapons in a simultaneous
+    // swing share that contact. Compile its totals once for units, structures,
+    // strategic devices and owner-reported hits, without changing the source.
+    private static void SetStrikeDamage(GDictionary shot, GDictionary gun, GDictionary stage,
+        double multiplier = 1, double dpMultiplier = 1)
+    {
+        using var source = Child(stage, "damageComponents") ?? Child(gun, "damageComponents");
+        using var components = new GDictionary();
+        double strikes = Number(stage, "strikes", 1);
+        double sum = 0;
+        if (source != null)
+            foreach (var pair in source)
+            {
+                double amount = pair.Value.AsDouble() * multiplier * strikes;
+                components[pair.Key] = amount;
+                sum += amount;
+            }
+        using var native = Child(gun, "nativePayload");
+        double dp = Number(stage, "dpDamage", native == null ? 0 : Number(native, "DpDamage", 0));
+        using var direct = new GDictionary { ["components"] = components, ["dp"] = dp * dpMultiplier * strikes };
+        using var profile = new GDictionary { ["direct"] = direct };
+        shot["damage"] = sum;
+        shot["damagePerShot"] = sum;
+        shot["damageComponents"] = components;
+        shot["damageProfile"] = profile;
+    }
+
     public void begin_melee(int index, int number, double prepared)
     {
         _state.invulnerable = 0;
@@ -34,34 +61,23 @@ public partial class WarWeaponController
         ++serial;
         using var stage = current_stage();
         using var shot = gun.Duplicate();
-        using var source = Child(stage, "damageComponents") ?? Child(gun, "damageComponents");
-        using var damage = source?.Duplicate(true) ?? new GDictionary();
-        shot["damageComponents"] = damage;
+        SetStrikeDamage(shot, gun, stage);
         bool charged = stage.ContainsKey("chargeReleaseTime");
-        if (charged)
-        {
-            double sum = 0;
-            foreach (var pair in damage) sum += pair.Value.AsDouble();
-            shot["damage"] = sum;
-            shot["damagePerShot"] = sum;
-            using var original = Child(gun, "damageProfile");
-            using var profile = original?.Duplicate(true) ?? new GDictionary();
-            using var direct = Child(profile, "direct") ?? new GDictionary();
-            direct["components"] = damage;
-            direct["dp"] = Number(stage, "dpDamage", 0);
-            profile["direct"] = direct;
-            shot["damageProfile"] = profile;
-        }
         using var hits = new GDictionary();
         shot["melee_stage"] = stage;
         shot["hit_ids"] = hits;
+        if (Number(stage, "spinDegrees", 0) != 0)
+        {
+            using var leftHits = new GDictionary();
+            shot["left_hit_ids"] = leftHits;
+        }
         shot["attack_id"] = serial;
         bool lunge = (number == 0 || charged) && _state.boosting && !Flag(gun, "actionWeapon");
         shot["boost_lunge"] = lunge;
         melee_payload = shot;
         if (lunge)
         {
-            using var limits = _scene.Call(BoostInfo, Number(gun, "boostLungeHeat", 10));
+            using var limits = _scene.Call(BoostInfo, Number(gun, "boostLungeHeat", 25));
             var spec = limits.AsFloat64Array();
             var result = ApplyLunge(_state.boost_heat, spec[0], spec[1], spec[2] != 0);
             _state.boost_heat = result.Heat;
@@ -72,11 +88,22 @@ public partial class WarWeaponController
                 _state.Motor.boost_cooldown = 0.1;
             }
         }
-        _state.Rig.attack_rate = Number(stage, "playbackRate", 1);
-        _state.Display.Call(PlayAttack, Text(stage, "clip", Text(gun, "clip", "Common_Melee_A")));
+        _state.Display.Call(PlayAttack, Text(stage, "clip", Text(gun, "clip", "Common_Melee_A")),
+            Number(stage, "playbackRate", 1));
         using var effects = Items(stage, "swingEffects") ?? new Godot.Collections.Array();
         using var feedback = new GDictionary { ["effects"] = effects, ["weapon"] = gun };
         _actor.EmitSignal(Feedback, _actor, "meleeSwing", feedback);
+    }
+
+    // Use the full swept arc, including the last fraction of a tick that
+    // crosses the end of the hit window. Facing stays under player control.
+    private void EmitSweep(in Strike strike, double previous)
+    {
+        double start = Math.Max(previous, strike.Start);
+        double end = Math.Min(combo_age, strike.End);
+        double bearing = _state.facing + strike.SpinOffset + strike.SpinRate * ((start + end) * .5 - strike.Start);
+        melee_payload["spin_half_arc"] = Math.Abs(strike.SpinRate) * (end - start) * .5;
+        _actor.EmitSignal(ShotSignal, _actor, _state.Body.Position, Vector2.FromAngle((float)bearing), melee_payload);
     }
 
     private void FinishStrike()

@@ -696,8 +696,8 @@
           "groundHeight": 1.0,
           "boostFuelStartUse": 20.0,
           "boostFuelUsePerSecond": 10.0,
-          "boostRecoverSpeed": 25.0,
-          "boostOverHeatRecoverSpeed": 35.0,
+          "boostRecoverSpeed": 16.0,
+          "boostOverHeatRecoverSpeed": 24.0,
           "dpMax": 1000.0,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500.0,
@@ -758,7 +758,7 @@
           }
         },
         {
-          "$resource": "res://data/library/weapons/Common_Cannon_NoStop/weapon.json",
+          "$resource": "res://data/library/weapons/Common_Cannon/weapon.json",
           "overrides": {
             "boostSpeedPenalty": {
               "$delete": true
@@ -858,21 +858,10 @@
               "$delete": true
             }
           }
-        },
-        {
-          "$resource": "res://data/library/weapons/Common_Cannon/weapon.json",
-          "overrides": {
-            "boostSpeedPenalty": {
-              "$delete": true
-            },
-            "turnSpeedPenalty": {
-              "$delete": true
-            }
-          }
         }
       ],
       "main_slots": [0, 1, 5],
-      "secondary_slots": [7],
+      "secondary_slots": [2],
       "skills": [],
       "loadout": {
         "library": {
@@ -888,11 +877,11 @@
             "bindings": [],
             "weapon": "ZN_120mmMG_Common_Shoot_A"
           },
-          "Common_Cannon_NoStop": {
+          "Common_Cannon": {
             "portable": false,
             "replaceable": true,
             "bindings": [],
-            "weapon": "Common_Cannon_NoStop"
+            "weapon": "Common_Cannon"
           },
           "ZN_MS_06K_BigGun": {
             "portable": true,
@@ -911,12 +900,6 @@
             "replaceable": true,
             "bindings": ["weapon:Common_Cannon"],
             "weapon": "Common_Mortar"
-          },
-          "Common_Cannon": {
-            "portable": true,
-            "replaceable": true,
-            "bindings": [],
-            "weapon": "Common_Cannon"
           }
         },
         "layers": [
@@ -1273,7 +1256,7 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/Common_Cannon_NoStop/weapon.json",
+            "$resource": "res://data/library/weapons/Common_Cannon/weapon.json",
             "overrides": {
               "boostSpeedPenalty": {
                 "$delete": true
@@ -1373,21 +1356,10 @@
                 "$delete": true
               }
             }
-          },
-          {
-            "$resource": "res://data/library/weapons/Common_Cannon/weapon.json",
-            "overrides": {
-              "boostSpeedPenalty": {
-                "$delete": true
-              },
-              "turnSpeedPenalty": {
-                "$delete": true
-              }
-            }
           }
         ],
         "main_slots": [0.0, 3.0, 5.0],
-        "secondary_slots": [7.0],
+        "secondary_slots": [2.0],
         "loadout": {
           "library": {
             "Common_DoubleCannon_L": {

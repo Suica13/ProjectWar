@@ -122,7 +122,7 @@ internal sealed class UnitActionBatch
             int phases = Boost && !BoostHeld && TapReady ? Tap : 0;
             if (System) phases |= SystemPhase | FormPhase;
             else if (FormEdge) phases |= FormPhase;
-            return new(Decay(Skill, dt), Decay(Form, dt), Decay(Evasion, dt),
+            return new(Skill < 0 ? Skill : Decay(Skill, dt), Decay(Form, dt), Decay(Evasion, dt),
                 Disabled ? BoostHeld : Boost, Disabled ? 0 : phases);
         }
     }

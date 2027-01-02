@@ -118,10 +118,12 @@ func _process(_delta:float) -> void:
   var c:Dictionary=clients[id];var wire=c.wire
   if c.get("detached",false):
    if now-int(c.seen)>RECONNECT_GRACE_MS:
-    # A reservation in a previous game must not keep an unrelated room alive.
-    if relief.holds_seat(id):
-     if int(c.room)!=0:leave_room(id)
-    else:drop(id)
+    # After the automatic reconnect window, retain the pilot's original
+    # battle slot behind an AI. A waiting room still loses the offline slot.
+    if int(c.room)!=0:
+     leave_room(id,true)
+     broadcast_list()
+    if not relief.holds_seat(id):drop(id)
    continue
   if paint_outbox.has(id) and not paint_outbox[id].is_empty() and wire.outgoing.size()<100000:
    send(id,paint_outbox[id].pop_front())
@@ -216,7 +218,7 @@ func handle(id:int,p:Dictionary) -> void:
  if int(c.room)!=0 and rooms.has(int(c.room)) and rooms[int(c.room)].state!="waiting" and kind in ["configure","team","ready","join"]:fail(id,"对战期间不能修改房间");return
  if kind=="bye":
   var current:Dictionary=rooms.get(int(c.room),{})
-  if current.has("battle") and p.get("return_battle")==current.battle.id:leave_room(id,true)
+  if current.has("battle"):leave_room(id,true)
   if relief.holds_seat(id):
    if int(c.room)!=0:leave_room(id)
    detach(id)
@@ -334,7 +336,7 @@ func handle(id:int,p:Dictionary) -> void:
    c.room=rid
    paint_manifest(rid)
    room_message(rid,"系统",str(c.name)+" 加入了房间");publish_room(rid);broadcast_list()
-  "leave":leave_room(id);send(id,{"type":"left"});broadcast_list()
+  "leave":leave_room(id,true);send(id,{"type":"left"});broadcast_list()
   "briefing":
    if not rooms.has(int(c.room)):return
    var r:Dictionary=rooms[int(c.room)]
@@ -500,8 +502,8 @@ func leave_room(id:int,returnable:=false) -> void:
  if r.has("battle"):
   if not relief.played.has(rid):relief.played[rid]={}
   relief.played[rid][str(clients[id].name).to_lower()]=true
- if r.state=="playing" and r.has("battle") and r.battle.get("released",false) and (returnable or Session.has_faction_units(r.settings)):
-  # An explicit return to the menu leaves a stand-in until the match ends.
+ if r.has("battle") and (returnable or Session.has_faction_units(r.settings)):
+  # Keep the actor index even when another pilot is still loading.
   var index:int=r.battle.members.find_custom(func(m):return int(m.id)==id)
   var seat:int=r.members.find_custom(func(m):return int(m.id)==id)
   if index>=0 and seat>=0:
@@ -568,6 +570,10 @@ func resume_session(new_id:int,p:Dictionary) -> void:
   old.breakthrough=p.get("breakthrough",false)==true
   old.hot_join=p.get("hot_join",false)==true
   old.loading_progress=p.get("loading_progress",false)==true
+  # A restarted client has no live world to resume. Let it take back
+  # its own stand-in through the normal synchronized late-entry path.
+  if p.get("return_to_lobby")==true and rooms.get(int(old.room),{}).has("battle"):
+   leave_room(old_id,true)
   closed_rx+=old.wire.received_bytes
   closed_tx+=old.wire.sent_bytes
   old.wire.close();old.wire=clients[new_id].wire;old.detached=false;old.departure_notified=false;old.seen=Time.get_ticks_msec();old.window=old.seen;old.requests=0

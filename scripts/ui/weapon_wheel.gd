@@ -18,6 +18,9 @@ var original := -1
 var secondary := false
 var opening_finger := -1
 var selecting_finger := -1
+const SWIPE_THRESHOLD := 18.0
+var touch_origin := Vector2.INF
+var swiping := false
 
 const Dial = preload("res://scripts/ui/combat_dial.gd")
 const Card = preload("res://scripts/ui/weapon_card.gd")
@@ -42,6 +45,8 @@ func cancel():
 	hide()
 	opening_finger = -1
 	selecting_finger = -1
+	touch_origin = Vector2.INF
+	swiping = false
 	source = ""
 	selected = -1
 	icons.clear()
@@ -70,11 +75,12 @@ func _begin(is_secondary:bool, device:String, code:int) -> bool:
 	elapsed = 0
 	return true
 
-func open_touch(is_secondary:bool, finger:=-1):
+func open_touch(is_secondary:bool, finger:=-1, origin:=Vector2.INF):
 	if not allowed(): return
 	cancel()
 	if not _begin(is_secondary,"touch",0): return
 	opening_finger = finger
+	touch_origin = origin
 	_show_choices()
 
 func _radius() -> float:
@@ -89,17 +95,27 @@ func _touch(event:InputEvent) -> bool:
 	if event is InputEventScreenTouch and event.canceled:
 		if event.index==opening_finger or event.index==selecting_finger: cancel()
 		return true
+	# Swipe at the button itself, or drag all the way onto a visible sector.
+	# A tap without a swipe keeps the dial available for direct selection.
+	if event.index == opening_finger and touch_origin.is_finite() and selecting_finger < 0:
+		var swipe: Vector2 = event.position - touch_origin
+		var released: bool = event is InputEventScreenTouch and not event.pressed
+		if swipe.length_squared() >= SWIPE_THRESHOLD * SWIPE_THRESHOLD: swiping = true
+		if swiping:
+			if inside and touch_origin.distance_to(global_position+size/2) > r+16:
+				point(offset,r*0.35)
+			else:
+				point(swipe,SWIPE_THRESHOLD)
+			if released: finish()
+		elif released:
+			opening_finger = -1
+		return true
+	if swiping: return true
 	if selecting_finger<0:
 		if event is InputEventScreenTouch and event.pressed:
 			if not inside:
 				cancel()
 				return true
-			selecting_finger = event.index
-		elif event.index==opening_finger:
-			# Releasing the original tap leaves the wheel open. Sliding that
-			# finger into the ring also permits a one-gesture selection.
-			if event is InputEventScreenTouch: opening_finger = -1
-			if not inside: return true
 			selecting_finger = event.index
 	if event.index!=selecting_finger: return true
 	point(offset,r*0.35)
@@ -268,8 +284,8 @@ func _draw():
 	if selected>=0: title_text=tr(str(a.weapon_data(int(slots[selected])).name))
 	var pivot:=(center+Vector2(0,r+36)).round()
 	Dial.title(self,pivot,title_text,accent)
-	if source=="pad":
-		var hint:=tr("方向键选择 · 松开 %s 确认") % Pad.caption(held_code)
+	if source in ["pad","touch"]:
+		var hint := tr("方向键选择 · 松开 %s 确认") % Pad.caption(held_code) if source == "pad" else tr("滑动选择 · 松手确认")
 		var label_at:=pivot+Vector2(-234,44)
 		draw_string_outline(font,label_at,hint,HORIZONTAL_ALIGNMENT_CENTER,468,16,5,Color("061621"))
 		draw_string(font,label_at,hint,HORIZONTAL_ALIGNMENT_CENTER,468,16,Color("d4faff"))

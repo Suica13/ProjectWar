@@ -20,7 +20,27 @@ public partial class WarRigClock : RefCounted
     public bool pose_valid { get; set; }
     public bool dead { get; set; }
     public bool shield_visible { get; set; } = true;
-    public int weapon_slot { get; set; }
+    // A kick owns the animation and leg art, but never equips a hand item.
+    // Remember slot changes here even if no pose is sampled between them.
+    private int _actionSlot;
+    private int[] _handsFree = Array.Empty<int>();
+    public int held_slot { get; private set; }
+    public int weapon_slot
+    {
+        get => _actionSlot;
+        set
+        {
+            if (_actionSlot == value) return;
+            _actionSlot = value;
+            if (value >= 0 && Array.IndexOf(_handsFree, value) < 0) held_slot = value;
+        }
+    }
+
+    public void bind_hand_slots(int[] handsFree, int fallback)
+    {
+        _handsFree = handsFree;
+        held_slot = _actionSlot >= 0 && Array.IndexOf(handsFree, _actionSlot) < 0 ? _actionSlot : fallback;
+    }
     public bool moving { get; set; }
     public bool boosting { get; set; }
     public bool guarding { get; set; }
@@ -86,8 +106,9 @@ public partial class WarRigClock : RefCounted
     public bool tackle_pose(WarUnitState? seat) =>
         attack_clip == "Common_Push_A" && seat?.Weapons is { combo: < 0 };
 
-    public void advance(WarUnitState? seat, double delta, long tick)
+    public void advance(WarUnitState? seat, double delta, long tick, bool remote = false)
     {
+        if (delta > 0) seat?.Weapons?.AdvanceSwingPose(delta, remote && seat.clash.Count == 0);
         if (seat != null && seat.clash.Count != 0) return;
         if (delta > 0) advanced_at_tick = tick;
         if (state_clip.Length != 0 && seat != null)

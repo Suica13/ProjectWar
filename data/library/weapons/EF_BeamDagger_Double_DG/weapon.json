@@ -1,13 +1,22 @@
 {
   "id": "EF_BeamDagger_Double_DG",
-  "name": "光束匕首 · 双持 · DG",
+  "name": "双光束匕首 · 回旋斩 (DG)",
   "type": "melee",
   "slot": "primary",
-  "clip": "Common_Melee_Double_G__Armory_EF_BeamDagger_Double_DG",
-  "damagePerShot": 1750,
+  "clip": "Common_Melee_Double_DaggerSpin",
+  "damagePerShot": 15000,
   "damageComponents": {
-    "melee": 875,
-    "meleeBeam": 875
+    "melee": 7500,
+    "meleeBeam": 7500
+  },
+  "damageProfile": {
+    "direct": {
+      "components": {
+        "melee": 7500,
+        "meleeBeam": 7500
+      },
+      "dp": 750
+    }
   },
   "partBreakModifier": 1.25,
   "hitEffect": "Cqb_Hit_1",
@@ -23,7 +32,7 @@
   },
   "category": "melee",
   "nativePayload": {
-    "DpDamage": 275
+    "DpDamage": 750
   },
   "antiSize": {
     "small": {
@@ -37,7 +46,7 @@
   "level": 1,
   "localization": {
     "zh": {
-      "name": "光束匕首_双持_DG"
+      "name": "双光束匕首 · 回旋斩 (DG)"
     }
   },
   "requiredParts": [],
@@ -55,7 +64,8 @@
     "windup": 0,
     "range": 140,
     "speed": 0,
-    "switchTime": 0.35
+    "switchTime": 0.35,
+    "returnTime": 0.42
   },
   "energyMode": "none",
   "energyCost": 0,
@@ -67,8 +77,8 @@
   "meleeEffects": [
     ["Cqb_Fire_1_Pink_R_S", "Cqb_Fire_1_Pink_L_S"]
   ],
-  "boostLungeSpeedPercent": 50,
-  "boostLungeHeat": 10,
+  "boostLungeSpeedPercent": 75,
+  "boostLungeHeat": 25,
   "continuousFirePose": false,
   "combos": [
     {
@@ -84,7 +94,7 @@
       "comboAcceptStart": 0.5,
       "comboHoldTime": 0.5,
       "partBreakMultiplierPercent": 100,
-      "maxTargets": 2,
+      "maxTargets": -1,
       "damageFalloffRate": 1,
       "additionalMovementStart": 0,
       "additionalMovementEnd": 0.25,
@@ -93,22 +103,27 @@
       "additionalMovementMaxDistance": 4,
       "additionalMovementSpeedFactor": 0.15,
       "playBoostStartEffect": 0,
-      "clip": "Common_Melee_Double_G__Armory_EF_BeamDagger_Double_DG",
+      "clip": "Common_Melee_Double_DaggerSpin",
       "sourceWindup": 0.25,
       "hitStart": 0.25,
       "hitEnd": 0.61,
       "playbackRate": 1,
-      "animationDuration": 2,
-      "strikes": 8,
+      "animationDuration": 0.97,
+      "strikes": 1,
       "spinDegrees": -360,
       "spinStart": 0.25,
       "spinDuration": 0.36,
       "beamDamage": 0,
       "shellDamage": 0,
-      "cqbDamage": 875,
-      "dpDamage": 275,
-      "swingEffects": ["Cqb_Fire_1_Pink_R_S", "Cqb_Fire_1_Pink_L_S"],
-      "displayIndex": 1
+      "cqbDamage": 7500,
+      "dpDamage": 750,
+      "swingEffects": [
+        "Cqb_Fire_1_Pink_R_S",
+        "Cqb_Fire_1_Pink_L_S"
+      ],
+      "displayIndex": 1,
+      "spinOffsetDegrees": 145,
+      "swingPulses": 3
     }
   ],
   "swingAnchor": "weapon",
@@ -142,7 +157,12 @@
     "animationDuration": 1.6,
     "strikes": 1,
     "displayIndex": 1,
-    "swingEffects": ["Cqb_Fire_1_Pink_R_S", "Cqb_Fire_1_Pink_L_S"]
+    "swingEffects": ["Cqb_Fire_1_Pink_R_S", "Cqb_Fire_1_Pink_L_S"],
+    "damageComponents": {
+      "melee": 10000,
+      "meleeBeam": 10000
+    },
+    "dpDamage": 1000
   },
-  "damage": 1750
+  "damage": 15000
 }

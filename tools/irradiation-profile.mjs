@@ -30,7 +30,7 @@ export function configureStream(w, mod) {
   const src = readStream(mod,w.id);
   // This Greed-only kit has no 0079 weapon file. Keep its fixed burst.
   if (!src && w.id==='EF_HFA_78_3_MegaBeamCannon_BurstMode') {
-    Object.assign(w.irradiation,{width:58,turnRate:0,warningSeconds:0.55});
+    Object.assign(w.irradiation,{width:87,turnRate:0,warningSeconds:0.55});
     w.tuning.speed=1500;
     return;
   }
@@ -39,10 +39,13 @@ export function configureStream(w, mod) {
   const heavy = /^ZN_(Apsaras|AMX_002|MA_08)/.test(w.id);
   spec.projectileUnit = src.unit;
   spec.animation = src.mega ? 'HighMegaCannon' : src.fast ? 'HighBeamRifle_Fast' : 'BeamCannon';
-  spec.width = src.mega ? (heavy ? (w.id.includes('ApsarasIII')?104:88) : 54) : 34;
+  spec.width = src.mega ? (heavy ? (w.id.includes('ApsarasIII')?156:132) : 81) : 34;
   spec.warningSeconds = heavy ? 0.75 : src.mega ? 0.55 : 0.4;
-  spec.turnRate = !src.sweep ? 0 : ({EF_RX_78_4_HighMegaLauncher:35,EF_Burstliner_BeamCannon:30,
-    ZN_AMX_002_MegaBeamCannon:28,ZN_MA_08_MegaBeamCannon:28})[w.id] ?? 26;
+  spec.turnRate = !src.sweep ? 0 : !src.mega ? 26 : ({
+    EF_RX_78_4_HighMegaLauncher:17.5,EF_Burstliner_BeamCannon:15,
+    ZN_AMX_002_MegaBeamCannon:14,ZN_MA_08_MegaBeamCannon:14})[w.id] ?? 13;
+  if (src.mega && src.sweep) spec.turnRampSeconds = 0.3;
+  else delete spec.turnRampSeconds;
   w.beamColor = src.color || w.beamColor;
   w.clip = src.clip || null;
   w.tuning.speed = Math.max(900,src.speed*12);

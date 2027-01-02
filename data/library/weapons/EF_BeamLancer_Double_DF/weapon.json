@@ -20,7 +20,7 @@
   "category": "melee",
   "level": 1,
   "nativePayload": {
-    "DpDamage": 850,
+    "DpDamage": 750,
     "WeaponAccuracy": 125,
     "PartBreakModifier": 1.25,
     "CockpitBreakModifier": 0.75,
@@ -103,7 +103,7 @@
       "beamDamage": 0,
       "shellDamage": 0,
       "cqbDamage": 7500,
-      "dpDamage": 850,
+      "dpDamage": 750,
       "swingEffects": ["Cqb_Fire_1_Pink_R"],
       "displayIndex": 1
     }
@@ -125,9 +125,11 @@
         "melee": 7500,
         "meleeBeam": 7500
       },
-      "dp": 850
+      "dp": 750
     }
   },
   "energyMode": "none",
-  "infiniteAmmo": true
+  "infiniteAmmo": true,
+  "boostLungeHeat": 25,
+  "boostLungeSpeedPercent": 75
 }

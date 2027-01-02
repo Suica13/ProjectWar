@@ -42,6 +42,7 @@ static func configure(w: Dictionary) -> void:
 		if mode == "bits": w.lockSeconds = maxf(0.1,float(w.get("lockSeconds",1.0)))
 		elif mode != "pod": w.lockSeconds = 0.0
 	if mode == "wire" and w.has("projectile"):
+		if not w.projectile.has("trackingSeconds"): w.projectile.trackingSeconds = 1.0
 		w.projectile.homingTurnRate = maxf(0.1,float(w.delivery.get("turnRate",w.projectile.get("homingTurnRate",2.8))))
 
 static func valid_lock(actor, target, w: Dictionary) -> bool:

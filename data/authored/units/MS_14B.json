@@ -521,7 +521,7 @@
           "hp": 60000.0,
           "move": 7.0,
           "mobility": 140.0,
-          "cost": 950.0,
+          "cost": 700.0,
           "counterLimit": 1.0,
           "accuracy": 130.0,
           "partStructuralStrength": 125.0,
@@ -717,8 +717,8 @@
           "groundHeight": 1.0,
           "boostFuelStartUse": 20.0,
           "boostFuelUsePerSecond": 10.0,
-          "boostRecoverSpeed": 25.0,
-          "boostOverHeatRecoverSpeed": 35.0,
+          "boostRecoverSpeed": 22.0,
+          "boostOverHeatRecoverSpeed": 33.0,
           "dpMax": 1000.0,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500.0,
@@ -831,8 +831,8 @@
               "strikes": 1.0,
               "beamDamage": 0.0,
               "shellDamage": 0.0,
-              "cqbDamage": 6875.0,
-              "dpDamage": 800.0,
+              "cqbDamage": 15000.0,
+              "dpDamage": 1250.0,
               "swingEffects": ["Cqb_Fire_1_Yellow_L"],
               "displayIndex": 1.0
             }
@@ -859,7 +859,7 @@
                   "layer": "ZN_Panzerfaust_ZN_Panzerfaust",
                   "point": {
                     "x": 0,
-                    "y": -16
+                    "y": -16.0
                   }
                 }
               ]
@@ -884,7 +884,7 @@
         }
       ],
       "skills": [],
-      "main_slots": [1.0, 0.0, 2],
+      "main_slots": [1.0, 0.0, 2.0],
       "secondary_slots": [],
       "loadout": {
         "library": {
@@ -1176,8 +1176,7 @@
           "ZN_MS_14A_Shield": {
             "$resource": "res://data/library/shields/ZN_MS_14A_Shield.json",
             "overrides": {
-              "blockChance": 0.55,
-              "hitbox": {}
+              "blockChance": 0.55
             }
           }
         },
@@ -1515,8 +1514,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 6875.0,
-                "dpDamage": 800.0,
+                "cqbDamage": 15000.0,
+                "dpDamage": 1250.0,
                 "swingEffects": ["Cqb_Fire_1_Yellow_L"],
                 "displayIndex": 1.0
               }
@@ -1543,7 +1542,7 @@
                     "layer": "ZN_Panzerfaust_ZN_Panzerfaust",
                     "point": {
                       "x": 0,
-                      "y": -16
+                      "y": -16.0
                     }
                   }
                 ]
@@ -2044,8 +2043,8 @@
                   "weaponDisplayIndex": {
                     "$delete": true
                   },
-                  "kit": ["kit_2"],
-                  "heldWeapon": ["ZN_MMP80MG_Kai", "ZN_MMP80MG_Kai_GL"]
+                  "heldWeapon": ["ZN_MMP80MG_Kai", "ZN_MMP80MG_Kai_GL"],
+                  "kit": ["kit_2"]
                 },
                 "equipmentOwners": ["ZN_MMP80MG_Kai", "ZN_MMP80MG_Kai_GL"]
               }
@@ -2218,8 +2217,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 6875.0,
-                "dpDamage": 800.0,
+                "cqbDamage": 15000.0,
+                "dpDamage": 1250.0,
                 "swingEffects": ["Cqb_Fire_1_Yellow_L"],
                 "displayIndex": 1.0
               }
@@ -2249,7 +2248,7 @@
                     "layer": "ZN_Panzerfaust_ZN_Panzerfaust",
                     "point": {
                       "x": 0,
-                      "y": -16
+                      "y": -16.0
                     }
                   }
                 ]
@@ -2273,7 +2272,7 @@
             }
           }
         ],
-        "main_slots": [1.0, 0.0, 2.0, 3],
+        "main_slots": [1.0, 0.0, 2.0, 3.0],
         "loadout": {
           "library": {
             "ZN_MS_14_BR": {
@@ -2471,8 +2470,8 @@
                   "weaponDisplayIndex": {
                     "$delete": true
                   },
-                  "kit": ["kit_2"],
-                  "heldWeapon": ["ZN_MMP80MG_Kai", "ZN_MMP80MG_Kai_GL"]
+                  "heldWeapon": ["ZN_MMP80MG_Kai", "ZN_MMP80MG_Kai_GL"],
+                  "kit": ["kit_2"]
                 },
                 "equipmentOwners": ["ZN_MMP80MG_Kai", "ZN_MMP80MG_Kai_GL"]
               }

@@ -68,7 +68,7 @@
     "texture": "res://assets/projectiles/Missile_3.png",
     "scale": 0.35,
     "speed": 35,
-    "forwardOffset": -5,
+    "forwardOffset": 0,
     "rotation": 0,
     "homingTurnRate": 2.8,
     "trail": {
@@ -85,7 +85,8 @@
     "hp": 100,
     "groundTarget": false,
     "trackingSeconds": 2,
-    "interceptedBy": ["melee", "vulcan"]
+    "interceptedBy": ["melee", "vulcan"],
+    "clipAtMuzzle": true
   },
   "requiredParts": ["backpack"],
   "muzzle": {
@@ -93,8 +94,29 @@
       {
         "bone": "Body",
         "offset": {
+          "x": 8,
+          "y": 5
+        }
+      },
+      {
+        "bone": "Body",
+        "offset": {
           "x": -8,
-          "y": -10
+          "y": 5
+        }
+      },
+      {
+        "bone": "Body",
+        "offset": {
+          "x": 3,
+          "y": 5
+        }
+      },
+      {
+        "bone": "Body",
+        "offset": {
+          "x": -3,
+          "y": 5
         }
       }
     ]
@@ -120,15 +142,15 @@
       },
       {
         "time": 0.15,
-        "barrel": 0
+        "barrel": 1
       },
       {
         "time": 0.3,
-        "barrel": 0
+        "barrel": 2
       },
       {
         "time": 0.45,
-        "barrel": 0
+        "barrel": 3
       },
       {
         "time": 0.6,
@@ -136,15 +158,15 @@
       },
       {
         "time": 0.75,
-        "barrel": 0
+        "barrel": 1
       },
       {
         "time": 0.9,
-        "barrel": 0
+        "barrel": 2
       },
       {
         "time": 1.05,
-        "barrel": 0
+        "barrel": 3
       },
       {
         "time": 1.2,
@@ -152,7 +174,7 @@
       },
       {
         "time": 1.35,
-        "barrel": 0
+        "barrel": 1
       }
     ]
   },
@@ -187,5 +209,6 @@
     "shot": "missile",
     "fire": "missile",
     "impact": "missile"
-  }
+  },
+  "calibratedMuzzle": true
 }

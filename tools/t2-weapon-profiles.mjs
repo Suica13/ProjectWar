@@ -77,27 +77,57 @@ function damage(w, parts, dp, splash=0, areaDp=0, radius=0) {
     explosionRadius:radius,explosionInnerRadius:Math.round(radius*0.4),explosionEdgeMultiplier:0.2});
 }
 
+// Import-time defaults only. Preserve the damage type split, the authored
+// number of hits (e.g. a triple thrust), and any edits made later in Godot.
+export function tuneMeleeDamage(w) {
+  if (w.id.startsWith('GBO2_Common_Kick_')) {
+    w.preserveHeldWeapon=true;
+    w.switchAnimation=false;
+  }
+  const unarmed=/^(CloseCombat_|Common_Cqb|Common_Push_|GBO2_Common_Kick_|EF_HarpoonGun_Cqb|ZN_MA_08_Shock)/.test(w.id);
+  const polearm=/Javelin|Lance|Spear|TwinBeamSword|_HSP_/.test(w.id);
+  const base=w.meleeCharge || polearm ? [30000,1250] : unarmed ? [15000,1000] : [20000,1000];
+  const dual=unarmed ? [10000,750] : [15000,750];
+  // A dual-wield weapon can alternate hands before striking with both.
+  // Strip attachment names so "..._A__Armory_..._Double_..." stays a single hit.
+  const clip=stage=>stage?.clip?.split('__')[0] ?? '';
+  const simultaneous=stage=>clip(stage).startsWith('Common_Melee_Double_') ||
+    (w.id==='EF_BeamSaber_Double_DE' && clip(stage)==='Common_Pose_A');
+  const values=stage=>simultaneous(stage) ? dual : base;
+  const source=w.damageComponents;
+  const parts=power=>source.meleeBeam ? {melee:power/2,meleeBeam:power/2} :
+    source.meleeAP ? {meleeShell:power/2,meleeAP:power/2} :
+    source.meleeShell ? {melee:power/2,meleeShell:power/2} : {melee:power};
+  const combos=w.combos ?? [];
+  const [power,dp]=values(combos[0]);
+  damage(w,parts(power),dp);
+  for (const stage of [...combos,w.clashFinish,w.counter?.stage].filter(Boolean)) {
+    const [hit,stagger]=values(stage);
+    // Each blade of a spin sweeps a separate arc and records its own hits.
+    if (stage.spinDegrees) { stage.strikes=1; stage.maxTargets=-1; }
+    else if (simultaneous(stage)) stage.strikes=Math.max(2,stage.strikes ?? 1);
+    const components=parts(hit);
+    if (hit===power) delete stage.damageComponents;
+    else stage.damageComponents=components;
+    if ('cqbDamage' in stage) stage.cqbDamage=components.melee ?? 0;
+    if ('cqbShellDamage' in stage) stage.cqbShellDamage=components.meleeShell ?? 0;
+    if ('dpDamage' in stage || stagger!==dp) stage.dpDamage=stagger;
+  }
+  if (w.meleeCharge) {
+    Object.assign(w.meleeCharge,{baseDamageMultiplier:1,baseDpMultiplier:1,damageMultiplier:2,fullDpMultiplier:1.4});
+    w.damageProfile.charged={components:parts(power*2),dp:1750};
+  }
+  if (combos.length) {
+    w.boostLungeHeat=25;
+    w.boostLungeSpeedPercent=w.meleeCharge ? 112.5 : 75;
+  }
+}
+
 function blade(w) {
-  const id=w.id;
-  const [power,dp] =
-    /GP_03D|AMX_002|MA_08_Shock/.test(id) ? [20000,1000] :
-    /LargeHeatHawk_A|Large_Green|BeamLance|HSP|BeamPickaxe/.test(id) ? [15000,850] :
-    /TwinBeamSword|YMS_15/.test(id) ? [13750,800] :
-    /HeatDagger|BeamDagger|Hawk_Half/.test(id) ? [11250,750] :
-    /Cqb_Double_L/.test(id) ? [15000,850] :
-    /Cqb|Push|Anchor/.test(id) ? [10000,750] : [12500,750];
-  const parts = w.damageComponents.meleeBeam ? {melee:power/2,meleeBeam:power/2} :
-    w.damageComponents.meleeAP ? {meleeShell:power/2,meleeAP:power/2} :
-    w.damageComponents.meleeShell ? {melee:power/2,meleeShell:power/2} : {melee:power};
-  damage(w,parts,dp);
-  w.tuning.interval=power>=20000?1.5:w.combos.length>=2?1:0.75;
+  tuneMeleeDamage(w);
+  w.tuning.interval=/GP_03D|AMX_002|MA_08_Shock/.test(w.id)?1.5:w.combos.length>=2?1:0.75;
   w.energyMode='none';
   w.infiniteAmmo=true;
-  for (const stage of w.combos) {
-    // Shared clips sometimes carry the original owner's numeric overrides.
-    delete stage.damageComponents;
-    Object.assign(stage,{cqbDamage:parts.melee||0,dpDamage:dp,beamDamage:0,shellDamage:0});
-  }
 }
 
 function inherit(w, library, ref) {
@@ -291,6 +321,12 @@ function missiles(w,lib) {
   const gap=Math.max(0.075,Math.min(0.3,w.volley?.interval||0.1));
   const handheld=/AquaMissileLauncher|Railgun/.test(id);
   inherit(w,lib,handheld?'EF_GroundTypeMissileLauncher':'ZN_MSM_04_MS');
+  // The FA chest bank fires the outer pair, then the inner pair. The
+  // separate FA-78-1B LMS has its own backpack sprite and remains there.
+  if (/^EF_(?:FA_78_(?:1|1B|3|G)_MS|FA_78_1B_MoveShoot|HFA_78_3_BodyMS)$/.test(id)) {
+    w.muzzle={mounts:[8,-8,3,-3].map(x=>({bone:'Body',offset:{x,y:5}}))};
+    w.calibratedMuzzle=true;
+  }
   if (id==='EF_RX_80_PR_2_FrameLauncher_MS') {
     ammo(w,8,4,5,4,0.15);
     damage(w,{shell:2500},100,625,100,105);
@@ -378,6 +414,7 @@ function ordnance(w,lib) {
   } else if (w.category==='cannon'||id==='Common_DoubleCannon_NoStop') {
     const pair=id==='Common_DoubleCannon_NoStop';
     const base=inherit(w,lib,pair?'Common_DoubleCannon':'Common_Cannon');
+    w.stopToFireDuration=0;
     w.projectile=structuredClone(base.projectile);
     ammo(w,pair?6:3,3.5,3,pair?2:1,0);
     damage(w,{shell:0},0,base.explosionDamage,base.explosionDp,base.explosionRadius);
@@ -443,6 +480,12 @@ export function tuneWristBurst(w) {
 
 export function tuneT2Weapons(weapons,library) {
   for (const w of weapons) {
+    if (w.id==='EF_RX_79_BD_ChestMG') {
+      w.fireMode='auto';
+      w.fireModeConfigured=true;
+      for (const k of ['fireCycle','volley','burst']) delete w[k];
+      continue;
+    }
     if (w.importGroup!=='0079T2') {
       // Keep T1 presets intact. These three older resources still have
       // generic machine-gun or rifle values in the shared library.

@@ -28,7 +28,8 @@ func settle():
 func run():
 	var session = root.get_node("Session")
 	var original := {}
-	for name in ["touch","touchLayout","keyBindings","gamepadBindings"]: original[name] = session.settings[name]
+	for name in ["touch","touchLayout","keyBindings","gamepadBindings","rotationLock"]: original[name] = session.settings[name]
+	check(ProjectSettings.get_setting("display/window/handheld/orientation") == DisplayServer.SCREEN_LANDSCAPE, "mobile startup is landscape before settings load")
 	session.settings.touch = "off"
 	session.settings.touchLayout = {}
 	session.settings.keyBindings = {}
@@ -99,6 +100,11 @@ func run():
 	check(pad_panel.buttons.has("system") and pad_panel.buttons.has("form") and not pad_panel.buttons.has("boost_system") and not pad_panel.buttons.has("flight") and not pad_panel.buttons.has("transform"),"gamepad has one system and one form binding")
 	check(pad_panel.buttons.has("recall") and screen.pad_keys.recall == JOY_BUTTON_DPAD_DOWN+1,"recall available on D-pad down")
 	check(not panel.tabs.has_node("Controls/HelpScroll") and mobile.has_node("rotationLock"),"save tab omits control tutorial")
+	var rotation := mobile.get_node("rotationLock") as CheckButton
+	rotation.button_pressed = false
+	check(session._mobile_orientation() == DisplayServer.SCREEN_SENSOR_LANDSCAPE, "unlocked and legacy preferences only allow landscape flips")
+	rotation.button_pressed = true
+	check(session._mobile_orientation() == DisplayServer.SCREEN_LANDSCAPE, "lock restores fixed landscape")
 	var migrated = pad_panel.bindings.load_keys({"system":JOY_BUTTON_DPAD_DOWN+1,"transform":JOY_BUTTON_DPAD_LEFT+1})
 	check(migrated.system==JOY_BUTTON_DPAD_DOWN+1 and migrated.form==JOY_BUTTON_DPAD_LEFT+1, "merged bindings retain custom D-pad positions")
 	check(migrated.recall != migrated.system and migrated.recall != migrated.form and migrated.recall != migrated.scoreboard,"legacy bindings leave recall a free key")

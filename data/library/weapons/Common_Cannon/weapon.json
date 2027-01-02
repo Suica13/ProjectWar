@@ -1,6 +1,6 @@
 {
   "id": "Common_Cannon",
-  "name": "单发肩部加农炮 · 停步 · 右 · LV1",
+  "name": "单发肩部加农炮 · 移动 · 右 · LV1",
   "slot": "primary",
   "clip": null,
   "category": "cannon",
@@ -8,7 +8,7 @@
   "level": 1,
   "localization": {
     "zh": {
-      "name": "单发肩部加农炮 · 停步 · 右 · LV1"
+      "name": "单发肩部加农炮 · 移动 · 右 · LV1"
     },
     "en": {
       "name": "Single Shoulder 180mm Cannon"
@@ -135,7 +135,7 @@
       "components": {
         "shell": 8000
       },
-      "dp": 350
+      "dp": 400
     },
     "direct": {
       "components": {
@@ -150,7 +150,7 @@
   "explosionDamageComponents": {
     "shell": 8000
   },
-  "explosionDp": 350,
+  "explosionDp": 400,
   "explicitLifetime": true,
   "pellets": 1,
   "fireMode": "semi",
@@ -161,7 +161,7 @@
   "explosionInnerRadius": 150,
   "mount": "右肩",
   "unitMount": "shoulder_cannon_right",
-  "stopToFireDuration": 1.85,
+  "stopToFireDuration": 0,
   "visualFx": {
     "shot": "shell",
     "fire": "shell",

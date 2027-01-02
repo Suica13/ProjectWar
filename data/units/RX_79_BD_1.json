@@ -621,8 +621,8 @@
           "groundHeight": 1,
           "boostFuelStartUse": 20,
           "boostFuelUsePerSecond": 10,
-          "boostRecoverSpeed": 25,
-          "boostOverHeatRecoverSpeed": 35,
+          "boostRecoverSpeed": 20,
+          "boostOverHeatRecoverSpeed": 30,
           "dpMax": 1000,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500,
@@ -661,7 +661,7 @@
             "heal": 0.25,
             "hpDrain": 0.015,
             "stopHp": 0.1,
-            "cooldown": 50,
+            "cooldown": 0,
             "startDuration": 1.875,
             "form": {
               "layers": [
@@ -682,14 +682,6 @@
                   "texture": "System_RX_79_BD_1_Exam_LegR_1.png"
                 },
                 {
-                  "name": "EF_100mmMG_Blue_NotUsing",
-                  "texture": "System_EF_100mmMG_Blue.png"
-                },
-                {
-                  "name": "EF_GroundTypeBeamRifle_Blue_NotUsing",
-                  "texture": "System_EF_GroundTypeBeamRifle_Blue.png"
-                },
-                {
                   "name": "Crotch",
                   "texture": "System_RX_79_BD_1_Exam_Crotch_1.png"
                 },
@@ -704,14 +696,6 @@
                 {
                   "name": "Body",
                   "texture": "System_RX_79_BD_1_Exam_Body_1.png"
-                },
-                {
-                  "name": "EF_100mmMG_Blue",
-                  "texture": "System_EF_100mmMG_Blue.png"
-                },
-                {
-                  "name": "EF_GroundTypeBeamRifle_Blue",
-                  "texture": "System_EF_GroundTypeBeamRifle_Blue.png"
                 },
                 {
                   "name": "Shield",
@@ -738,8 +722,6 @@
                 "System_RX_79_BD_1_Exam_Foot_1.png": "@/units/RX_79_BD_1/system/RX_79_BD_1_Exam_Foot_1.png",
                 "System_RX_79_BD_1_Exam_LegL_1.png": "@/units/RX_79_BD_1/system/RX_79_BD_1_Exam_LegL_1.png",
                 "System_RX_79_BD_1_Exam_LegR_1.png": "@/units/RX_79_BD_1/system/RX_79_BD_1_Exam_LegR_1.png",
-                "System_EF_100mmMG_Blue.png": "@/units/RX_79_BD_1/system/EF_100mmMG_Blue.png",
-                "System_EF_GroundTypeBeamRifle_Blue.png": "@/shared/equipment/EF_GroundTypeBeamRifle_Blue.png",
                 "System_RX_79_BD_1_Exam_Crotch_1.png": "@/units/RX_79_BD_1/system/RX_79_BD_1_Exam_Crotch_1.png",
                 "System_RX_79_BD_1_Exam_ArmL_1.png": "@/units/RX_79_BD_1/system/RX_79_BD_1_Exam_ArmL_1.png",
                 "System_RX_79_BD_1_Exam_ArmR_1.png": "@/units/RX_79_BD_1/system/RX_79_BD_1_Exam_ArmR_1.png",
@@ -752,7 +734,17 @@
               }
             },
             "icon": "ui/abilities/EXAM.png",
-            "duration": 60
+            "duration": 45,
+            "shootingSpeedMultiplier": 1.35,
+            "meleeSpeedMultiplier": 1.35,
+            "requiresPartRepair": true,
+            "boostSpeedBonus": 50,
+            "boostRecoveryMultiplier": 1.25,
+            "attackBonus": {
+              "shooting": 25,
+              "melee": 25
+            },
+            "description": "持续45秒。射击和格斗速度提高35%，两项伤害加成各增加25个百分点。推进速度提高50点，推进器恢复速度提高25%。结束后需维修零件才能再次启动。"
           }
         ],
         "equipmentBoostSpeedPenalty": -30,
@@ -798,8 +790,8 @@
                 "strikes": 1,
                 "beamDamage": 0,
                 "shellDamage": 0,
-                "cqbDamage": 6250,
-                "dpDamage": 750,
+                "cqbDamage": 10000,
+                "dpDamage": 1000,
                 "swingEffects": [
                   "Cqb_Fire_1_Pink_R"
                 ],
@@ -836,8 +828,8 @@
                 "strikes": 1,
                 "beamDamage": 0,
                 "shellDamage": 0,
-                "cqbDamage": 6250,
-                "dpDamage": 750,
+                "cqbDamage": 10000,
+                "dpDamage": 1000,
                 "swingEffects": [
                   "Cqb_Fire_1_Pink_L"
                 ],
@@ -881,7 +873,26 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/EF_GroundTypeBeamRifle_Blue/weapon.json"
+          "$resource": "res://data/library/weapons/EF_GroundTypeBeamRifle_Blue/weapon.json",
+          "overrides": {
+            "boostSpeedPenalty": {
+              "$delete": true
+            },
+            "turnSpeedPenalty": {
+              "$delete": true
+            },
+            "muzzle": {
+              "mounts": [
+                {
+                  "layer": "EF_GroundTypeBeamRifle_Blue",
+                  "point": {
+                    "x": 0,
+                    "y": -15
+                  }
+                }
+              ]
+            }
+          }
         },
         {
           "$resource": "res://data/library/weapons/EF_RX_79_BD_ChestMS_Line/weapon.json",
@@ -929,11 +940,11 @@
       "main_slots": [
         0,
         1,
-        6
+        5
       ],
       "secondary_slots": [
         4,
-        5
+        6
       ],
       "skills": [],
       "loadout": {
@@ -1641,7 +1652,7 @@
         "main_slots": [
           0,
           3,
-          6
+          5
         ],
         "loadout": {}
       }

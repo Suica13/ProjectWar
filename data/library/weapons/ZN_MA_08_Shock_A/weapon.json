@@ -40,14 +40,14 @@
     "ProjectileSpread": 0,
     "ProjectileLife": 0.25,
     "ProjectileAttackTimes": 9,
-    "CqbDamage": 10000,
-    "CqbShellDamage": 10000
+    "CqbDamage": 7500,
+    "CqbShellDamage": 7500
   },
   "damageComponents": {
-    "melee": 10000,
-    "meleeShell": 10000
+    "melee": 7500,
+    "meleeShell": 7500
   },
-  "damagePerShot": 20000,
+  "damagePerShot": 15000,
   "targetModifiers": {
     "air": 0.75,
     "water": 0.75,
@@ -68,7 +68,7 @@
       "y": 55
     }
   },
-  "damage": 20000,
+  "damage": 15000,
   "displayIndex": 1,
   "combos": [
     {
@@ -102,7 +102,7 @@
       "strikes": 1,
       "beamDamage": 0,
       "shellDamage": 0,
-      "cqbDamage": 10000,
+      "cqbDamage": 7500,
       "dpDamage": 1000,
       "swingEffects": [],
       "displayIndex": 1
@@ -111,8 +111,8 @@
   "damageProfile": {
     "direct": {
       "components": {
-        "melee": 10000,
-        "meleeShell": 10000
+        "melee": 7500,
+        "meleeShell": 7500
       },
       "dp": 1000
     }
@@ -122,5 +122,7 @@
   "delivery": {
     "kind": "shock",
     "force": 380
-  }
+  },
+  "boostLungeHeat": 25,
+  "boostLungeSpeedPercent": 75
 }

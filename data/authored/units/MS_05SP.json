@@ -491,7 +491,7 @@
         ],
         "stats": {
           "hp": 35000.0,
-          "cost": 475.0,
+          "cost": 450.0,
           "adaptability": {
             "ground": 100.0,
             "space": 100.0,
@@ -651,8 +651,8 @@
           "groundHeight": 1.0,
           "boostFuelStartUse": 20.0,
           "boostFuelUsePerSecond": 10.0,
-          "boostRecoverSpeed": 25.0,
-          "boostOverHeatRecoverSpeed": 35.0,
+          "boostRecoverSpeed": 18.0,
+          "boostOverHeatRecoverSpeed": 27.0,
           "dpMax": 1000.0,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500.0,
@@ -763,7 +763,7 @@
                   "layer": "ZN_Panzerfaust",
                   "point": {
                     "x": 0,
-                    "y": -16
+                    "y": -16.0
                   }
                 }
               ]

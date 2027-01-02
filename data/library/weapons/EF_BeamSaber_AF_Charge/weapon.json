@@ -4,10 +4,10 @@
   "type": "melee",
   "slot": "primary",
   "clip": "Common_Dash_Saber_Spin",
-  "damagePerShot": 12500,
+  "damagePerShot": 30000,
   "damageComponents": {
-    "melee": 6250,
-    "meleeBeam": 6250
+    "melee": 15000,
+    "meleeBeam": 15000
   },
   "partBreakModifier": 1.25,
   "hitEffect": "Cqb_Hit_1",
@@ -23,9 +23,9 @@
   },
   "category": "melee",
   "nativePayload": {
-    "CqbDamage": 2500,
-    "CqbBeamDamage": 2500,
-    "DpDamage": 750,
+    "CqbDamage": 15000,
+    "CqbBeamDamage": 15000,
+    "DpDamage": 1250,
     "PartBreakModifier": 1.25,
     "CockpitBreakModifier": 0.75,
     "PilotDamageModifier": 1,
@@ -98,14 +98,21 @@
   "damageProfile": {
     "direct": {
       "components": {
-        "melee": 6250,
-        "meleeBeam": 6250
+        "melee": 15000,
+        "meleeBeam": 15000
       },
-      "dp": 750
+      "dp": 1250
+    },
+    "charged": {
+      "components": {
+        "melee": 30000,
+        "meleeBeam": 30000
+      },
+      "dp": 1750
     }
   },
-  "boostLungeSpeedPercent": 75,
-  "boostLungeHeat": 10,
+  "boostLungeSpeedPercent": 112.5,
+  "boostLungeHeat": 25,
   "continuousFirePose": false,
   "combos": [
     {
@@ -139,8 +146,8 @@
       "strikes": 1,
       "beamDamage": 0,
       "shellDamage": 0,
-      "cqbDamage": 6250,
-      "dpDamage": 750,
+      "cqbDamage": 15000,
+      "dpDamage": 1250,
       "swingEffects": [
         "Cqb_Fire_1_Pink_L"
       ],
@@ -181,14 +188,14 @@
       "Cqb_Fire_1_Pink_R"
     ]
   },
-  "damage": 12500,
+  "damage": 30000,
   "chargeSeconds": 2,
   "meleeCharge": {
     "raiseSeconds": 0.2,
     "lungeMultiplier": 1.5,
-    "baseDamageMultiplier": 1.5,
-    "baseDpMultiplier": 1.5,
-    "fullDpMultiplier": 2,
+    "baseDamageMultiplier": 1,
+    "baseDpMultiplier": 1,
+    "fullDpMultiplier": 1.4,
     "sweepScale": 1.2,
     "damageMultiplier": 2,
     "extraRecovery": 0.25

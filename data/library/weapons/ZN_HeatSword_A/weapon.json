@@ -4,10 +4,10 @@
   "type": "melee",
   "clip": "Common_Melee_A",
   "slot": "secondary",
-  "damagePerShot": 12500,
+  "damagePerShot": 20000,
   "damageComponents": {
-    "melee": 6250,
-    "meleeShell": 6250
+    "melee": 10000,
+    "meleeShell": 10000
   },
   "sound": {
     "file": "res://assets/sounds/HeatHawk_1.ogg",
@@ -17,9 +17,9 @@
   "partBreakModifier": 1.25,
   "category": "melee",
   "nativePayload": {
-    "CqbDamage": 2500,
-    "CqbShellDamage": 2500,
-    "DpDamage": 750,
+    "CqbDamage": 10000,
+    "CqbShellDamage": 10000,
+    "DpDamage": 1000,
     "PartBreakModifier": 1.25,
     "CockpitBreakModifier": 0.75,
     "PilotDamageModifier": 1,
@@ -89,14 +89,14 @@
   "damageProfile": {
     "direct": {
       "components": {
-        "melee": 6250,
-        "meleeShell": 6250
+        "melee": 10000,
+        "meleeShell": 10000
       },
-      "dp": 750
+      "dp": 1000
     }
   },
-  "boostLungeSpeedPercent": 50,
-  "boostLungeHeat": 10,
+  "boostLungeSpeedPercent": 75,
+  "boostLungeHeat": 25,
   "continuousFirePose": false,
   "combos": [
     {
@@ -130,8 +130,8 @@
       "strikes": 1,
       "beamDamage": 0,
       "shellDamage": 0,
-      "cqbDamage": 6250,
-      "dpDamage": 750,
+      "cqbDamage": 10000,
+      "dpDamage": 1000,
       "swingEffects": ["Cqb_Fire_1_White_R"],
       "displayIndex": 11
     }
@@ -168,5 +168,5 @@
     "displayIndex": 1,
     "swingEffects": ["Cqb_Fire_1_White_R"]
   },
-  "damage": 12500
+  "damage": 20000
 }

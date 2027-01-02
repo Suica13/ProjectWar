@@ -21,7 +21,7 @@
   "category": "melee",
   "level": 1,
   "nativePayload": {
-    "DpDamage": 750,
+    "DpDamage": 1000,
     "WeaponAccuracy": 85,
     "PartBreakModifier": 1.25,
     "CockpitBreakModifier": 0.75,
@@ -41,12 +41,12 @@
     "ProjectileSpeed": 55,
     "ProjectileSpread": 1,
     "ProjectileLife": 10,
-    "CqbDamage": 10000
+    "CqbDamage": 20000
   },
   "damageComponents": {
-    "melee": 10000
+    "melee": 20000
   },
-  "damagePerShot": 10000,
+  "damagePerShot": 20000,
   "targetModifiers": {
     "air": 0.75,
     "water": 1.5,
@@ -71,7 +71,7 @@
       }
     ]
   },
-  "damage": 10000,
+  "damage": 20000,
   "displayIndex": 1,
   "localization": {
     "zh": {
@@ -87,9 +87,9 @@
   "damageProfile": {
     "direct": {
       "components": {
-        "melee": 10000
+        "melee": 20000
       },
-      "dp": 750
+      "dp": 1000
     }
   },
   "energyMode": "none",

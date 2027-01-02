@@ -129,5 +129,7 @@
     }
   },
   "energyMode": "none",
-  "infiniteAmmo": true
+  "infiniteAmmo": true,
+  "boostLungeHeat": 25,
+  "boostLungeSpeedPercent": 75
 }

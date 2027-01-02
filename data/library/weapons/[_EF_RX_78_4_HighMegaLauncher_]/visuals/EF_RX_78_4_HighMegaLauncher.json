@@ -1,0 +1,21 @@
+{
+  "layer": {
+    "name": "EF_RX_78_4_HighMegaLauncher",
+    "texture": "EF_RX_78_4_HighMegaLauncher.png",
+    "bone": "RightArm",
+    "order": 5.5,
+    "scale": 0.85,
+    "rotation": 0.0,
+    "offset": {
+      "x": 1.0,
+      "y": 22.0
+    },
+    "visibleWhen": {
+      "kit": ["kit_2", "kit_1"],
+      "heldWeapon": ["EF_RX_78_4_HighMegaLauncher"]
+    },
+    "requiredParts": ["rightArm"],
+    "equipmentOwners": ["EF_RX_78_4_HighMegaLauncher"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_RX_78_4_HighMegaLauncher.png"
+}

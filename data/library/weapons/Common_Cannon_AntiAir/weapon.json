@@ -157,7 +157,7 @@
   "explosionInnerRadius": 150,
   "mount": "右肩",
   "unitMount": "shoulder_cannon_right",
-  "stopToFireDuration": 1.85,
+  "stopToFireDuration": 0,
   "visualFx": {
     "shot": "shell",
     "fire": "shell",

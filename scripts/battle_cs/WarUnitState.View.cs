@@ -61,9 +61,9 @@ public partial class WarUnitState
         bool friendly = is_player || team == viewerTeam;
         bool shielded = invulnerable > 0;
         bool unavailable = awaiting_deployment || exit_remaining > 0;
-        bool healthChanged = hp != _lastHealth || team != _lastTeam;
+        bool healthChanged = hp != _lastHealth || team != _lastTeam || friendly != _friendly;
         bool redraw = _plateDirty || shielded != _shielded || debug != _debug || (hp <= 0) != (_lastHealth <= 0);
-        if (!redraw && !healthChanged && friendly == _friendly && unavailable == _unavailable) return;
+        if (!redraw && !healthChanged && unavailable == _unavailable) return;
         _lastHealth = hp;
         _lastTeam = team;
         _friendly = friendly;

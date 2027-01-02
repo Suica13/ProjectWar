@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="ProjectWar"
-config/version="0.1.67"
+config/version="0.1.68"
 run/main_scene="res://scenes/main_menu/menu.tscn"
 config/features=PackedStringArray("4.7", "C#", "Mobile")
 config/icon="res://assets/ui/app/project_war.png"
@@ -35,7 +35,7 @@ window/size/window_height_override=900
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/stretch/scale=1.5
-window/handheld/orientation=6
+window/handheld/orientation=0
 
 [dotnet]
 
@@ -52,7 +52,6 @@ common/physics_interpolation=true
 
 [rendering]
 
-rendering_device/driver.windows="vulkan"
 renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true

@@ -30,11 +30,11 @@ func run():
   a.arsenal._begin_melee(0,1)
   check(a.arsenal.boost_lunge_multiplier()==1,"second melee stage does not repeat boost surge")
   a.arsenal.combo=-1;a.order_boost=false;a.motor.boost_held=false
-  for forced in [false,true]:
-   a.model.unit.abilities=[{"id":"forced_injection"}] if forced else []
+  for forced in [0,1,2,3]:
+   a.model.unit.abilities=[{"id":"forced_injection","level":forced}] if forced else []
    a.motor.configure(a.model)
    for base in [240.0,480.0]:
-    var expected:float=base+(180.0 if forced else 120.0)
+    var expected:float=base+120.0*(1+forced)
     a.velocity=Vector2.ZERO;a.boosting=true;a.motor.boost_impulse_pending=true
     a.motor.apply_start_impulse(Vector2.RIGHT,base)
     check(is_equal_approx(a.velocity.x,expected) and is_equal_approx(a.motor.startup_speed(base,0.2),expected),"fixed boost bonus at %s forced=%s"%[base,forced])

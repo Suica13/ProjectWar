@@ -21,15 +21,16 @@ static func prepare(document:Dictionary):
    prepare({"variants":[alternate],"animations":alternate.get("animations",animations)})
   var unit:Dictionary=variant.unit
   if not unit.has("abilities"):unit.abilities=[]
-  # Old local editor saves can still carry the pre-form EXAM multipliers.
+  # EXAM and HADES add boost points without changing walking speed.
   for spec in unit.abilities:
-   if spec.get("id","")=="EXAM":
+   if spec.get("id","") in ["EXAM","HADES"]:
     spec.erase("speedMultiplier")
-    spec.erase("attackBonus")
   var default_grade:=0 if not unit.get("vehicleController",{}).is_empty() else 1
   var tackle_grade:=int(unit.get("tackleGrade",grades.get(str(unit.id),default_grade)))
   if tackle_grade>0 and not unit.get("tackleSkillConfigured",false) and not unit.abilities.any(func(a):return a.id=="tackle"):
-   unit.abilities.append({"id":"tackle","type":"passive","name":"冲撞","key":"E","level":clampi(tackle_grade,1,2),"icon":"res://assets/ui/abilities/AssaultArmor.png","description":"按 E 冲撞，消耗125点推进器。命中格斗中的敌人触发反击。"})
+   var skill:={"id":"tackle","type":"passive","name":"冲撞","key":"E","icon":"res://assets/ui/abilities/AssaultArmor.png"}
+   preload("res://scripts/core/skill_grades.gd").apply(skill,tackle_grade)
+   unit.abilities.append(skill)
   unit.tackleSkillConfigured=true
   for w in variant.get("weapons",[]):
    if w.get("clip") is String:w.clip=canonical(w.clip)
@@ -57,6 +58,9 @@ static func falloff(weapon:Dictionary,distance:float,inner:float,outer:float)->f
  return ballistics().falloff(weapon,distance,inner,outer)
 
 static func validate(weapon:Dictionary)->String:
+ for field in ["meleeSpeed","shootingSpeed"]:
+  var rate=float(weapon.get(field,1.0))
+  if not is_finite(rate) or rate<0.1 or rate>5.0:return "动作速度系数应在 0.1 到 5 之间"
  for key in ["damageComponents","explosionDamageComponents"]:
   for amount in weapon.get(key,{}).values():
    if float(amount)<0:return "伤害不能为负数"

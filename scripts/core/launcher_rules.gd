@@ -1,5 +1,12 @@
 extends RefCounted
 const Throws = preload("res://scripts/core/throw_rules.gd")
+
+# Playback speed in source seconds per simulation second. Combo timing has
+# its own rate, while thrown and tethered weapons use the shooting clock.
+static func shooting_speed(w:Dictionary)->float:
+ if not w.get("combos",[]).is_empty():return 1.0
+ return clampf(float(w.get("shootingSpeed",1.0)),0.1,5.0)
+
 # Throws, indirect fire and free-fall bombs resolve their own landing point.
 static func independent_landing(w:Dictionary)->bool:
  return w.has("mortar") or w.has("airBomb") or Throws.applies(w)
@@ -43,14 +50,22 @@ static func kind(w:Dictionary)->String:
  if float(w.get("lockSeconds",0))>0:return "guided"
  return "normal"
 static func mode(w:Dictionary)->String:
+ # An explicit editor selection takes precedence over the imported trigger.
+ if w.get("fireModeConfigured",false) and w.has("fireMode"):return str(w.fireMode)
  if float(w.get("chargeSeconds",0))>0:return "charge"
- if not w.get("fireModeConfigured",false) and w.get("parameters",{}).get("kind","")=="head_vulcan":return "salvo"
- if w.has("fireMode"):return str(w.fireMode)
- return "burst" if w.has("burst") or w.has("volley") else "auto"
+ if w.get("parameters",{}).get("kind","")=="head_vulcan":return "salvo"
+ # Old templates mark one trigger pull as semi even when the muzzle
+ # schedule fires a whole volley. Keep that schedule and expose its fields.
+ var trigger:=str(w.get("fireMode",""))
+ var sequence:Dictionary=w.get("volley",w.get("burst",{}))
+ if int(sequence.get("count",1))>1:
+  return "salvo" if trigger in ["semi","salvo"] else "burst"
+ if not trigger.is_empty():return trigger
+ return "auto"
 static func repeats(w:Dictionary,secondary:bool=false)->bool:
- if mode(w) in ["salvo","semi","charge"]:return false
- if secondary and not w.has("fireMode"):return w.has("burst")
- return mode(w) in ["auto","burst"]
+ var trigger:=mode(w)
+ if secondary and trigger=="auto" and not w.has("fireMode"):return w.has("burst")
+ return trigger in ["auto","burst"]
 # A saved profile only describes emission. Keep the weapon's own cost, damage,
 # charge and projectile, so returning to projectile mode loses no authored data.
 const SHORT_DEFAULTS := {"short":true,"width":9.0,"duration":0.20,"ticks":3,"warningSeconds":0.36,"turnRate":0.0,"angles":[]}
@@ -102,7 +117,9 @@ static func normalize(source:Dictionary)->Dictionary:
  if w.get("fireModeConfigured",false):
   if w.fireMode!="charge":w.chargeSeconds=0.0
   if w.fireMode in ["semi","auto"]:
-   w.erase("burst");w.erase("volley")
+   w.erase("burst");w.erase("volley");w.erase("fireCycle")
+ elif w.has("fireMode") and w.get("combos",[]).is_empty():
+  w.fireMode=mode(w)
  preload("res://scripts/core/weapon_modules.gd").configure(w)
  Throws.configure(w)
  return w

@@ -12,10 +12,10 @@
   "heal": 0.25,
   "hpDrain": 0.015,
   "stopHp": 0.1,
-  "cooldown": 50,
+  "cooldown": 0,
   "startDuration": 1.875,
   "icon": "res://assets/ui/abilities/EXAM.png",
-  "duration": 60,
+  "duration": 45,
   "form": {
     "layers": [
       {
@@ -35,10 +35,6 @@
         "texture": "System_RX_79_BD_3_EXAM_LegR_1.png"
       },
       {
-        "name": "EF_GroundTypeBeamRifle_LateType_NotUsing",
-        "texture": "System_EF_GroundTypeBeamRifle.png"
-      },
-      {
         "name": "Crotch",
         "texture": "System_RX_79_BD_3_EXAM_Crotch_1.png"
       },
@@ -53,14 +49,6 @@
       {
         "name": "Body",
         "texture": "System_RX_79_BD_3_EXAM_Body_1.png"
-      },
-      {
-        "name": "EF_GroundTypeBeamRifle_LateType",
-        "texture": "System_EF_GroundTypeBeamRifle.png"
-      },
-      {
-        "name": "EF_BeamSaber_BF",
-        "texture": "System_EF_BeamSaber.png"
       },
       {
         "name": "ShoulderL",
@@ -87,17 +75,25 @@
       "System_RX_79_BD_3_EXAM_Foot_1.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_Foot_1.png",
       "System_RX_79_BD_3_EXAM_LegL_1.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_LegL_1.png",
       "System_RX_79_BD_3_EXAM_LegR_1.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_LegR_1.png",
-      "System_EF_GroundTypeBeamRifle.png": "res://assets/shared/equipment/EF_GroundTypeBeamRifle.png",
       "System_RX_79_BD_3_EXAM_Crotch_1.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_Crotch_1.png",
       "System_RX_79_BD_3_EXAM_ArmL_1.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_ArmL_1.png",
       "System_RX_79_BD_3_EXAM_ArmR_1.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_ArmR_1.png",
       "System_RX_79_BD_3_EXAM_Body_1.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_Body_1.png",
-      "System_EF_BeamSaber.png": "res://assets/shared/equipment/EF_BeamSaber.png",
       "System_RX_79_BD_3_EXAM_ShoulderL_1.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_ShoulderL_1.png",
       "System_RX_79_BD_3_EXAM_ShoulderR_1.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_ShoulderR_1.png",
       "System_EF_LateStandardTypeShield_BD_3.png": "res://assets/shared/equipment/EF_LateStandardTypeShield_BD_3.png",
       "System_RX_79_BD_3_EXAM_Head_1.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_Head_1.png",
       "System_RX_79_BD_3_EXAM_Head_1_Close.png": "res://assets/units/RX_79_BD_3/system/RX_79_BD_3_EXAM_Head_1_Close.png"
     }
-  }
+  },
+  "shootingSpeedMultiplier": 1.35,
+  "meleeSpeedMultiplier": 1.35,
+  "requiresPartRepair": true,
+  "boostSpeedBonus": 50,
+  "boostRecoveryMultiplier": 1.25,
+  "attackBonus": {
+    "shooting": 25,
+    "melee": 25
+  },
+  "description": "持续45秒。射击和格斗速度提高35%，两项伤害加成各增加25个百分点。推进速度提高50点，推进器恢复速度提高25%。结束后需维修零件才能再次启动。"
 }

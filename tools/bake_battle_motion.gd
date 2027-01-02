@@ -60,8 +60,8 @@ static func _target_exists(catalog, root_id: String, source: String, target: Str
 	if catalog.index.has(target): return true
 	# These are the private hulls accepted by Catalog.purged_model even
 	# without a catalog row. Never let an invalid id select the default GM.
-	if not ((source == "RGM_79FP" and target == "RGM_79C") or target in [
-			"FF_X7","FF_X_II","FF_X_II_FB","FF_X_II_GP00","MSN_02_Head","RX_78GP03S","FA_78_1_NA"]):
+	if target not in [
+			"FF_X7","FF_X_II","FF_X_II_FB","FF_X_II_GP00","MSN_02_Head","RX_78GP03S","FA_78_1_NA"]:
 		return false
 	return ResourceLoader.exists("res://resources/units/" + target + ".tres")
 

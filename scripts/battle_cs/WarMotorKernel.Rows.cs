@@ -32,6 +32,7 @@ public partial class WarMotorKernel
             Evade = (flags & Input.Evading) != 0 ? _state.evade_direction : default,
             Deployed = (flags & Input.Transformed) != 0 && _state.DeployedForm,
             Unlimited = system && _state.UnlimitedBoost, FullBoost = system && _state.FullBoost,
+            BoostBonus = system ? _state.BoostSpeedBonus * _panelBoostScale : 0,
             SpeedFactor = system ? _state.SystemSpeed : 1, Consumption = system ? _state.BoostConsumption : 1,
             Recovery = system ? _state.BoostRecovery : 1, Heat = _state.boost_heat, Cooldown = boost_cooldown,
             Held = boost_held, Pending = boost_impulse_pending, Boosting = _state.boosting,

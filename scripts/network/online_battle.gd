@@ -1094,7 +1094,7 @@ func present(delta:float):
    clear_lead(a)
    continue
   if a.hp>0:world.presented_count+=1
-  if not locally_driven:a.visual.advance_animation(delta)
+  if not locally_driven:a.visual.advance_animation(delta,true)
   a.visual.rotation=a.body_facing()+a.abilities.evasion_rotation(0.0 if locally_driven else target_age)
   if not a.clash.is_empty():world.melee_system.hold(a)
   a.visual.weapon_slot=int(a.clash.slot) if not a.clash.is_empty() else a.arsenal.combo_slot if a.arsenal.melee_active() else a.slot;a.visual.dead=a.hp<=0;a.visual.boosting=a.boosting;a.visual.guarding=a.guarding

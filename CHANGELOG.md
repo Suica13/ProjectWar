@@ -1,3 +1,12 @@
+## 0.1.68 - 2027-01-02
+
+- Blue Destiny units and the Pale Rider now draw twin beam sabers while their systems are active. The editor supports separate loadouts for each state.
+- Adjusted melee damage, combos and lunges. EXAM and HADES increase ranged and melee damage, boost speed and recovery.
+- Boost refills in 5 seconds after overheating or 7.5 seconds normally. Updated skill levels for evasion, tackle, forced injection and armor.
+- Shoulder cannons can fire on the move. Adjusted heavy beam width and turning, and corrected FA78 missile launch positions.
+- Added auto-lock, target priority and aim sensitivity settings. Swipe to select weapons on mobile. Health bars distinguish allies from enemies.
+- Players appear above AI in battle rooms. Fixed a rejoin issue after disconnection and locked mobile play to landscape.
+
 ## 0.1.67 - 2027-01-02
 
 - Fix AI units disappearing while their weapons, lights and shadows remain visible.

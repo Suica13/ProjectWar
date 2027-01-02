@@ -99,7 +99,7 @@
     {
       "id": "kit_1",
       "name": "光束步枪套件",
-      "cost": 50.0,
+      "cost": 25,
       "unit": {
         "schemaVersion": 2.0,
         "id": "RX_78_2",
@@ -541,8 +541,7 @@
                 "y": -4.55
               },
               "visibleWhen": {
-                "kit": ["kit_0"],
-                "heldWeapon": "EF_HypeBazooka"
+                "kit": ["kit_0"]
               }
             }
           },
@@ -615,7 +614,7 @@
         ],
         "stats": {
           "hp": 66500.0,
-          "cost": 800.0,
+          "cost": 900.0,
           "adaptability": {
             "ground": 100.0,
             "space": 100.0,
@@ -814,8 +813,8 @@
           "groundHeight": 1.0,
           "boostFuelStartUse": 20.0,
           "boostFuelUsePerSecond": 10.0,
-          "boostRecoverSpeed": 25.0,
-          "boostOverHeatRecoverSpeed": 35.0,
+          "boostRecoverSpeed": 20.0,
+          "boostOverHeatRecoverSpeed": 30.0,
           "dpMax": 1000.0,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500.0,
@@ -831,7 +830,12 @@
           "animationSpace": "legacy-model"
         },
         "abilities": [
-          {"$resource":"res://data/library/abilities/ejection.json","overrides":{"targetUnit":"FF_X7"}},
+          {
+            "$resource": "res://data/library/abilities/ejection.json",
+            "overrides": {
+              "targetUnit": "FF_X7"
+            }
+          },
           {
             "$resource": "res://data/library/abilities/emergency_evasion.json"
           },
@@ -888,8 +892,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 6250.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_Pink_R"],
                 "displayIndex": 1.0
               },
@@ -924,8 +928,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 6250.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_Pink_L"],
                 "displayIndex": 1.0
               }
@@ -943,9 +947,6 @@
             },
             "turnSpeedPenalty": {
               "$delete": true
-            },
-            "muzzle": {
-              "point": {}
             }
           }
         },
@@ -968,6 +969,17 @@
             },
             "turnSpeedPenalty": {
               "$delete": true
+            },
+            "muzzle": {
+              "mounts": [
+                {
+                  "layer": "EF_RX_78_2_BR",
+                  "point": {
+                    "x": 0,
+                    "y": -24.0
+                  }
+                }
+              ]
             }
           }
         },
@@ -1031,8 +1043,8 @@
           }
         }
       ],
-      "main_slots": [6, 3],
-      "secondary_slots": [4],
+      "main_slots": [0, 3.0],
+      "secondary_slots": [4.0],
       "skills": [],
       "loadout": {
         "library": {
@@ -1409,8 +1421,7 @@
                 "y": -4.55
               },
               "visibleWhen": {
-                "kit": ["kit_0"],
-                "heldWeapon": "EF_HypeBazooka"
+                "kit": ["kit_0"]
               },
               "equipmentOwners": ["EF_HypeBazooka"]
             }
@@ -1518,7 +1529,6 @@
       "overrides": {
         "id": "kit_0",
         "name": "火箭筒套件",
-        "cost": 25.0,
         "unit": {
           "layers": [
             {
@@ -1801,8 +1811,7 @@
                 "visibleWhen": {
                   "kit": {
                     "$delete": true
-                  },
-                  "heldWeapon": "EF_HypeBazooka"
+                  }
                 }
               }
             },
@@ -1881,7 +1890,11 @@
               "$visual": "res://data/library/weapons/EF_HypeBazooka/visuals/EF_HypeBazooka_EF_HypeBazooka.json"
             }
           ],
-          "boostCapacity": 160.0
+          "boostCapacity": 160.0,
+          "duel": {
+            "boostRecoverSpeed": 21.333333333333332,
+            "boostOverHeatRecoverSpeed": 32.0
+          }
         },
         "weapons": [
           {
@@ -1920,8 +1933,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_Pink_R"],
                   "displayIndex": 1.0
                 },
@@ -1956,8 +1969,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_Pink_L"],
                   "displayIndex": 1.0
                 }
@@ -1986,6 +1999,17 @@
               },
               "turnSpeedPenalty": {
                 "$delete": true
+              },
+              "muzzle": {
+                "mounts": [
+                  {
+                    "layer": "EF_RX_78_2_BR",
+                    "point": {
+                      "x": 0,
+                      "y": -24.0
+                    }
+                  }
+                ]
               }
             }
           },
@@ -2031,24 +2055,16 @@
               },
               "turnSpeedPenalty": {
                 "$delete": true
-              },
-              "muzzle": {
-                "point": {}
               }
             }
           }
         ],
-        "main_slots": [0, 6],
+        "main_slots": [5, 6.0],
+        "secondary_slots": [3.0],
         "loadout": {
           "library": {
             "EF_GroundTypeBeamRifle": {
               "$delete": true
-            },
-            "EF_HypeBazooka": {
-              "portable": true,
-              "replaceable": true,
-              "bindings": [],
-              "weapon": "EF_HypeBazooka"
             }
           },
           "layers": [
@@ -2375,8 +2391,7 @@
                   "y": -4.55
                 },
                 "visibleWhen": {
-                  "kit": ["kit_0"],
-                  "heldWeapon": "EF_HypeBazooka"
+                  "kit": ["kit_0"]
                 },
                 "equipmentOwners": ["EF_HypeBazooka"]
               }
@@ -2456,8 +2471,7 @@
           ]
         },
         "boostSpeedDelta": -15.0,
-        "turnSpeedDelta": -30.0,
-        "secondary_slots": [3]
+        "turnSpeedDelta": -30.0
       }
     },
     {
@@ -2466,7 +2480,7 @@
       "overrides": {
         "id": "main_2",
         "name": "超级流星锤套件",
-        "cost": 25.0,
+        "cost": 0,
         "unit": {
           "layers": [
             {
@@ -2739,8 +2753,7 @@
                   "y": -4.55
                 },
                 "visibleWhen": {
-                  "kit": ["kit_0"],
-                  "heldWeapon": "EF_HypeBazooka"
+                  "kit": ["kit_0"]
                 }
               }
             },
@@ -2832,7 +2845,11 @@
               "$visual": "res://data/library/weapons/EF_BeamJavelin_BF_B/visuals/EF_BeamJavelin_BF_B_EF_BeamJavelin_BF.json"
             }
           ],
-          "boostCapacity": 160.0
+          "boostCapacity": 160.0,
+          "duel": {
+            "boostRecoverSpeed": 21.333333333333332,
+            "boostOverHeatRecoverSpeed": 32.0
+          }
         },
         "weapons": [
           {
@@ -2871,8 +2888,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_Pink_R"],
                   "displayIndex": 1.0
                 },
@@ -2907,8 +2924,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_Pink_L"],
                   "displayIndex": 1.0
                 }
@@ -2926,9 +2943,6 @@
               },
               "turnSpeedPenalty": {
                 "$delete": true
-              },
-              "muzzle": {
-                "point": {}
               }
             }
           },
@@ -2951,6 +2965,17 @@
               },
               "turnSpeedPenalty": {
                 "$delete": true
+              },
+              "muzzle": {
+                "mounts": [
+                  {
+                    "layer": "EF_RX_78_2_BR",
+                    "point": {
+                      "x": 0,
+                      "y": -24.0
+                    }
+                  }
+                ]
               }
             }
           },
@@ -3329,8 +3354,7 @@
                   "y": -4.55
                 },
                 "visibleWhen": {
-                  "kit": ["kit_0"],
-                  "heldWeapon": "EF_HypeBazooka"
+                  "kit": ["kit_0"]
                 },
                 "equipmentOwners": ["EF_HypeBazooka"]
               }

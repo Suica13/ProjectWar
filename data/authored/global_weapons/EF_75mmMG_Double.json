@@ -1,0 +1,9 @@
+{
+  "ammoCapacity": 50,
+  "tuning": {
+    "magazine": 50,
+    "interval": 0.07499999995343387
+  },
+  "reserveAmmo": 200.0,
+  "projectile_id": "EF_75mmMG_Double_projectile"
+}

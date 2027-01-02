@@ -65,6 +65,9 @@
     },
     "ImportedIdle": {
       "$resource": "res://data/library/animations/ImportedIdle.json"
+    },
+    "Common_Melee_F": {
+      "$resource": "res://data/library/animations/Common_Melee_F.json"
     }
   },
   "variants": [
@@ -371,8 +374,8 @@
                 "$delete": true
               },
               "visibleWhen": {
-                "kit": ["kit_1", "kit_0"],
-                "heldWeapon": ["EF_BeamSaber_A"]
+                "heldWeapon": ["EF_BeamSaber_A"],
+                "kit": ["kit_1", "kit_0"]
               },
               "equipmentOwners": ["EF_BeamSaber_A"]
             }
@@ -461,6 +464,9 @@
               "visorClosed": true
             },
             "requiredParts": ["head"]
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/EF_BeamSaber_AF_A_EF_BeamSaber_AF.json"
           }
         ],
         "stats": {
@@ -643,8 +649,8 @@
           "groundHeight": 1.0,
           "boostFuelStartUse": 20.0,
           "boostFuelUsePerSecond": 10.0,
-          "boostRecoverSpeed": 25.0,
-          "boostOverHeatRecoverSpeed": 35.0,
+          "boostRecoverSpeed": 18.666666666666668,
+          "boostOverHeatRecoverSpeed": 28.0,
           "dpMax": 1000.0,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500.0,
@@ -717,10 +723,93 @@
         },
         {
           "$resource": "res://data/library/weapons/EF_90mmMG_79D_GL/weapon.json"
+        },
+        {
+          "$resource": "res://data/library/weapons/EF_BeamSaber_AF_A/weapon.json",
+          "overrides": {
+            "clip": "Common_Melee_A",
+            "combos": [
+              {
+                "playOnFullBodyLayer": 0.0,
+                "attackSoundVolume": 0.15,
+                "effectStart": 0.0,
+                "effectPlaybackSpeed": 1.0,
+                "effectSkipSound": 0.0,
+                "hitEffectSkipSound": 0.0,
+                "hitFeedbackStrength": 1.0,
+                "hitboxStartFrame": 7.0,
+                "hitboxEndFrame": 23.0,
+                "comboAcceptStart": 0.5,
+                "comboHoldTime": 0.5,
+                "partBreakMultiplierPercent": 100.0,
+                "maxTargets": 2.0,
+                "damageFalloffRate": 1.0,
+                "additionalMovementStart": 0.0,
+                "additionalMovementEnd": 0.25,
+                "additionalMovementDirection": 0.0,
+                "additionalMovementBaseDistance": 2.0,
+                "additionalMovementMaxDistance": 4.0,
+                "additionalMovementSpeedFactor": 0.15,
+                "playBoostStartEffect": 0.0,
+                "clip": "Common_Melee_A",
+                "sourceWindup": 0.6,
+                "hitStart": 0.2,
+                "hitEnd": 0.4,
+                "playbackRate": 1.25,
+                "animationDuration": 1.3199999999999998,
+                "strikes": 1.0,
+                "beamDamage": 0.0,
+                "shellDamage": 0.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
+                "swingEffects": ["Cqb_Fire_1_Pink_R"],
+                "displayIndex": 1.0
+              },
+              {
+                "playOnFullBodyLayer": 0.0,
+                "attackSoundVolume": 0.15,
+                "effectStart": 0.0,
+                "effectPlaybackSpeed": 1.0,
+                "effectSkipSound": 0.0,
+                "hitEffectSkipSound": 0.0,
+                "hitFeedbackStrength": 1.0,
+                "hitboxStartFrame": 7.0,
+                "hitboxEndFrame": 23.0,
+                "comboAcceptStart": 0.5,
+                "comboHoldTime": 0.5,
+                "partBreakMultiplierPercent": 100.0,
+                "maxTargets": 2.0,
+                "damageFalloffRate": 1.0,
+                "additionalMovementStart": 0.0,
+                "additionalMovementEnd": 0.25,
+                "additionalMovementDirection": 0.0,
+                "additionalMovementBaseDistance": 2.0,
+                "additionalMovementMaxDistance": 4.0,
+                "additionalMovementSpeedFactor": 0.15,
+                "playBoostStartEffect": 0.0,
+                "clip": "Common_Melee_F",
+                "sourceWindup": 0.30000000000000004,
+                "hitStart": 0.2,
+                "hitEnd": 0.4,
+                "playbackRate": 1.25,
+                "animationDuration": 1.5599999999999998,
+                "strikes": 1.0,
+                "beamDamage": 0.0,
+                "shellDamage": 0.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
+                "swingEffects": ["Cqb_Fire_1_Pink_L"],
+                "displayIndex": 1.0
+              }
+            ],
+            "clashFinish": {
+              "clip": "Common_Melee_F"
+            }
+          }
         }
       ],
       "skills": [],
-      "main_slots": [1.0, 0.0, 3.0],
+      "main_slots": [4, 0.0, 3.0],
       "secondary_slots": [2.0],
       "loadout": {
         "library": {
@@ -747,6 +836,12 @@
             "replaceable": true,
             "bindings": [],
             "weapon": "EF_90mmMG_79D_GL"
+          },
+          "EF_BeamSaber_AF_A": {
+            "portable": true,
+            "replaceable": true,
+            "bindings": [],
+            "weapon": "EF_BeamSaber_AF_A"
           }
         },
         "layers": [
@@ -868,8 +963,8 @@
                 "$delete": true
               },
               "visibleWhen": {
-                "kit": ["kit_1", "kit_0"],
-                "heldWeapon": ["EF_BeamSaber_A"]
+                "heldWeapon": ["EF_BeamSaber_A"],
+                "kit": ["kit_1", "kit_0"]
               },
               "equipmentOwners": ["EF_BeamSaber_A"]
             }
@@ -958,15 +1053,15 @@
               "visorClosed": true
             },
             "requiredParts": ["head"]
+          },
+          {
+            "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/EF_BeamSaber_AF_A_EF_BeamSaber_AF.json"
           }
         ],
         "groups": [],
         "shields": {
           "EF_LaterStandardTypeShield_Red_B": {
-            "$resource": "res://data/library/shields/EF_LaterStandardTypeShield_Red_B.json",
-            "overrides": {
-              "hitbox": {}
-            }
+            "$resource": "res://data/library/shields/EF_LaterStandardTypeShield_Red_B.json"
           }
         },
         "default_shield": "EF_LaterStandardTypeShield_Red_B",
@@ -1132,8 +1227,8 @@
                   "$delete": true
                 },
                 "visibleWhen": {
-                  "kit": ["kit_1", "kit_0"],
-                  "heldWeapon": ["EF_BeamSaber_A"]
+                  "heldWeapon": ["EF_BeamSaber_A"],
+                  "kit": ["kit_1", "kit_0"]
                 },
                 "equipmentOwners": ["EF_BeamSaber_A"]
               }
@@ -1217,6 +1312,9 @@
                 "visorClosed": true
               },
               "requiredParts": ["head"]
+            },
+            {
+              "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/EF_BeamSaber_AF_A_EF_BeamSaber_AF.json"
             }
           ]
         },
@@ -1246,13 +1344,7 @@
                     }
                   }
                 ]
-              },
-              "projectile": {
-                "forwardOffset": 0.0,
-                "clipAtMuzzle": true
-              },
-              "calibratedMuzzle": true,
-              "flashAdvance": 0.0
+              }
             }
           },
           {
@@ -1268,9 +1360,92 @@
                 "$delete": true
               }
             }
+          },
+          {
+            "$resource": "res://data/library/weapons/EF_BeamSaber_AF_A/weapon.json",
+            "overrides": {
+              "clip": "Common_Melee_A",
+              "combos": [
+                {
+                  "playOnFullBodyLayer": 0.0,
+                  "attackSoundVolume": 0.15,
+                  "effectStart": 0.0,
+                  "effectPlaybackSpeed": 1.0,
+                  "effectSkipSound": 0.0,
+                  "hitEffectSkipSound": 0.0,
+                  "hitFeedbackStrength": 1.0,
+                  "hitboxStartFrame": 7.0,
+                  "hitboxEndFrame": 23.0,
+                  "comboAcceptStart": 0.5,
+                  "comboHoldTime": 0.5,
+                  "partBreakMultiplierPercent": 100.0,
+                  "maxTargets": 2.0,
+                  "damageFalloffRate": 1.0,
+                  "additionalMovementStart": 0.0,
+                  "additionalMovementEnd": 0.25,
+                  "additionalMovementDirection": 0.0,
+                  "additionalMovementBaseDistance": 2.0,
+                  "additionalMovementMaxDistance": 4.0,
+                  "additionalMovementSpeedFactor": 0.15,
+                  "playBoostStartEffect": 0.0,
+                  "clip": "Common_Melee_A",
+                  "sourceWindup": 0.6,
+                  "hitStart": 0.2,
+                  "hitEnd": 0.4,
+                  "playbackRate": 1.25,
+                  "animationDuration": 1.3199999999999998,
+                  "strikes": 1.0,
+                  "beamDamage": 0.0,
+                  "shellDamage": 0.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
+                  "swingEffects": ["Cqb_Fire_1_Pink_R"],
+                  "displayIndex": 1.0
+                },
+                {
+                  "playOnFullBodyLayer": 0.0,
+                  "attackSoundVolume": 0.15,
+                  "effectStart": 0.0,
+                  "effectPlaybackSpeed": 1.0,
+                  "effectSkipSound": 0.0,
+                  "hitEffectSkipSound": 0.0,
+                  "hitFeedbackStrength": 1.0,
+                  "hitboxStartFrame": 7.0,
+                  "hitboxEndFrame": 23.0,
+                  "comboAcceptStart": 0.5,
+                  "comboHoldTime": 0.5,
+                  "partBreakMultiplierPercent": 100.0,
+                  "maxTargets": 2.0,
+                  "damageFalloffRate": 1.0,
+                  "additionalMovementStart": 0.0,
+                  "additionalMovementEnd": 0.25,
+                  "additionalMovementDirection": 0.0,
+                  "additionalMovementBaseDistance": 2.0,
+                  "additionalMovementMaxDistance": 4.0,
+                  "additionalMovementSpeedFactor": 0.15,
+                  "playBoostStartEffect": 0.0,
+                  "clip": "Common_Melee_F",
+                  "sourceWindup": 0.30000000000000004,
+                  "hitStart": 0.2,
+                  "hitEnd": 0.4,
+                  "playbackRate": 1.25,
+                  "animationDuration": 1.5599999999999998,
+                  "strikes": 1.0,
+                  "beamDamage": 0.0,
+                  "shellDamage": 0.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
+                  "swingEffects": ["Cqb_Fire_1_Pink_L"],
+                  "displayIndex": 1.0
+                }
+              ],
+              "clashFinish": {
+                "clip": "Common_Melee_F"
+              }
+            }
           }
         ],
-        "main_slots": [1.0, 0.0],
+        "main_slots": [3, 0.0],
         "loadout": {
           "library": {
             "EF_90mmMG_79D": {
@@ -1425,8 +1600,8 @@
                   "$delete": true
                 },
                 "visibleWhen": {
-                  "kit": ["kit_1", "kit_0"],
-                  "heldWeapon": ["EF_BeamSaber_A"]
+                  "heldWeapon": ["EF_BeamSaber_A"],
+                  "kit": ["kit_1", "kit_0"]
                 },
                 "equipmentOwners": ["EF_BeamSaber_A"]
               }
@@ -1510,6 +1685,9 @@
                 "visorClosed": true
               },
               "requiredParts": ["head"]
+            },
+            {
+              "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/EF_BeamSaber_AF_A_EF_BeamSaber_AF.json"
             }
           ]
         }

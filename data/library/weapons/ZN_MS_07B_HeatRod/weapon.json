@@ -4,9 +4,9 @@
   "type": "melee",
   "slot": "secondary",
   "clip": "MS07B_HeatRod_Fast",
-  "damagePerShot": 10000,
+  "damagePerShot": 20000,
   "damageComponents": {
-    "melee": 10000
+    "melee": 20000
   },
   "partBreakModifier": 3,
   "hitEffect": "Cqb_Hit_1",
@@ -22,8 +22,8 @@
   },
   "category": "melee",
   "nativePayload": {
-    "CqbDamage": 3500,
-    "DpDamage": 750,
+    "CqbDamage": 20000,
+    "DpDamage": 1000,
     "PartBreakModifier": 3,
     "CockpitBreakModifier": 100,
     "PilotDamageModifier": 0.25,
@@ -125,14 +125,14 @@
   "damageProfile": {
     "direct": {
       "components": {
-        "melee": 10000
+        "melee": 20000
       },
-      "dp": 750
+      "dp": 1000
     }
   },
   "blockWhilePrimaryFiring": true,
   "throwRelease": 0.4,
   "continuousFirePose": false,
   "statusStun": 2,
-  "damage": 10000
+  "damage": 20000
 }

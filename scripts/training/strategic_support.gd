@@ -306,9 +306,13 @@ func ray(start: Vector2, direction: Vector2, distance: float):
 	return [nearest,distance]
 
 func melee(a, direction: Vector2, reach: float, hits: Dictionary, weapon: Dictionary):
+	var half_arc := float(weapon.get("spin_half_arc",-1.0))
 	for d in devices.duplicate():
 		if d.carrier != null or hits.has(d.get_instance_id()) or d.position.distance_to(a.position)>reach+Device.RADIUS: continue
-		if direction.dot(a.position.direction_to(d.position)) < cos(1.2) or not world.line_clear(a.position,d.position): continue
+		if half_arc >= 0:
+			if not world.projectile_system.native_query.flame_overlap(d.position-a.position,direction.angle(),half_arc,Device.RADIUS): continue
+		elif direction.dot(a.position.direction_to(d.position)) < cos(1.2): continue
+		if not world.line_clear(a.position,d.position): continue
 		hits[d.get_instance_id()] = true
 		d.strike(a,weapon)
 

@@ -179,6 +179,55 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
+[node name="Update68_0" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.45,0.84,1,1)
+text = "0.1.68　系统武装与战斗调整"
+
+[node name="Update68_1" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "苍蓝宿命系列和苍白骑士启动系统后改用双光束军刀。编辑器可分别设置启动前后的武器。"
+
+[node name="Update68_2" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "调整格斗伤害、连段与突进。EXAM 和 HADES 启动时提高射击、格斗伤害及推进性能。"
+
+[node name="Update68_3" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "推进器从过热恢复需 5 秒，正常回满需 7.5 秒。调整紧急回避、冲撞、强制喷射和装甲等技能的等级效果。"
+
+[node name="Update68_4" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "肩部加农炮可移动射击。调整大型照射光束的宽度和转向，修正 FA78 系列的导弹发射位置。"
+
+[node name="Update68_5" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "新增自动锁定、锁定优先级和瞄准灵敏度选项。手机可滑动选择武器，血条按敌我区分。"
+
+[node name="Update68_6" type="Label" parent="News/Column/Scroll/Body"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.79,0.85,0.91,1)
+text = "战役室中玩家优先显示在 AI 前面。修复断线后无法重新参战的问题，手机端锁定横屏。"
+
 [node name="Update67_0" type="Label" parent="News/Column/Scroll/Body"]
 layout_mode = 2
 autowrap_mode = 3

@@ -1,7 +1,8 @@
 {
   "id": "forced_injection",
   "type": "passive",
+  "level": 1,
   "name": "强制喷射",
   "icon": "res://assets/ui/abilities/ForcedBoost.png",
-  "description": "起步推进速度额外提高 25 点。"
+  "description": "起步推进速度额外提高50点。"
 }

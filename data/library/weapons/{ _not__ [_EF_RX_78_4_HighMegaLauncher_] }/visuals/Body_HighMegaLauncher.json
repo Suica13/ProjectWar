@@ -1,0 +1,20 @@
+{
+  "layer": {
+    "name": "Body_HighMegaLauncher",
+    "texture": "RX_78_4_Backpack_HighMegaLauncher_1.png",
+    "bone": "Body",
+    "order": 5.0,
+    "scale": 0.75,
+    "offset": {
+      "x": 12.0,
+      "y": -13.0
+    },
+    "visibleWhen": {
+      "heldWeapon": {
+        "not": ["EF_RX_78_4_HighMegaLauncher"]
+      }
+    },
+    "equipmentOwners": ["EF_RX_78_4_HighMegaLauncher"]
+  },
+  "texturePath": "res://assets/shared/equipment/RX_78_4_Backpack_HighMegaLauncher_1.png"
+}

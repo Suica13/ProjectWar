@@ -1,5 +1,6 @@
 ﻿extends RefCounted
 const Throws = preload("res://scripts/core/throw_rules.gd")
+const Art = preload("res://scripts/ui/battle_touch_art.gd")
 
 static func show_throws(screen) -> bool:
  var actor = screen.world.player
@@ -344,13 +345,26 @@ static func draw_tracking(screen):
  if is_instance_valid(target):
   var center: Vector2 = screen.world_to_hud(target.position)
   cursor = screen.reticle.position
+  var tint := Art.LOCK_PLAYER if screen.human_lock else Art.LOCK_PRIORITY
+  var muzzle: Vector2 = screen.world_to_hud(actor.visual.displayed_muzzle(actor.visual.muzzle_position(actor.slot)))
+  var direction := muzzle.direction_to(cursor)
+  if muzzle.distance_squared_to(cursor) > 64*64:
+   var start := muzzle + direction*12
+   var end := cursor - direction*41
+   hud.draw_line(start,end,Color("06162285"),3,true)
+   hud.draw_dashed_line(start,end,Color(tint,0.85),1.5,7,true)
+  if center.distance_squared_to(cursor) > 16:
+   hud.draw_dashed_line(center,cursor,Color("7de4d4"),1,5,true)
   for x in [-1,1]:
    for y in [-1,1]:
     var vertices := PackedVector2Array([Vector2(x*24,y*39),Vector2(x*33,y*39),Vector2(x*40,y*32),Vector2(x*40,y*22)])
     for i in range(vertices.size()): vertices[i] += center
-    hud.draw_polyline(vertices,Color("ffb77c"),2,true)
-  hud.draw_string(screen.get_theme_default_font(),center+Vector2(-16,76),"%d u" % int(actor.position.distance_to(target.position)),HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("ffb77c"))
-  hud.draw_dashed_line(center,cursor,Color("7de4d4"),1,5,true)
+    hud.draw_polyline(vertices,tint,2,true)
+  var badge := center + Vector2(-54 if center.x > hud.size.x-72 else 54,32 if center.y < 60 else -32)
+  hud.draw_circle(badge,13,Color("061622e0"),true,-1,true)
+  hud.draw_arc(badge,12,0,TAU,32,tint,1.25,true)
+  Art.symbol(hud,screen.lock_symbol(),badge,20,tint)
+  hud.draw_string(screen.get_theme_default_font(),center+Vector2(-16,76),"%d u" % int(actor.position.distance_to(target.position)),HORIZONTAL_ALIGNMENT_LEFT,-1,11,tint)
 
 static func refresh(screen):
  var aim: Reticle = screen.reticle
@@ -361,8 +375,9 @@ static func refresh(screen):
  var cursor: Vector2 = screen.aim_screen_position()
  var target = screen.lock_target
  if is_instance_valid(target):
-  cursor = screen.world_to_hud(lead(actor,target))
- var color := Color("ffb77c") if is_instance_valid(target) else Color.WHITE
+  cursor = screen.clamp_aim_screen(screen.world_to_hud(lead(actor,target)))
+ var color := Color.WHITE
+ if is_instance_valid(target): color = Art.LOCK_PLAYER if screen.human_lock else Art.LOCK_PRIORITY
  aim.position = cursor
  var sub: int = actor.secondary_slot
  var paired: bool = sub >= 0 and sub != actor.slot and sub < actor.arsenal.plans.size()

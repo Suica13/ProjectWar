@@ -66,6 +66,7 @@ static func build(catalog) -> Dictionary:
 			"melee":{"percent":10,"flat":0},"dp":{"percent":10,"flat":0},"sp":{"percent":10,"flat":0}},
 		"shield":{}, "boostCapacity":125,
 		"skeleton":{"Body":{"x":0.0,"y":0.0}}, "materials":{"textures":{}}, "layers":[]}
+	preload("res://scripts/core/unit_balance.gd").reset_boost_recovery(unit)
 	unit.materials.textures.Body = ART + "Pilot_Grip.png"
 	unit.layers.append({"name":"Body","bone":"Body","texture":"Body","order":0,"scale":0.85})
 	var weapons := [weapon(false), weapon(true), welder()]

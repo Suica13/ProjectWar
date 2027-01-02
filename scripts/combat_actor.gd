@@ -24,7 +24,7 @@ var caption_layer: Node2D
 static var _split_callsigns := not OS.get_cmdline_user_args().has("--individual-draw")
 var _caption_outline := RID()
 var _caption_key := ""
-var _caption_team := -1
+var _caption_friendly := false
 var _caption_top := INF
 var role_badge: Control
 var viewer_locked := false:
@@ -701,7 +701,7 @@ func _release_caption_outline() -> void:
 func _draw_caption() -> void:
 	_caption_key = pilot_label()
 	_caption_top = bar_top
-	_caption_team = team
+	_caption_friendly = _friendly()
 	var origin := Vector2(-80, _caption_top - 6)
 	# Glyphs and outlines use different font atlas pages. Submit all outlines
 	# one band below the fills instead of switching pages twice per callsign.
@@ -718,18 +718,18 @@ func _draw_caption() -> void:
 		plate_font.draw_string_outline(_caption_outline, origin, _caption_key, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, 3, PLATE_EDGE)
 	else:
 		caption_layer.draw_string_outline(plate_font, origin, _caption_key, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, 3, PLATE_EDGE)
-	caption_layer.draw_string(plate_font, origin, _caption_key, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, Color("baf3ff") if _caption_team == 0 else Color("ffccca"))
+	caption_layer.draw_string(plate_font, origin, _caption_key, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, Color("baf3ff") if _caption_friendly else Color("ffccca"))
 
 func _draw_plate() -> void:
 	if plate_visible():
-		var blue := team == 0
+		var friendly := _friendly()
 		var caption := pilot_label()
-		if caption != _caption_key or team != _caption_team or bar_top != _caption_top:
+		if caption != _caption_key or friendly != _caption_friendly or bar_top != _caption_top:
 			_caption_key = caption
-			_caption_team = team
+			_caption_friendly = friendly
 			_caption_top = bar_top
 			caption_layer.queue_redraw()
-		_draw_meter(bar_top, BAR_HEIGHT, hp / maxf(1, attributes.hp), Color("53e6ff") if blue else Color("ff7475"))
+		_draw_meter(bar_top, BAR_HEIGHT, hp / maxf(1, attributes.hp), Color("53e6ff") if friendly else Color("ff7475"))
 		var top := bar_top + BAR_HEIGHT + 1
 		if field_fraction >= 0:
 			_draw_meter(top, 6, field_fraction, Color("be9bff"), 8)

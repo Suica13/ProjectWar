@@ -20,7 +20,7 @@
   "category": "melee",
   "level": 1,
   "nativePayload": {
-    "DpDamage": 750,
+    "DpDamage": 1000,
     "WeaponAccuracy": 125,
     "PartBreakModifier": 1,
     "CockpitBreakModifier": 1,
@@ -40,14 +40,14 @@
     "ProjectileSpread": 0,
     "ProjectileLife": 0.25,
     "ProjectileAttackTimes": 2,
-    "CqbShellDamage": 5000,
-    "CqbAPDamage": 5000
+    "CqbShellDamage": 7500,
+    "CqbAPDamage": 7500
   },
   "damageComponents": {
-    "meleeShell": 5000,
-    "meleeAP": 5000
+    "meleeShell": 7500,
+    "meleeAP": 7500
   },
-  "damagePerShot": 10000,
+  "damagePerShot": 15000,
   "targetModifiers": {
     "air": 0.75,
     "water": 0.75,
@@ -68,7 +68,7 @@
       "y": 0
     }
   },
-  "damage": 10000,
+  "damage": 15000,
   "displayIndex": 11,
   "combos": [
     {
@@ -103,7 +103,7 @@
       "beamDamage": 0,
       "shellDamage": 0,
       "cqbDamage": 0,
-      "dpDamage": 750,
+      "dpDamage": 1000,
       "swingEffects": ["Cqb_Fire_2_White_L_S"],
       "displayIndex": 11
     }
@@ -111,12 +111,14 @@
   "damageProfile": {
     "direct": {
       "components": {
-        "meleeShell": 5000,
-        "meleeAP": 5000
+        "meleeShell": 7500,
+        "meleeAP": 7500
       },
-      "dp": 750
+      "dp": 1000
     }
   },
   "energyMode": "none",
-  "infiniteAmmo": true
+  "infiniteAmmo": true,
+  "boostLungeHeat": 25,
+  "boostLungeSpeedPercent": 75
 }

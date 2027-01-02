@@ -1,0 +1,17 @@
+{
+  "layer": {
+    "name": "EF_FA_78_1_BR",
+    "texture": "EF_FA_78_1_BR.png",
+    "bone": "RightArm",
+    "order": 4.5,
+    "scale": 1.0,
+    "rotation": 0.0,
+    "offset": {
+      "x": 3.0,
+      "y": 12.0
+    },
+    "visibleWhen": {},
+    "requiredParts": ["rightArm"]
+  },
+  "texturePath": "res://assets/units/FA_78NT_1/textures/EF_FA_78_1_BR.png"
+}

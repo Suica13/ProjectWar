@@ -69,4 +69,3 @@ s=s.replace('''		if flame.fx <= 0:
 ''','')
 p.write_text(s,'utf-8')
 p=r/'scripts/battle_screen.gd';s=p.read_text('utf-8').replace('KEY_R:\n','KEY_E:\n\t\t\t\tworld.player.arsenal.cycle_secondary()\n\t\t\tKEY_R:\n',1).replace('Q 副武器 · M','Q 副武器 · E 切换副武器 · M');p.write_text(s,'utf-8')
-p=r/'scripts/core/game_audio.gd';s=p.read_text('utf-8').replace('Engine.max_fps = int(Session.settings.fps)','Engine.max_fps = int(Session.settings.fps)\n\tif OS.has_feature("android"): DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_LANDSCAPE if Session.settings.rotationLock else DisplayServer.SCREEN_SENSOR)');p.write_text(s,'utf-8')

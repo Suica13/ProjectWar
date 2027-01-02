@@ -629,8 +629,8 @@
           "groundHeight": 1,
           "boostFuelStartUse": 20,
           "boostFuelUsePerSecond": 10,
-          "boostRecoverSpeed": 25,
-          "boostOverHeatRecoverSpeed": 35,
+          "boostRecoverSpeed": 20.666666666666668,
+          "boostOverHeatRecoverSpeed": 31,
           "dpMax": 1000,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500,
@@ -660,13 +660,8 @@
             "heal": 0.25,
             "hpDrain": 0.02,
             "stopHp": 0.1,
-            "cooldown": 50,
+            "cooldown": 90,
             "startDuration": 1.875,
-            "speedMultiplier": 1.380952380952381,
-            "attackBonus": {
-              "melee": 35,
-              "shooting": 35
-            },
             "form": {
               "layers": [
                 {
@@ -743,7 +738,16 @@
               }
             },
             "icon": "res://assets/ui/abilities/HADES.png",
-            "duration": 60
+            "duration": 30,
+            "shootingSpeedMultiplier": 1.25,
+            "meleeSpeedMultiplier": 1.25,
+            "boostSpeedBonus": 50,
+            "boostRecoveryMultiplier": 1.25,
+            "attackBonus": {
+              "shooting": 25,
+              "melee": 25
+            },
+            "description": "持续30秒。射击和格斗速度提高25%，两项伤害加成各增加25个百分点。推进速度提高50点，推进器恢复速度提高25%。结束后冷却90秒。"
           },
           {
             "$resource": "res://data/library/abilities/emergency_evasion.json"
@@ -754,7 +758,18 @@
           {
             "id": "HADES",
             "name": "HADES系统",
-            "type": "overdrive"
+            "type": "overdrive",
+            "duration": 30,
+            "cooldown": 90,
+            "shootingSpeedMultiplier": 1.25,
+            "meleeSpeedMultiplier": 1.25,
+            "boostSpeedBonus": 50,
+            "boostRecoveryMultiplier": 1.25,
+            "attackBonus": {
+              "shooting": 25,
+              "melee": 25
+            },
+            "description": "持续30秒。射击和格斗速度提高25%，两项伤害加成各增加25个百分点。推进速度提高50点，推进器恢复速度提高25%。结束后冷却90秒。"
           }
         ],
         "equipmentBoostSpeedPenalty": -15,

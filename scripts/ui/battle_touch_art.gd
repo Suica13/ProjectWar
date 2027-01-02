@@ -5,6 +5,8 @@ const INK := Color("072433")
 const ICE := Color("dcf7ff")
 const CYAN := Color("5ffaf2")
 const AMBER := Color("ffd178")
+const LOCK_PRIORITY := Color("ffb77c")
+const LOCK_PLAYER := Color("74edff")
 
 static func label(c: Control, caption: String, at: Vector2, width: float, height: int, tint: Color, align := HORIZONTAL_ALIGNMENT_CENTER) -> void:
 	var font := c.get_theme_default_font()
@@ -58,6 +60,12 @@ static func symbol(c: Control, key: String, p: Vector2, side: float, tint: Color
 		"lock":
 			for x in [-1,1]:
 				for y in [-1,1]: stroke(c,[Vector2(x*5,y*13),Vector2(x*13,y*13),Vector2(x*13,y*5)],tint,3)
+		"lock_priority":
+			stroke(c,[Vector2.UP*13,Vector2.RIGHT*13,Vector2.DOWN*13,Vector2.LEFT*13,Vector2.UP*13],tint,3)
+			c.draw_circle(Vector2.ZERO,3,tint,true,-1,true)
+		"lock_player":
+			c.draw_circle(Vector2(0,-6),5.5,tint,true,-1,true)
+			c.draw_arc(Vector2(0,11),9,PI,TAU,16,tint,4,true)
 		"reload":
 			ring(c,Vector2.ZERO,11,tint,2.7,-0.82,4.96)
 			shape(c,[Vector2(-16,-10),Vector2(-4,-12),Vector2(-6,-1)],tint)
@@ -101,6 +109,8 @@ static func action(c: Control, key: String, caption: String, pressed: bool) -> v
 	var r := minf(center.x,center.y)-3
 	var accent := key in ["fire","secondary"]
 	var tint := CYAN if key=="fire" else (AMBER if key=="secondary" else ICE)
+	if key == "lock_priority": tint = LOCK_PRIORITY
+	if key == "lock_player": tint = LOCK_PLAYER
 	c.draw_circle(center,r,Color(tint,0.32) if pressed else Color("03162380"))
 	ring(c,center,r,tint,3.4 if accent or pressed else 2.1)
 	if accent:

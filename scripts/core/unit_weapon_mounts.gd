@@ -1,7 +1,7 @@
 extends RefCounted
 ## Weapons own their default muzzles. Body-mounted generic weapons without art
 ## use explicit unit mount overrides, alongside permanent unit-owned artwork.
-const GENERIC_CANNONS=["Common_Cannon", "Common_Cannon_L", "Common_Cannon_NoStop", "Common_Cannon_NoStop_L", "Common_Cannon_AntiAir"]
+const GENERIC_CANNONS=["Common_Cannon", "Common_Cannon_L", "Common_Cannon_AntiAir"]
 const GENERIC_DOUBLE_CANNONS=["Common_DoubleCannon", "Common_DoubleCannon_B2", "Common_DoubleCannon_DiffusionArea_A"]
 static func apply(model:Dictionary)->Dictionary:
  if not model.weapons.any(func(w):return w.has("unitMount")) and not model.unit.get("layers",[]).any(func(l):return l.get("bodyMounted",false)):return model

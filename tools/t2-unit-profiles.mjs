@@ -2,6 +2,7 @@
 // Keep same-chassis variants together unless the armour, thrusters or role differ.
 // The existing editor's data/authored files have precedence at runtime.
 import assert from 'node:assert/strict';
+import {boostRecovery} from './unit-combat-stats.mjs';
 
 const designs = new Map();
 function chassis(ids, walk, boost, turn, fuel, skills = '') {
@@ -96,9 +97,8 @@ chassis('RX_78_5_Bst',75,215,260,170,'EIA');
 chassis('RX_78_6',70,190,205,155,'A');
 chassis('RX_78_7 RX_78SP',75,210,260,165,'EI');
 chassis('RX_78NT_1_FA',70,195,225,165,'A');
-chassis('RX_80PR_2_HADES',80,230,275,155,'E');
-chassis('RX_80PR_SpaceType',75,210,250,160,'EI');
-chassis('RX_80PR_SpaceType_HADES',85,250,300,160,'EI');
+chassis('RX_80PR_2_HADES',70,200,250,155,'E');
+chassis('RX_80PR_SpaceType RX_80PR_SpaceType_HADES',75,210,250,160,'EI');
 chassis('RX_81 RX_81ST',70,200,245,155,'EI');
 chassis('RX_81AS',75,195,240,155,'EAC');
 chassis('RX_81FC',70,185,200,150,'A');
@@ -119,6 +119,16 @@ const pricingSiblings = {FA_78_1_NA:'FA_78_1', HFA_78_3_SUPPLY:'FA_78_3', MSN_02
   RX_80PR_2_HADES:'RX_80PR_2', RX_80PR_SpaceType_HADES:'RX_80PR_SpaceType', RX_81LA_IMBA:'RX_81LA'};
 export function priceSibling(id) { return pricingSiblings[id]; }
 
+// Standalone HADES artwork is also inspectable in the editor. Its old RTS
+// combat stats must not turn into extra bonuses on a subsequent import.
+export function inheritSystemStats(form, base) {
+  for (const key of ['stats','attackBonuses','defenses','shield','mobility','boostCapacity',
+                     'duel','equipmentBoostSpeedPenalty','equipmentTurnSpeedPenalty']) {
+    if (key in base) form[key] = structuredClone(base[key]);
+    else delete form[key];
+  }
+}
+
 export function applyShieldMobility(shield) {
   if (!(shield?.hp>0)) return;
   shield.boostSpeedPenalty ??= -15;
@@ -133,15 +143,13 @@ export function tuneChassis(u, abilities, vehicle) {
   if (abilities.has('tackle') && /^(RX_7[78]|RX_8[01]|FA_78|MS_18E|MS_14S_CharCustom|MS_15Kg)/.test(u.id))
     u.tackleGrade=2;
   const spec = designs.get(u.id);
-  if (!spec) {
-    assert(vehicle!=='mech'||vehicleFuel[u.id], 'Missing T2 chassis '+u.id);
-    u.boostCapacity = vehicleFuel[u.id] ?? (vehicle==='ship' ? 200 : 150);
-    return;
-  }
+  assert(spec || vehicle!=='mech'||vehicleFuel[u.id], 'Missing T2 chassis '+u.id);
+  u.boostCapacity = spec?.fuel ?? vehicleFuel[u.id] ?? (vehicle==='ship' ? 200 : 150);
+  Object.assign(u.duel, boostRecovery(u.boostCapacity));
+  if (!spec) return;
   const m = u.mobility;
   Object.assign(m,{moveSpeed:spec.walk,boostSpeed:spec.boost,moveRotateSpeed:spec.turn,
     boostRotateSpeed:spec.turn,units:'mod_panel'});
-  u.boostCapacity = spec.fuel;
   for (const key of spec.skills) abilities.add(passive[key]);
   if (abilities.has('HADES')) abilities.delete('Common_FullBoost');
   if (u.id==='MS_06F2_EFSF') u.stats.cost = 300;

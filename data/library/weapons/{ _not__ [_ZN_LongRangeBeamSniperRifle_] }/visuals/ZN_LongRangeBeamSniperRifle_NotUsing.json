@@ -1,0 +1,22 @@
+{
+  "layer": {
+    "name": "ZN_LongRangeBeamSniperRifle_NotUsing",
+    "texture": "ZN_LongRangeBeamSniperRifle_Black.png",
+    "bone": "Pelvis",
+    "order": 1.0,
+    "scale": 0.65,
+    "rotation": -90.0,
+    "offset": {
+      "x": 1.0,
+      "y": -7.0
+    },
+    "visibleWhen": {
+      "kit": ["standard"],
+      "heldWeapon": {
+        "not": ["ZN_LongRangeBeamSniperRifle"]
+      }
+    },
+    "requiredParts": ["rightArm"]
+  },
+  "texturePath": "res://assets/shared/equipment/ZN_LongRangeBeamSniperRifle_Black.png"
+}

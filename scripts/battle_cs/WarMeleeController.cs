@@ -11,9 +11,9 @@ internal static class MeleeRules
 {
     internal const double Duration = 3, TackleDuration = 1, TackleCooldown = 3;
     internal static bool Eligible(double hp, double stun, double immunity, bool engaged, double ready, double now,
-        bool active, bool vehicle, bool finisher, bool special, double age, double start, double end) =>
+        bool active, bool vehicle, bool finisher, bool special, double age, double start, double end, double speed) =>
         hp > 0 && stun <= 0 && immunity <= 0 && !engaged && ready <= now && active && !vehicle && finisher &&
-        !special && age >= Math.Max(0, start - .22) && age < end + .12;
+        !special && age >= Math.Max(0, start - .22 / speed) && age < end + .12 / speed;
 
     internal static int NextPress(bool ai, long id, bool fire, bool held, double elapsed, int accepted, ref double next)
     {
@@ -49,7 +49,9 @@ public partial class WarMeleeController : RefCounted
     private static double Value(GDictionary map, string key, double fallback) =>
         map.TryGetValue(key, out var result) ? result.AsDouble() : fallback;
 
-    public int tackle_grade(GDictionary source)
+    public int tackle_grade(GDictionary source) => TackleLevel(source);
+
+    internal static int TackleLevel(GDictionary source)
     {
         if (!source.TryGetValue("abilities", out var abilities)) return 0;
         using var list = abilities.AsGodotArray();
@@ -57,7 +59,7 @@ public partial class WarMeleeController : RefCounted
         {
             using var ability = entry.AsGodotDictionary();
             if (ability["id"].AsString() == "tackle")
-                return Math.Clamp((int)Value(ability, "level", 1), 1, 2);
+                return WarUnitState.SkillLevel(ability);
         }
         return 0;
     }
@@ -65,9 +67,10 @@ public partial class WarMeleeController : RefCounted
     public bool eligible(WarUnitState a, double ready, double time, bool vehicle, bool finisher, GDictionary stage)
     {
         var gun = a.Weapons;
+        if (gun.ProtectedSwing) return false;
         return MeleeRules.Eligible(a.hp, a.stun_remaining, a.invulnerable, a.clash.Count > 0, ready, time,
             gun.combo >= 0, vehicle, finisher, gun.special_stage.Count > 0, gun.combo_age,
-            Value(stage, "hitStart", .2), Value(stage, "hitEnd", .4));
+            Value(stage, "hitStart", .2), Value(stage, "hitEnd", .4), Value(stage, "meleeSpeed", 1));
     }
 
     public bool opposed(WarUnitState a, WarUnitState b) =>
@@ -207,7 +210,7 @@ public partial class WarMeleeController : RefCounted
         a.order_fire = a.order_secondary = a.order_guard = a.order_boost = false;
         gun.clear_pending();
         gun.combo = -1;
-        a.boost_heat = Math.Min(capacity, a.boost_heat + heat);
+        a.boost_heat = Math.Min(capacity, a.boost_heat + WarUnitState.ManeuverCost(grade, heat));
         a.boost_exhausted = a.boost_heat >= capacity;
         a.Display.Call(PlayAttack, "Common_Push_A");
         return true;
@@ -250,12 +253,12 @@ public partial class WarMeleeController : RefCounted
 
     public GDictionary tackle_weapon(int grade)
     {
-        using var damage = new GDictionary { ["meleeShell"] = grade == 2 ? 2500.0 : 2000.0 };
-        using var direct = new GDictionary { ["dp"] = grade == 2 ? 3500.0 : 2500.0 };
+        using var damage = new GDictionary { ["meleeShell"] = grade >= 2 ? 2500.0 : 2000.0 };
+        using var direct = new GDictionary { ["dp"] = grade >= 2 ? 3500.0 : 2500.0 };
         using var profile = new GDictionary { ["direct"] = direct };
         return new GDictionary
         {
-            ["id"] = grade == 2 ? "Common_Push_A_Lv2" : "Common_Push_A", ["name"] = "\u51b2\u649e",
+            ["id"] = grade >= 2 ? "Common_Push_A_Lv2" : "Common_Push_A", ["name"] = "\u51b2\u649e",
             ["type"] = "melee", ["damageComponents"] = damage, ["damageProfile"] = profile
         };
     }
@@ -264,8 +267,11 @@ public partial class WarMeleeController : RefCounted
         a != b && a.team != b.team && !b.exploded && !b.awaiting_deployment && !hits.ContainsKey(b.actor_id) &&
         a.Body.Position.DistanceTo(b.Body.Position) <= reach;
 
+    public bool protected_swing(WarUnitState actor) => actor.Weapons.ProtectedSwing;
+
     public bool counter_eligible(WarUnitState victim, bool force) =>
-        victim.hp > 0 && (force || victim.Weapons.combo >= 0 && victim.Weapons.special_stage.Count == 0);
+        victim.hp > 0 && !victim.Weapons.ProtectedSwing &&
+        (force || victim.Weapons.combo >= 0 && victim.Weapons.special_stage.Count == 0);
 
     public bool nearer_wall(Vector2 origin, Vector2 direction, Vector2 point, Vector2 closest) =>
         point.IsFinite() && direction.Dot(point - origin) >= 0 &&
@@ -276,8 +282,10 @@ public partial class WarMeleeController : RefCounted
         var point = (a.Body.Position + b.Body.Position) * .5f;
         point.Y -= (float)((a.elevation + b.elevation) * .5);
         using var weapon = tackle_weapon(grade);
+        bool braced = b.Weapons.ProtectedSwing;
+        if (braced) weapon["tackleAbsorbed"] = true;
         b.Body.Call("apply_weapon_hit", weapon, a.Body.Position, a.Body);
-        if (b.hp > 0) b.knockback = Vector2.FromAngle((float)a.tackle_direction) * 315;
+        if (b.hp > 0 && !braced) b.knockback = Vector2.FromAngle((float)a.tackle_direction) * 315;
         return point;
     }
 }

@@ -20,7 +20,7 @@ var next_weld:Dictionary={}
 var receiving:=false
 var combat_signatures:Dictionary={}
 func refresh_consequences(actor):
- var signature=[actor.hp<=0,actor.stun_remaining>0,actor.health.knocked_down,not actor.clash.is_empty(),actor.arsenal.special_stage,actor.broken_parts.size(),not actor.sfs_unit.is_empty()]
+ var signature=[actor.hp<=0,actor.stun_remaining>0,actor.health.knocked_down,not actor.clash.is_empty(),actor.arsenal.special_stage,actor.broken_parts.size(),not actor.sfs_unit.is_empty(),actor.abilities.cooldown<0]
  if combat_signatures.has(actor.actor_id) and combat_signatures[actor.actor_id]!=signature:revisions[actor.actor_id]=revision(actor)+1
  combat_signatures[actor.actor_id]=signature.duplicate(true)
 func _init(value):net=value
@@ -226,7 +226,7 @@ func accept(actor,state:Dictionary):
   for i in range(MOTOR.size()):
    if typeof(actor.motor.get(MOTOR[i]))!=typeof(state.motor[i]):return
  var incoming_system:=str(state.get("system",""))
- if incoming_system=="EXAM" and actor.broken_parts.has("head"):return
+ if incoming_system=="EXAM" and (actor.broken_parts.has("head") or actor.abilities.cooldown<0):return
  var stage:String=actor.config.get("authored_form","")
  if actor.model.has("purge_source") and incoming_system!=stage and not (stage=="armor_purge" and incoming_system=="ejection"):return
  if incoming_system in ["armor_purge","ejection"] and incoming_system!=stage:
@@ -244,7 +244,7 @@ func accept(actor,state:Dictionary):
   if not remaining is float:return
   if remaining<=0:incoming_system=""
  if not incoming_system.is_empty() and not actor.abilities.by_id.has(incoming_system):return
- # EXAM can change the number of slots. Validate against the destination
+ # A custom form can change the number of slots. Validate against the destination
  # before touching the current loadout, including on return to the base kit.
  var count:=-1
  var config:Dictionary=actor.form_config(state.transformed) if changing_form else actor.config
@@ -372,7 +372,7 @@ func step_remote(actor,delta:float):
  if actor.relief == null: actor.visual.scale=Vector2.ONE*actor.visual.scale_at_height(actor.elevation)
  actor.visual.shield_visible=actor.shield_hp>0
  actor.visual.rotation=actor.body_facing()+actor.abilities.evasion_rotation()
- actor.visual.advance_animation(delta)
+ actor.visual.advance_animation(delta,true)
 # Build/repair contacts and supply ticks are evaluated by the authority.
 # Owner prediction can replace normal ammo but never these resources.
 func _apply_motion(actor,motion:Array):

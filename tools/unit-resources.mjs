@@ -6,6 +6,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {runtimeAssetPath} from './asset-paths.mjs';
 const root=path.resolve(import.meta.dirname,'..');
 const base='res://data/library/';
+export const skillGrades=JSON.parse(fs.readFileSync(path.join(root,'data/skill_grades.json'),'utf8'));
 const metadata=new Set(["costIncrement", "nativeTiming", "sourceSkeleton", "balanceSource", "sourceName", "levelSource", "legacyBalance", "nativeLayoutRevision", "nativeCombatRevision", "accuracyDefaultsVersion", "mobilityModifierVersion", "resistanceImportVersion", "durabilityImportVersion", "energyImportVersion", "artilleryCostImportVersion"]);
 for(const key of ["source", "sourceRig", "pilotRequirementSource", "unlock", "unlocks", "unlockUnits", "nativeMissileCycle", "nativeProjectile", "nativeProjectilePresentation", "balanceReference", "balanceTemplate", "balanceStatus", "sourceWeapons", "attack", "runtimeAnimations","sourceTrigger"])metadata.add(key);
 const duelFields=new Set(["groundHeight", "dpMax", "dpRecoverySpeed", "dpRecoveryDelay", "staggerDuration", "dazeThresholdRate", "dazeDuration", "staggerRecoveryProtectionDuration", "boostFuelStartUse", "boostFuelUsePerSecond", "boostRecoverSpeed", "boostOverHeatRecoverSpeed"]);
@@ -49,7 +50,8 @@ function resource(category,name,value){
  while(fs.existsSync(path.join(root,ref.slice(6)))){
   const existing=JSON.parse(fs.readFileSync(path.join(root,ref.slice(6)),'utf8'));
   if(isDeepStrictEqual(existing,packed))return {$resource:ref};
-  if(category==='weapons'&&existing.id===packed.id)return {$resource:ref,overrides:diff(existing,packed)};
+  if((category==='weapons'||(category==='abilities' && (Object.hasOwn(skillGrades,name) || ['EXAM','HADES'].includes(name)))) && existing.id===packed.id)
+   return {$resource:ref,overrides:diff(existing,packed)};
   ref=stem+'_'+(number++)+'.json';
  }
  // A previous duplicate cleanup may leave gaps (e.g. Foo, Foo_3). Check

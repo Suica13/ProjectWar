@@ -644,9 +644,11 @@ func find_target(actor, origin: Vector2, direction: Vector2):
 			best = offset.length_squared(); target = candidate
 	return target
 
-func melee_wall_contact(origin:Vector2, direction:Vector2, building:Dictionary, reach:float) -> Vector2:
+func melee_wall_contact(origin:Vector2, direction:Vector2, building:Dictionary, reach:float, half_arc:float=-1.0) -> Vector2:
 	var nearest: Vector2 = world.city.building_contact(building,origin)
-	if not native_query.close_combat(nearest-origin,direction,reach,40.0,false): return Vector2.INF
+	if half_arc >= 0:
+		if nearest.distance_squared_to(origin) > reach*reach or not native_query.flame_overlap(nearest-origin,direction.angle(),half_arc,12.0): return Vector2.INF
+	elif not native_query.close_combat(nearest-origin,direction,reach,40.0,false): return Vector2.INF
 	terrain_ray.from = origin; terrain_ray.to = nearest + origin.direction_to(nearest) * 2; terrain_ray.collision_mask = 1; terrain_ray.exclude = []
 	var obstruction := world.get_world_2d().direct_space_state.intersect_ray(terrain_ray)
 	if not obstruction.is_empty() and obstruction.collider != building.body: return Vector2.INF
@@ -658,37 +660,46 @@ func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 	var local_hit: bool = world.network != null and world.network.melee.local_actor(actor)
 	actor.invulnerable = 0
 	var stage: Dictionary = weapon.get("melee_stage", {})
-	var hit_ids: Dictionary = weapon.get("hit_ids", {})
 	var reach := (float(weapon.get("tuning", {}).get("range", 140)) * 1.35 + 32) * 0.9 * 0.90
 	reach *= float(stage.get("sweepScale",1.0))
+	var half_arc := float(weapon.get("spin_half_arc",-1.0))
+	if half_arc < 0 or not actor.broken_parts.has("rightArm"):
+		_melee_contacts(actor,direction,weapon,stage,weapon.get("hit_ids",{}),reach,local_hit,half_arc,false)
+	if half_arc >= 0 and actor.arsenal.melee_active() and not actor.broken_parts.has("leftArm"):
+		_melee_contacts(actor,-direction,weapon,stage,weapon.left_hit_ids,reach,local_hit,half_arc,true)
+
+func _melee_contacts(actor, direction: Vector2, weapon: Dictionary, stage: Dictionary, hit_ids: Dictionary,
+		reach: float, local_hit: bool, half_arc: float, left: bool) -> void:
 	if world.strategic != null: world.strategic.melee(actor,direction,reach,hit_ids,weapon)
 	# Once the unit hit budget is spent, keep testing structures and
 	# interceptable rounds without running another actor query or ray cast.
 	var limit := int(stage.get("maxTargets", 2))
+	# A full sweep (-1) can catch new arrivals until its last arc. Each
+	# blade still checks its own hit_ids, including contacts with buildings.
+	var uncapped := limit == -1
 	var origin: Vector2 = actor.position
 	var team: int = actor.team
 	var shock := Modules.kind(weapon) == "shock"
 	const NONE := []
-	var targets: Array = world.spatial.nearby_damage(origin, reach + 40) if hit_ids.size() < limit else NONE
+	var targets: Array = world.spatial.nearby_damage(origin, reach + 40) if uncapped or hit_ids.size() < limit else NONE
 	for victim: WarCombatActor in targets:
-		if hit_ids.size() >= limit: break
+		if not uncapped and hit_ids.size() >= limit: break
 		if victim.team == team or hit_ids.has(victim.actor_id): continue
-		if not native_query.close_combat(victim.position-origin,direction,reach+38,81.0,shock): continue
+		if half_arc >= 0:
+			# The usual point-blank exemption would let both blades hit
+			# immediately even at opposite ends of the circle.
+			var delta := victim.position-origin
+			if delta.length_squared() > (reach+38)*(reach+38) or not native_query.flame_overlap(delta,direction.angle(),half_arc,WarCombatActor.RADIUS): continue
+		elif not native_query.close_combat(victim.position-origin,direction,reach+38,81.0,shock): continue
 		if not actor.UnitEnvironment.melee_contact(actor, victim) or not world.line_clear(origin, victim.position): continue
 		if not weapon.get("special_finisher", false):
 			if world.melee_system.try_counter(victim, actor): return
 			if world.melee_system.try_clash(actor, victim): return
 		hit_ids[victim.actor_id] = true
-		var payload := weapon.duplicate()
-		if not weapon.get("special_finisher", false):
-			var components := {}
-			for kind in weapon.get("damageComponents", {}): components[kind] = float(weapon.damageComponents[kind]) * float(stage.get("strikes", 1))
-			payload.damageComponents = components
-			payload["damageProfile"] = {"direct": {"dp": float(stage.get("dpDamage", weapon.get("nativePayload", {}).get("DpDamage", 0))) * float(stage.get("strikes", 1))}}
 		if local_hit:
-			world.network.melee.hit(actor, victim, payload, victim.position)
+			world.network.melee.hit(actor, victim, weapon, victim.position, "", left)
 			continue
-		victim.apply_weapon_hit(payload, actor.position, actor)
+		victim.apply_weapon_hit(weapon, actor.position, actor)
 		if float(weapon.get("clash_knockback", 0)) > 0:
 			victim.knockback = actor.position.direction_to(victim.position) * float(weapon.clash_knockback)
 			if world.network != null: world.network.events.append(["impulse", victim.actor_id, victim.knockback])
@@ -696,32 +707,29 @@ func melee(actor, direction: Vector2, weapon: Dictionary) -> void:
 	for building in world.city.nearby_buildings(actor.position,reach):
 		var key := "building:" + str(building.body.get_meta("building_id"))
 		if building.hp <= 0 or hit_ids.has(key) or (building.owner == actor.team and world.city.protected_structure(building)): continue
-		var nearest:=melee_wall_contact(actor.position,direction,building,reach)
+		var nearest:=melee_wall_contact(actor.position,direction,building,reach,half_arc)
 		if not nearest.is_finite(): continue
 		hit_ids[key] = true
-		var payload := weapon.duplicate()
-		if not weapon.get("special_finisher", false):
-			var components: Dictionary = weapon.get("damageComponents", {}).duplicate()
-			for kind in components: components[kind] *= float(stage.get("strikes", 1))
-			payload.damageComponents = components
 		if local_hit:
-			world.network.melee.hit(actor, null, payload, nearest, str(building.body.get_meta("building_id")))
+			world.network.melee.hit(actor, null, weapon, nearest, str(building.body.get_meta("building_id")), left)
 			continue
-		world.city.damage_building(building.body, payload, actor)
+		world.city.damage_building(building.body, weapon, actor)
 		world.weapon_impact(weapon,nearest,0.0,actor==world.player)
-	_intercept_melee(team, origin, reach)
+	_intercept_melee(team, origin, reach, direction, half_arc)
 
 # Membership follows the existing flight roster. Reconciliation can replace
 # the active list between ticks, even with the same count. Until rebind, read
 # that list directly. Never request the packed position of an ordinary round.
 var _melee_targets: Array[Shot] = []
 
-func _intercept_melee(team: int, origin: Vector2, reach: float) -> void:
+func _intercept_melee(team: int, origin: Vector2, reach: float, direction := Vector2.ZERO, half_arc := -1.0) -> void:
 	var indexed := _flight_mode >= 0 and not _flight_view.dirty and active == _flight_actors
 	var candidates := _melee_targets if indexed else active
 	for projectile in candidates:
 		if not projectile.melee_interceptable or projectile.owner.team == team: continue
-		if projectile.position.distance_to(origin) <= reach: projectile.remaining = 0
+		if projectile.position.distance_to(origin) > reach: continue
+		if half_arc >= 0 and not native_query.flame_overlap(projectile.position-origin,direction.angle(),half_arc,8.0): continue
+		projectile.remaining = 0
 
 # One live grid per simulation step. Each contact invalidates the affected
 # cache entries before the next shot, even for shots in the same volley.

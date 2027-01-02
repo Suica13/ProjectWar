@@ -506,7 +506,7 @@
           "hp": 47500.0,
           "move": 6.0,
           "mobility": 115.0,
-          "cost": 550.0,
+          "cost": 600.0,
           "counterLimit": 1.0,
           "accuracy": 115.0,
           "partStructuralStrength": 125.0,
@@ -685,8 +685,8 @@
           "groundHeight": 1.0,
           "boostFuelStartUse": 20.0,
           "boostFuelUsePerSecond": 10.0,
-          "boostRecoverSpeed": 25.0,
-          "boostOverHeatRecoverSpeed": 35.0,
+          "boostRecoverSpeed": 16.666666666666668,
+          "boostOverHeatRecoverSpeed": 25.0,
           "dpMax": 1000.0,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500.0,
@@ -765,13 +765,7 @@
                 }
               ]
             },
-            "projectile": {
-              "forwardOffset": 0.0,
-              "clipAtMuzzle": true
-            },
-            "readyDisplayIndex": 2.0,
-            "calibratedMuzzle": true,
-            "flashAdvance": 0.0
+            "readyDisplayIndex": 2.0
           }
         },
         {
@@ -808,8 +802,8 @@
               "strikes": 1.0,
               "beamDamage": 0.0,
               "shellDamage": 0.0,
-              "cqbDamage": 6250.0,
-              "dpDamage": 750.0,
+              "cqbDamage": 10000.0,
+              "dpDamage": 1000.0,
               "swingEffects": ["Cqb_Fire_1_Pink_L"],
               "displayIndex": 1.0
             }
@@ -1410,13 +1404,7 @@
                     }
                   }
                 ]
-              },
-              "projectile": {
-                "forwardOffset": 0.0,
-                "clipAtMuzzle": true
-              },
-              "calibratedMuzzle": true,
-              "flashAdvance": 0.0
+              }
             }
           },
           {
@@ -1447,13 +1435,7 @@
                   }
                 ]
               },
-              "projectile": {
-                "forwardOffset": 0.0,
-                "clipAtMuzzle": true
-              },
-              "readyDisplayIndex": 2.0,
-              "calibratedMuzzle": true,
-              "flashAdvance": 0.0
+              "readyDisplayIndex": 2.0
             }
           },
           {
@@ -1490,8 +1472,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 6250.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_Pink_L"],
                 "displayIndex": 1.0
               }

@@ -1225,8 +1225,8 @@
       "boostFuelMax": 100,
       "boostFuelStartUse": 20,
       "boostFuelUsePerSecond": 10,
-      "boostRecoverSpeed": 25,
-      "boostOverHeatRecoverSpeed": 35,
+      "boostRecoverSpeed": 16.666666666666668,
+      "boostOverHeatRecoverSpeed": 25,
       "boostBlocked": 0,
       "beamAtkPower": 105,
       "shellAtkPower": 105,
@@ -1361,8 +1361,9 @@
         "type": "passive",
         "name": "紧急回避",
         "icon": "ui/abilities/EmergencyEvasionController.png",
-        "boostCost": 100,
-        "description": "紧急回避固定消耗100点推进器，解除硬直并清空 DP。余量不足时仍可回避，耗尽后过热。"
+        "level": 1,
+        "boostCost": 125,
+        "description": "消耗125点推进器，解除硬直并清空 DP。回避中耐久和 DP 伤害减少50%。余量不足时仍可回避，耗尽后过热。"
       }
     ],
     "wip": false,
@@ -11430,10 +11431,10 @@
       "sourceName": "EF_BeamSaber_A",
       "slot": "secondary",
       "clip": "Common_Melee_A",
-      "damagePerShot": 12500,
+      "damagePerShot": 20000,
       "damageComponents": {
-        "melee": 6250,
-        "meleeBeam": 6250
+        "melee": 10000,
+        "meleeBeam": 10000
       },
       "hitsPerShot": 1,
       "attack": {
@@ -11474,9 +11475,9 @@
       },
       "category": "melee",
       "nativePayload": {
-        "CqbDamage": 2500,
-        "CqbBeamDamage": 2500,
-        "DpDamage": 750,
+        "CqbDamage": 10000,
+        "CqbBeamDamage": 10000,
+        "DpDamage": 1000,
         "PartBreakModifier": 1.25,
         "CockpitBreakModifier": 0.75,
         "PilotDamageModifier": 1,
@@ -11590,14 +11591,14 @@
       "damageProfile": {
         "direct": {
           "components": {
-            "melee": 6250,
-            "meleeBeam": 6250
+            "melee": 10000,
+            "meleeBeam": 10000
           },
-          "dp": 750
+          "dp": 1000
         }
       },
-      "boostLungeSpeedPercent": 50,
-      "boostLungeHeat": 10,
+      "boostLungeSpeedPercent": 75,
+      "boostLungeHeat": 25,
       "mobilityModifierVersion": 1,
       "continuousFirePose": false,
       "combos": [
@@ -11632,8 +11633,8 @@
           "strikes": 1,
           "beamDamage": 0,
           "shellDamage": 0,
-          "cqbDamage": 6250,
-          "dpDamage": 750,
+          "cqbDamage": 10000,
+          "dpDamage": 1000,
           "swingEffects": [
             "Cqb_Fire_1_Pink_R"
           ],
@@ -11674,7 +11675,7 @@
           "Cqb_Fire_1_Pink_R"
         ]
       },
-      "damage": 12500
+      "damage": 20000
     },
     {
       "id": "EF_BeamSprayGun",

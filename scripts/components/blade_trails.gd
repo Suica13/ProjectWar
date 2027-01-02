@@ -68,7 +68,10 @@ func step(delta: float, painted_at := -1) -> void:
 		var charged: bool = stage.get("chargedMelee",false)
 		var kick := clip.contains("Kick")
 		# Keep short physical strikes out of windup and recovery.
-		if not beam and (actor.arsenal.combo_age < float(stage.get("hitStart",0.2))-0.115 or actor.arsenal.combo_age > float(stage.get("hitEnd",0.4))+0.035): continue
+		if not beam:
+			var age: float = arsenal.native_kernel.visual_swing_age
+			var speed := float(stage.get("meleeSpeed",1.0))
+			if age < float(stage.get("hitStart",0.2))-0.115/speed or age > float(stage.get("hitEnd",0.4))+0.035/speed: continue
 		var visual := actor.visual
 		# When the display pass has sampled this limb, use that exact pose.
 		# Intermediate physics samples still need to resolve their own edge.
@@ -157,7 +160,8 @@ func _limb_trails(actor: WarCombatActor, stage: Dictionary, kick: bool) -> void:
 		right = right or code.ends_with("_R")
 	right = right or not left
 	var strike := float(stage.get("hitStart", 0.2))
-	var phase := smoothstep(strike - 0.115, strike + 0.075, actor.arsenal.combo_age)
+	var speed := float(stage.get("meleeSpeed",1.0))
+	var phase := smoothstep(strike - 0.115/speed, strike + 0.075/speed, actor.arsenal.native_kernel.visual_swing_age)
 	for side in ["Right", "Left"]:
 		if not (right if side == "Right" else left): continue
 		var bone: String = side + ("Foot" if kick else "Arm")

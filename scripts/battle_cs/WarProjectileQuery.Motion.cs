@@ -57,10 +57,14 @@ public partial class WarProjectileQuery
                     else if (!input.Space) z = Mathf.Lerp(input.Initial, Height(target), Math.Clamp(age / Math.Max(input.Duration, 0.01), 0, 1));
                     break;
                 default:
-                    if (input.Guided && (input.Wire ? (target - start).Dot(dir) > 0 : age < input.Tracking))
+                    if (input.Guided && (input.Wire
+                        ? input.Age < input.Tracking && (target - start).Dot(dir) > 0
+                        : age < input.Tracking))
                     {
+                        // Only steer for the portion of this tick before guidance expires.
+                        double steerTime = Math.Min(dt, input.Tracking - input.Age);
                         double toward = input.Wire ? start.AngleToPoint(target) : start.DirectionTo(target).Angle();
-                        dir = Vector2.FromAngle((float)Mathf.RotateToward(dir.Angle(), toward, input.Turn * dt));
+                        dir = Vector2.FromAngle((float)Mathf.RotateToward(dir.Angle(), toward, input.Turn * steerTime));
                     }
                     travel = Math.Min(input.Remaining, input.Speed * dt);
                     end = start + dir * (float)travel;

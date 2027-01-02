@@ -150,9 +150,10 @@
     "ticks": 20,
     "projectileUnit": "Projectile_AP_MegaBeamCannon_Pink_Alpha0",
     "animation": "HighMegaCannon",
-    "width": 54,
+    "width": 81,
     "warningSeconds": 0.55,
-    "turnRate": 30
+    "turnRate": 15,
+    "turnRampSeconds": 0.3
   },
   "damageProfile": {
     "direct": {

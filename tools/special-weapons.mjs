@@ -184,7 +184,7 @@ export function installSpecialWeapons() {
   });
   for(const id of ['EF_RX_79_BD_ChestMS_Line','EF_RGM_79S_MS_Line'])patch(id,w=>{
     w.delivery={kind:'wire',turnRate:2.8};
-    w.projectile.trackingSeconds=2;
+    w.projectile.trackingSeconds=1;
     w.projectile.spreadAngle=0;
   });
   for(const left of [true,false])patch('EF_RAG_79_Anchor'+(left?'_L':''),w=>{

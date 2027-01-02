@@ -36,6 +36,24 @@ func run():
  check(L.normalize({"weaponClass":"mortar"}).mortar.has("channel"),"new mortar has complete runtime defaults")
  check(L.normalize({"fireMode":"auto","chargeSeconds":2,"burst":{"count":3}}).chargeSeconds==2,"imported charge settings preserved")
  check(L.mode({"fireMode":"semi","parameters":{"kind":"head_vulcan"}})=="salvo","legacy head vulcan classified as salvo")
+ var missile_id="EF_GroundTypeMissileLauncher"
+ var salvo=ui.session.weapon(missile_id)
+ check(L.mode(salvo)=="salvo" and not L.repeats(salvo) and salvo.volley.count==3,"legacy three-round launcher is a single salvo")
+ ui.clear(ui.right)
+ load("res://scripts/developer/weapon_fields.gd").build(ui,missile_id)
+ var volley_labels=[]
+ collect(ui.right,volley_labels)
+ check(volley_labels.has("每轮发数") and volley_labels.has("轮内间隔 / 秒"),"editor exposes the real volley")
+ ui.session.change_weapon(missile_id,["fireModeConfigured"],true)
+ for mode in ["semi","auto"]:
+  ui.session.change_weapon(missile_id,["fireMode"],mode)
+  var single=ui.session.weapon(missile_id)
+  check(L.mode(single)==mode and not single.has("burst") and not single.has("volley") and not single.has("fireCycle"),"editor "+mode+" clears old volley")
+ ui.session.change_weapon(missile_id,["fireMode"],"burst")
+ ui.session.change_weapon(missile_id,["volley"],{"count":2,"interval":0.15,"schedule":[]})
+ var edited=ui.session.weapon(missile_id)
+ check(edited.volley.schedule.is_empty() and edited.volley.count==2 and L.repeats(edited),"new burst doesn't inherit old schedule")
+ ui.session.weapon_changes.erase(missile_id)
  var session=root.get_node("Session");session.reset_formation();session.create_room()
  var world=load("res://scripts/battle_world.gd").new();root.add_child(world);world.set_physics_process(false);world.ai_enabled=false
  var actor=world.player;var index=int(actor.model.main_slots[1]);actor.slot=index;actor.secondary_slot=-1
@@ -73,6 +91,34 @@ func run():
   events.clear()
   for tick in range(13):actor.arsenal.step(1.0/60)
   check(events.size()==19,suit+" 0.01s automatic interval preserves sub-tick fire rate, got "+str(events.size()))
+ var origins=[]
+ actor.fired.connect(func(_a,o,_d,shot):
+  if shot.id=="EF_RX_79_BD_ChestMG":origins.append(o))
+ for suit in ["RX_79_BD_1","RX_79_BD_2","RX_79_BD_2_NMBS","RX_79_BD_3"]:
+  for variant in root.get_node("Catalog").definition(suit).data.variants:
+   actor.configure(session.default_config(suit,variant.id))
+   actor.set_deployment_pending(false)
+   actor.entry_remaining=0
+   actor.slot=actor.weapon_ids.find("EF_RX_79_BD_ChestMG")
+   actor.order_fire=false
+   actor.arsenal.reset()
+   actor.visual.update_pose(0.01)
+   var label=suit+"/"+variant.id
+   var plan=actor.arsenal.plans[actor.slot]
+   check(L.mode(actor.weapon_data())=="auto" and plan.primary_repeat and plan.offsets.size()==1,label+" automatic chest gun")
+   origins.clear()
+   actor.order_fire=true
+   actor.arsenal.step(0.01)
+   actor.order_fire=false
+   for tick in 50:actor.arsenal.step(0.01)
+   check(origins.size()==1,label+" tap only fires once")
+   actor.order_fire=true
+   for tick in 51:actor.arsenal.step(0.01)
+   var fired=origins.size()
+   check(fired==5 and origins[0]!=origins[1] and origins[0].is_equal_approx(origins[2]),label+" held trigger alternates mounts, count="+str(fired))
+   actor.order_fire=false
+   for tick in 50:actor.arsenal.step(0.01)
+   check(origins.size()==fired,label+" release stops immediately")
  world.queue_free();ui.queue_free();await process_frame
  print("LAUNCHER CHECKS ",checks," FAILURES ",failures);quit(failures)
 func collect(node,out):

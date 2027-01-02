@@ -126,7 +126,7 @@ public partial class WarWeaponController
         if (wrist)
         {
             if (_state.part_damage.ContainsKey(side == 0 ? "leftArm" : "rightArm")) return;
-            _state.Display.Call(WristFire, side);
+            _state.Display.Call(WristFire, side, Timing(index).ShootingSpeed);
         }
         if (!paid && !discharge(index, ThermalCost(shot))) return;
         _timesVerified = false;

@@ -81,7 +81,7 @@
       "id": "kit_0",
       "name": "复合发射器套件",
       "localization": {},
-      "cost": 100,
+      "cost": 50,
       "boostSpeedDelta": 0,
       "turnSpeedDelta": 0,
       "unit": {
@@ -622,94 +622,64 @@
         ],
         "stats": {
           "hp": 60500,
-          "en": 950,
-          "move": 8,
-          "mobility": 168.75,
-          "cost": 700,
-          "counterLimit": 1,
-          "accuracy": 150,
-          "partStructuralStrength": 125,
-          "partsBreakable": true,
-          "movementType": "ground",
+          "cost": 775,
           "adaptability": {
             "ground": 100,
             "space": 100,
-            "water": 50,
+            "water": 75,
             "air": 50,
-            "atmosphere": 0,
-            "mountain": 100,
-            "forest": 75,
-            "snow": 75,
-            "desert": 75,
-            "rubble": 75
-          },
-          "ship": false,
-          "actionPoints": 11,
-          "sensors": {
-            "sight": 8,
-            "radar": 10,
-            "antiDetection": 0,
-            "revealOnDetection": false,
-            "antiDetect": false,
-            "stealth": false,
-            "stealthAqua": false,
-            "antiDetectAqua": false
-          },
-          "speed": 130
+            "atmosphere": 0
+          }
         },
         "attackBonuses": {
-          "melee": 45,
-          "shooting": 45,
-          "beam": 10,
-          "shell": 10
+          "shooting": 25,
+          "melee": 25,
+          "shell": 10,
+          "beam": 10
         },
         "defenses": {
-          "beam": {
-            "percent": 17.5,
-            "flat": 50
-          },
           "shell": {
-            "percent": 22.5,
+            "percent": 20,
             "flat": 100
           },
+          "beam": {
+            "percent": 15,
+            "flat": 50
+          },
           "melee": {
-            "percent": 20,
+            "percent": 15,
             "flat": 125
           },
           "dp": {
-            "percent": 20,
-            "flat": 7.5
+            "percent": 15,
+            "flat": 10
           },
           "sp": {
-            "percent": 15,
-            "flat": 0
+            "flat": 0,
+            "percent": 10
           }
         },
         "shield": {
+          "id": "EF_RX_80PR_2_Shield_B",
           "hp": 5000,
-          "boostSpeedPenalty": -15,
-          "turnSpeedPenalty": -5,
-          "blockChance": 0.4,
-          "coverage": 0.5,
           "defenses": {
             "beam": {
-              "percent": 0,
-              "flat": 0
-            },
-            "shell": {
-              "percent": 10,
-              "flat": 25
-            },
-            "melee": {
-              "percent": 5,
-              "flat": 150
+              "flat": 0,
+              "percent": 0
             },
             "dp": {
-              "percent": 10,
-              "flat": 25
+              "flat": 15,
+              "percent": 5
+            },
+            "melee": {
+              "flat": 75,
+              "percent": 5
+            },
+            "shell": {
+              "flat": 15,
+              "percent": 5
             }
-          },
-          "requiredParts": ["leftArm"]
+          }
         },
         "sourceStats": {
           "enBeforeReduction": 950,
@@ -817,8 +787,8 @@
           "groundHeight": 1,
           "boostFuelStartUse": 20,
           "boostFuelUsePerSecond": 10,
-          "boostRecoverSpeed": 25,
-          "boostOverHeatRecoverSpeed": 35,
+          "boostRecoverSpeed": 20.666666666666668,
+          "boostOverHeatRecoverSpeed": 31,
           "dpMax": 1000,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500,
@@ -828,10 +798,10 @@
           "staggerDuration": 2
         },
         "mobility": {
-          "moveSpeed": 80,
-          "boostSpeed": 230,
-          "moveRotateSpeed": 275,
-          "boostRotateSpeed": 275,
+          "moveSpeed": 70,
+          "boostSpeed": 200,
+          "moveRotateSpeed": 250,
+          "boostRotateSpeed": 250,
           "moveAccelerationTime": 0.1,
           "moveFrontSpeedModifier": 1,
           "moveSideSpeedModifier": 0.9,
@@ -844,8 +814,8 @@
           "boostStartForceHoldTime": 0.25,
           "boostStartForceDecelerationTime": 0.1,
           "shield": {
-            "shieldMoveSpeedPerBuff": 0.95,
-            "shieldBoostSpeedPerBuff": 0.95
+            "shieldMoveSpeedPerBuff": 0.98,
+            "shieldBoostSpeedPerBuff": 0.98
           },
           "units": "mod_panel"
         },
@@ -867,7 +837,9 @@
             "$resource": "res://data/library/abilities/emergency_evasion.json"
           }
         ],
-        "tackleSkillConfigured": true
+        "tackleSkillConfigured": true,
+        "equipmentBoostSpeedPenalty": -15,
+        "equipmentTurnSpeedPenalty": -5
       },
       "weapons": [
         {
@@ -915,8 +887,8 @@
                 "strikes": 1,
                 "beamDamage": 0,
                 "shellDamage": 0,
-                "cqbDamage": 7500,
-                "dpDamage": 850,
+                "cqbDamage": 15000,
+                "dpDamage": 1250,
                 "swingEffects": ["Cqb_Fire_2_Pink_R"],
                 "displayIndex": 11
               },
@@ -951,8 +923,8 @@
                 "strikes": 1,
                 "beamDamage": 0,
                 "shellDamage": 0,
-                "cqbDamage": 7500,
-                "dpDamage": 850,
+                "cqbDamage": 15000,
+                "dpDamage": 1250,
                 "swingEffects": ["Cqb_Fire_1_Pink_L"],
                 "displayIndex": 11
               }
@@ -1421,8 +1393,8 @@
                   "strikes": 1,
                   "beamDamage": 0,
                   "shellDamage": 0,
-                  "cqbDamage": 7500,
-                  "dpDamage": 850,
+                  "cqbDamage": 15000,
+                  "dpDamage": 1250,
                   "swingEffects": ["Cqb_Fire_2_Pink_R"],
                   "displayIndex": 11
                 },
@@ -1457,8 +1429,8 @@
                   "strikes": 1,
                   "beamDamage": 0,
                   "shellDamage": 0,
-                  "cqbDamage": 7500,
-                  "dpDamage": 850,
+                  "cqbDamage": 15000,
+                  "dpDamage": 1250,
                   "swingEffects": ["Cqb_Fire_1_Pink_L"],
                   "displayIndex": 11
                 }

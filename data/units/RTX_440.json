@@ -662,8 +662,8 @@
           "groundHeight": 1,
           "boostFuelStartUse": 20,
           "boostFuelUsePerSecond": 10,
-          "boostRecoverSpeed": 25,
-          "boostOverHeatRecoverSpeed": 35,
+          "boostRecoverSpeed": 0,
+          "boostOverHeatRecoverSpeed": 0,
           "dpMax": 1000,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500,
@@ -1100,7 +1100,7 @@
               "weaponIds": [
                 "Common_Push_A",
                 "EF_RTX_440_Rocket",
-                "Common_Cannon_NoStop",
+                "Common_Cannon",
                 "EF_RTX_440_HandGun",
                 "EF_RTX_440_Flamethrower"
               ],
@@ -1141,7 +1141,7 @@
                   "clip": "Common_Cannon_Shoot_A",
                   "disabled": false
                 },
-                "Common_Cannon_NoStop": {
+                "Common_Cannon": {
                   "muzzle": {
                     "mounts": [
                       {
@@ -1201,7 +1201,7 @@
               "kitWeapons": {
                 "standard": [
                   "EF_RTX_440_Rocket",
-                  "Common_Cannon_NoStop",
+                  "Common_Cannon",
                   "EF_RTX_440_HandGun",
                   "EF_RTX_440_Flamethrower",
                   "Common_Push_A"
@@ -1255,7 +1255,7 @@
           "$resource": "res://data/library/weapons/none/weapon.json"
         },
         {
-          "$resource": "res://data/library/weapons/Common_Cannon_NoStop/weapon.json",
+          "$resource": "res://data/library/weapons/Common_Cannon/weapon.json",
           "overrides": {
             "clip": "Common_Cannon_Shoot_A",
             "muzzle": {
@@ -1932,8 +1932,8 @@
             "groundHeight": 1,
             "boostFuelStartUse": 20,
             "boostFuelUsePerSecond": 10,
-            "boostRecoverSpeed": 25,
-            "boostOverHeatRecoverSpeed": 35,
+            "boostRecoverSpeed": 0,
+            "boostOverHeatRecoverSpeed": 0,
             "dpMax": 1000,
             "dazeThresholdRate": 0.75,
             "dpRecoverySpeed": 500,
@@ -2370,7 +2370,7 @@
                 "weaponIds": [
                   "Common_Push_A",
                   "EF_RTX_440_Rocket",
-                  "Common_Cannon_NoStop",
+                  "Common_Cannon",
                   "EF_RTX_440_HandGun",
                   "EF_RTX_440_Flamethrower"
                 ],
@@ -2411,7 +2411,7 @@
                     "clip": "Common_Cannon_Shoot_A",
                     "disabled": false
                   },
-                  "Common_Cannon_NoStop": {
+                  "Common_Cannon": {
                     "muzzle": {
                       "mounts": [
                         {
@@ -2471,7 +2471,7 @@
                 "kitWeapons": {
                   "standard": [
                     "EF_RTX_440_Rocket",
-                    "Common_Cannon_NoStop",
+                    "Common_Cannon",
                     "EF_RTX_440_HandGun",
                     "EF_RTX_440_Flamethrower",
                     "Common_Push_A"
@@ -2524,7 +2524,7 @@
             }
           },
           {
-            "$resource": "res://data/library/weapons/Common_Cannon_NoStop/weapon.json",
+            "$resource": "res://data/library/weapons/Common_Cannon/weapon.json",
             "overrides": {
               "clip": "Common_Cannon_Shoot_A",
               "muzzle": {
@@ -2666,11 +2666,11 @@
             "bindings": [],
             "weapon": "none"
           },
-          "Common_Cannon_NoStop": {
+          "Common_Cannon": {
             "portable": false,
             "replaceable": true,
             "bindings": [],
-            "weapon": "Common_Cannon_NoStop"
+            "weapon": "Common_Cannon"
           },
           "EF_RTX_440_HandGun": {
             "portable": false,

@@ -1,0 +1,15 @@
+{
+  "layer": {
+    "name": "FA_78_1_Cannon",
+    "texture": "FA_78_1_Cannon_FA_1.png",
+    "bone": "Body",
+    "order": 7.0,
+    "rotation": 0.0,
+    "offset": {
+      "x": 7.5,
+      "y": 2.0
+    },
+    "visibleWhen": {}
+  },
+  "texturePath": "res://assets/shared/equipment/FA_78_1_Cannon_FA_1.png"
+}

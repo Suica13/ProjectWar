@@ -88,7 +88,7 @@ public partial class WarWeaponController
     private readonly record struct HandEvent(double Carry, double Charge);
     private readonly record struct SwingWindow(double Age, double Start, double End, double Duration, double Chain)
     {
-        internal int Advance(double delta) => StrikeActions(Age + delta, Start, End, Duration, Chain);
+        internal int Advance(double delta) => StrikeActions(Age, Age + delta, Start, End, Duration, Chain);
     }
 
     private static HandEvent SolveHand(in Hand h, double switching, double delta)

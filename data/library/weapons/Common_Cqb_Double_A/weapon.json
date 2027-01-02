@@ -23,9 +23,9 @@
   },
   "category": "melee",
   "nativePayload": {
-    "CqbDamage": 2000,
-    "CqbShellDamage": 2000,
-    "DpDamage": 500,
+    "CqbDamage": 5000,
+    "CqbShellDamage": 5000,
+    "DpDamage": 750,
     "PartBreakModifier": 1,
     "CockpitBreakModifier": 0.5,
     "PilotDamageModifier": 1,
@@ -105,7 +105,7 @@
       "beamDamage": 0,
       "shellDamage": 0,
       "cqbDamage": 5000,
-      "dpDamage": 500,
+      "dpDamage": 750,
       "swingEffects": ["Cqb_Fire_1_White_R", "Cqb_Fire_1_White_L"],
       "displayIndex": 1
     }
@@ -135,11 +135,11 @@
         "melee": 5000,
         "meleeShell": 5000
       },
-      "dp": 500
+      "dp": 750
     }
   },
-  "boostLungeSpeedPercent": 50,
-  "boostLungeHeat": 10,
+  "boostLungeSpeedPercent": 75,
+  "boostLungeHeat": 25,
   "continuousFirePose": false,
   "clashFinish": {
     "playOnFullBodyLayer": 0,
@@ -169,7 +169,7 @@
     "hitEnd": 0.38,
     "playbackRate": 1.25,
     "animationDuration": 1.6,
-    "strikes": 1,
+    "strikes": 2,
     "displayIndex": 1,
     "swingEffects": ["Cqb_Fire_1_White_R", "Cqb_Fire_1_White_L"]
   },

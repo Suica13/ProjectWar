@@ -3,6 +3,7 @@ signal back_requested
 signal configuration_changed
 signal roster_selection_changed(index: int)
 const W = preload("res://scripts/ui/menu_widgets.gd")
+const SkillGrades = preload("res://scripts/core/skill_grades.gd")
 const Stats = preload("res://scripts/ui/unit_statistics.gd")
 var slot := 0
 var hangar_index := -1
@@ -280,6 +281,8 @@ func refresh_list():
 		if entry.kind == "weapon":
 			summary = "伤害 %s · DP %s" % [W.number(d.get("damage", 0)), W.number(d.get("nativePayload", {}).get("DpDamage", 0))]
 			badge = "Q" if entry.key == "secondary_slots" else str(entry.place + 1)
+		elif entry.kind == "skill" and SkillGrades.descriptions.has(d.id):
+			badge = "Lv.%d" % int(d.get("level", 1))
 		elif entry.kind == "shield": summary = "耐久 %s" % d.get("hp", 0); badge = "盾牌"
 		var title := ("盾牌" if not d.is_empty() else "未装备盾牌") if entry.kind == "shield" else str(d.get("name", ""))
 		var card = W.equipment_card(title, summary, str(d.get("icon", d.get("art", ""))), badge, func(): select_equipment(i))
@@ -310,8 +313,12 @@ func select_equipment(index: int):
 			var defense:Dictionary=d.defenses[key]
 			W.stat(grid, defense_names.get(key,"其他抗性"), "固定减免 %s\n比例减免 %s%%" % [W.number(defense.get("flat",0)),W.number(defense.get("percent",0))])
 	elif entry.kind == "skill":
-		details.add_child(W.label(str(d.get("description", ""))))
-		W.stat(grid, "类型", d.get("type", "被动")); W.stat(grid, "操作", "双击推进" if d.get("id", "") == "emergency_evasion" else "被动" if d.get("type", "") == "passive" else "F / B / T")
+		var description: Label = W.label(str(d.get("description", "")))
+		description.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+		details.add_child(description)
+		if SkillGrades.descriptions.has(d.id):
+			W.stat(grid, "技能等级", int(d.get("level", 1)))
+		W.stat(grid, "类型", d.get("type", "被动")); W.stat(grid, "操作", "紧急回避" if d.get("id", "") == "emergency_evasion" else d.get("key", "被动" if d.get("type", "") == "passive" else "F / T"))
 		for key in ["duration", "cooldown", "hpCost", "chargeTime"]:
 			if d.has(key): W.stat(grid, {"duration":"持续时间", "cooldown":"冷却", "energyCost":"EN 消耗", "hpCost":"耐久消耗", "chargeTime":"准备时间"}[key], d[key])
 	else: details.add_child(W.label(str(d.description)))
@@ -342,6 +349,10 @@ func _weapon_stats(grid, w: Dictionary, entry: Dictionary):
 	W.stat(grid, "副武器同时开火", "主武器开火时禁止" if w.get("blockWhilePrimaryFiring", false) else "允许")
 	W.stat(grid, "装备槽位", ("副武器 Q / C" if entry.key == "secondary_slots" else "主武器 %d" % (entry.place + 1)))
 	var tuning: Dictionary = w.get("tuning", {})
+	var melee: bool = not w.get("combos", []).is_empty()
+	var speed := float(w.get("meleeSpeed" if melee else "shootingSpeed", 1.0))
+	if melee: speed *= preload("res://scripts/core/unit_balance.gd").melee_speed_multiplier(model.unit)
+	W.stat(grid, "格斗速度系数" if melee else "射击速度系数", W.number(speed) + "×")
 	for pair in [["interval", "射击间隔"], ["range", "射程"], ["speed", "弹速"], ["reload", "换弹时间"]]:
 		if tuning.has(pair[0]): W.stat(grid, pair[1], tuning[pair[0]])
 	if w.get("energyMode", "") in ["heat","hybrid"]:
@@ -367,7 +378,8 @@ func _weapon_stats(grid, w: Dictionary, entry: Dictionary):
 	if w.get("category", "") == "missile": W.stat(grid, "导弹耐久", w.get("projectile", {}).get("hp", 100))
 	if w.get("type", "") == "melee":
 		W.stat(grid, "格斗段数", maxi(1, w.get("combos", []).size()))
-		W.stat(grid, "首段推进格斗提速", "+%s%%" % w.get("boostLungeSpeedPercent", 50)); W.stat(grid, "首段额外热量", w.get("boostLungeHeat", 10))
+		W.stat(grid, "首段推进格斗提速", "+%s%%" % W.number(w.get("boostLungeSpeedPercent", 112.5 if w.has("meleeCharge") else 75)))
+		W.stat(grid, "首段额外热量", w.get("boostLungeHeat", 25))
 	for pair in [["lungeDistance", "突进距离"], ["lungeDuration", "突进时间"], ["halfAngleDegrees", "攻击半角"]]:
 		if w.get("meleeMotion", {}).has(pair[0]): W.stat(grid, pair[1], w.meleeMotion[pair[0]])
 	if w.get("counter", {}).get("enabled", false):

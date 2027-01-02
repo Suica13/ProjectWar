@@ -933,8 +933,8 @@
           "animationSpace": "legacy-model"
         },
         "duel": {
-          "boostRecoverSpeed": 25,
-          "boostOverHeatRecoverSpeed": 35
+          "boostRecoverSpeed": 15.333333333333334,
+          "boostOverHeatRecoverSpeed": 23
         },
         "wip": true,
         "abilities": [],

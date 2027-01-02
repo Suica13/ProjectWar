@@ -105,6 +105,30 @@ func stream_reel(target, sweep = false):
 		check(beams.streams.is_empty(),item[0]+" release")
 	print("T2 recorded ",index)
 
+func check_sweep(query):
+	var muzzle := Vector2(100,100)
+	var down := muzzle + Vector2.DOWN*800
+	var up := muzzle + Vector2.UP*800
+	var speed := 15.0
+	var ramp := 0.3
+	var turn: Vector2 = query.stream_turn(0,muzzle,down,speed,-0.2,-0.1,2.0,0,ramp)
+	check(turn==Vector2.ZERO,"warning leaves the emitter fixed")
+	turn = query.stream_turn(0,muzzle,down,speed,-0.05,0.1,2.0,0,ramp)
+	check(is_equal_approx(turn.y,deg_to_rad(5.0)) and is_equal_approx(turn.x,deg_to_rad(0.25)),"only live emission accelerates")
+	turn = query.stream_turn(turn.x,muzzle,down,speed,0.1,0.5,2.0,turn.y,ramp)
+	check(is_equal_approx(turn.y,deg_to_rad(speed)) and is_equal_approx(turn.x,deg_to_rad(5.25)),"sweep reaches its rate limit")
+	var reversal: Vector2 = query.stream_turn(turn.x,muzzle,up,speed,0.5,0.6,2.0,turn.y,ramp)
+	check(reversal.x>turn.x and reversal.y>0 and reversal.y<turn.y,"reverse aim brakes before changing direction")
+	turn = query.stream_turn(reversal.x,muzzle,up,speed,0.6,0.9,2.0,reversal.y,ramp)
+	check(turn.y<0,"sweep changes direction after braking")
+	var fixed: Vector2 = query.stream_turn(0,muzzle,up,0,0,0.1,2.0,0,ramp)
+	check(fixed==Vector2.ZERO,"fixed emitters never slew")
+	var edge := muzzle + Vector2.from_angle(deg_to_rad(-179))*800
+	turn = Vector2(deg_to_rad(179),0)
+	for frame in 60:
+		turn = query.stream_turn(turn.x,muzzle,edge,speed,frame/60.0,(frame+1)/60.0,2.0,turn.y,ramp)
+	check(absf(angle_difference(turn.x,deg_to_rad(-179)))<0.0001 and is_zero_approx(turn.y),"shortest turn settles across the angle seam")
+
 func run():
 	preload("res://scripts/training/training_session.gd").prepare()
 	world = load("res://scripts/battle_world.gd").new()
@@ -113,6 +137,7 @@ func run():
 	world.set_process(false)
 	world.ai_enabled = false
 	beams = world.projectile_system.irradiation
+	check_sweep(world.projectile_system.native_query)
 	a = world.player
 	# Flat central training strip. The northern lane crosses raised terraces.
 	source = Vector2(1830,1500)
@@ -222,6 +247,8 @@ func run():
 		var w = a.weapon_data(slot)
 		check(w.has("irradiation"),id+" irradiation")
 		if not w.has("irradiation"): continue
+		var expected = {"RX_78_4_Bst":[81,17.5],"MSM_10":[34,0],"ApsarasII":[132,13],"ApsarasIII":[156,13]}[id]
+		check(w.irradiation.width==expected[0] and w.irradiation.turnRate==expected[1],id+" stream caliber and speed")
 		var hp = target.hp
 		var behind = back.hp
 		a.order_target = target.position
@@ -250,7 +277,9 @@ func run():
 		if id=="ApsarasII": settings.particles = false
 		advance(w.irradiation.warningSeconds*0.34+0.14)
 		check(b.lit and b.front>0 and b.front<=w.tuning.speed*0.15 and target.hp==hp,id+" travel time")
-		check(b.guide.distance_to(b.origin)>b.front and b.guide.distance_to(target.position)<100,id+" live guide reaches target before the beam")
+		# The guide ends at first contact, including half the emitter width.
+		var contact_radius = sqrt(target.hit_radius_squared)+0.5*w.irradiation.width
+		check(b.guide.distance_to(b.origin)>b.front and absf(b.guide.distance_to(target.position)-contact_radius)<1.0,id+" live guide reaches the expanded hit boundary before the beam")
 		if id=="ApsarasII":
 			check(b.sparks.is_empty(),"particle setting suppresses energy sparks")
 			settings.particles = true
@@ -286,14 +315,15 @@ func run():
 		check(last != null and last.start==old_start,id+" released particles stay in world space")
 		check(travelling.axis==fired_axis and travelling.start==launch and travelling.point.distance_to(launch+fired_axis*(initial_distance+b.speed*0.1))<0.1,id+" emitted energy keeps original direction and speed")
 		if w.irradiation.turnRate>0:
-			check(b.pulses.back().axis.y>fired_axis.y+0.01,id+" only new energy follows the gun")
-			check(b.guide.y>b.tip.y+5,id+" guide turns ahead of the old impact")
+			check(b.pulses.back().axis.y>fired_axis.y and b.turn_velocity>0 and b.turn_velocity<deg_to_rad(w.irradiation.turnRate),id+" new energy follows the accelerating gun")
+			check((b.guide-b.origin).normalized().y>fired_axis.y,id+" guide turns ahead of the old impact")
 		else:
 			check(b.pulses.back().axis.is_equal_approx(fired_axis),id+" fixed emitter stays straight")
 		await capture(id+"_sweep",focus,0.87)
 		advance(0.4)
 		var delta = absf(angle_difference(old_angle,b.angle))
-		check(is_equal_approx(delta,deg_to_rad(w.irradiation.turnRate)*0.5),id+" slew limit")
+		var ramp = w.irradiation.get("turnRampSeconds",0.0)
+		check(absf(delta-deg_to_rad(w.irradiation.turnRate)*(0.5-ramp*0.5))<0.001,id+" slew ramp and limit")
 		var after = target.hp
 		if id=="MSM_10":
 			check(a.visual.current_pose==rest,"Zock remains braced during a change of aim")

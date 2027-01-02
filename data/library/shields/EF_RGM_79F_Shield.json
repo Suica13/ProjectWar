@@ -1,0 +1,50 @@
+{
+  "id": "EF_RGM_79F_Shield",
+  "name": "EF_RGM_79F_Shield",
+  "texture": "EF_RGM_79F_Shield.png",
+  "textureHash": "7274fda92dde8e39da0c80e6ac24f8cfd60edc7771450bb6314e510502a244fe",
+  "art": "res://assets/units/RGM_79F/textures/EF_RGM_79F_Shield.png",
+  "layer": {
+    "name": "Shield",
+    "texture": "EF_RGM_79F_Shield.png",
+    "bone": "LeftArm",
+    "order": 4.5,
+    "scale": 1.0,
+    "rotation": 0.0,
+    "offset": {
+      "x": -3.0,
+      "y": 3.0
+    },
+    "visibleWhen": {
+      "shieldVisible": true
+    },
+    "requiredParts": ["leftArm"]
+  },
+  "hp": 10000.0,
+  "defenses": {
+    "shell": {
+      "percent": 5.0,
+      "flat": 15.0
+    },
+    "beam": {
+      "percent": 0.0,
+      "flat": 0.0
+    },
+    "melee": {
+      "percent": 5.0,
+      "flat": 75.0
+    },
+    "dp": {
+      "percent": 5.0,
+      "flat": 15.0
+    }
+  },
+  "hitbox": {
+    "width": 14.0,
+    "length": 62.0
+  },
+  "boostSpeedPenalty": -15.0,
+  "turnSpeedPenalty": -5.0,
+  "category": "shield",
+  "bindings": []
+}

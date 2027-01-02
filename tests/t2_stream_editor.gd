@@ -23,12 +23,14 @@ func run():
 		for label in ui.right.find_children("*","Label",true,false):
 			if label.get_parent().get_child_count()==2 and label.get_parent().get_child(1) is SpinBox:
 				fields[label.text] = label.get_parent().get_child(1)
-		var values = {"光束宽度":71,"束头速度 / 秒":1130,"发射预警 / 秒":0.85,"扫射角度 / 秒":18}
+		check(not fields.has("格斗速度系数"),id+" only offers firing speed")
+		var values = {"光束宽度":71,"束头速度 / 秒":1130,"发射预警 / 秒":0.85,"扫射角度 / 秒":17.5,"扫射加速时间 / 秒":0.45,"射击速度系数":1.35}
 		for key in values:
 			check(fields.has(key),id+" "+key)
 			if fields.has(key): fields[key].value = values[key]
 		var shot = Rules.charged_weapon(ui.session.weapon(id))
-		check(shot.irradiation.width==71 and shot.tuning.speed==1130 and is_equal_approx(shot.irradiation.warningSeconds,0.85) and shot.irradiation.turnRate==18,id+" full charge inspector")
+		check(is_equal_approx(shot.get("shootingSpeed",0.0),1.35),id+" charged variant preserves firing speed")
+		check(shot.irradiation.width==71 and shot.tuning.speed==1130 and is_equal_approx(shot.irradiation.warningSeconds,0.85) and shot.irradiation.turnRate==17.5 and is_equal_approx(shot.irradiation.turnRampSeconds,0.45),id+" full charge inspector")
 		check(ui.session.bullet_changes.is_empty(),id+" no shared projectiles modified")
 		ui.session.weapon_changes.clear()
 	# Opt in a normal single-barrel gun, edit the preset and opt out again.
@@ -71,11 +73,13 @@ func run():
 	ui.clear(ui.right)
 	ui.render_weapon_detail(saber_id)
 	await process_frame
-	var edits = {"满蓄力时间 / 秒":1.8,"满蓄伤害 / 未满蓄":2.25,"满蓄突进距离倍率":1.75,"蓄力追加后摇 / 秒":0.35,"满蓄 DP 倍率":2.25,"推进格斗加速 %":85}
+	var edits = {"满蓄力时间 / 秒":1.8,"满蓄伤害 / 未满蓄":2.25,"满蓄突进距离倍率":1.75,"蓄力追加后摇 / 秒":0.35,"满蓄 DP 倍率":2.25,"推进格斗加速 %":85,"格斗速度系数":0.85}
 	for label in ui.right.find_children("*","Label",true,false):
 		if edits.has(label.text) and label.get_parent().get_child(1) is SpinBox:
 			label.get_parent().get_child(1).value = edits[label.text]
 	var saber = ui.session.weapon(saber_id)
+	check(is_equal_approx(saber.get("meleeSpeed",0.0),0.85) and Rules.validate(saber)=="","independent melee speed")
+	check(not Rules.validate({"meleeSpeed":0}).is_empty() and not Rules.validate({"shootingSpeed":5.1}).is_empty(),"reject invalid speeds on save")
 	check(saber.has("meleeCharge") and is_equal_approx(saber.chargeSeconds,1.8) and is_equal_approx(saber.meleeCharge.damageMultiplier,2.25) and is_equal_approx(saber.meleeCharge.extraRecovery,0.35),"G3 charge melee inspector")
 	check(is_equal_approx(saber.meleeCharge.lungeMultiplier,1.75),"G3 charged lunge inspector")
 	check(saber.meleeCharge.fullDpMultiplier==2.25 and saber.boostLungeSpeedPercent==85,"standalone charged boost and DP inspector")

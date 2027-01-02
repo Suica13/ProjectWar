@@ -94,6 +94,7 @@ internal sealed class MotorFrame
                 boosting = false;
                 overheated = true;
             }
+            if (heat < 1e-6) heat = 0;
             if (heat == 0 || unlimited) exhausted = false;
             if (!allowed && !tackling && !exhausted)
             {
@@ -123,7 +124,7 @@ internal sealed class MotorFrame
         internal Strike Attack;
         internal bool Tackling, Stunned, Shielded, Burning, Deployed;
         internal bool Unlimited, FullBoost, Held, Pending, Boosting, Exhausted;
-        internal double SpeedFactor, Consumption, Recovery, Heat, Cooldown;
+        internal double SpeedFactor, BoostBonus, Consumption, Recovery, Heat, Cooldown;
 
         internal Course Heading;
         internal bool Ignited, Guarding, Driving;
@@ -229,7 +230,7 @@ internal sealed class MotorFrame
         if (channel) row.Boosting = guard = false;
         row.Guarding = guard;
         int column = (row.Boosting ? 6 : 0) + (row.Shielded ? 3 : 0) + row.Heading.Bearing;
-        double speed = table.Speeds[column];
+        double speed = table.Speeds[column] + (row.Boosting ? row.BoostBonus : 0);
         if (row.Boosting && (flags & Input.Flying) != 0) speed += table.FlightBonus;
         if ((flags & Input.Scoped) != 0) speed *= 0.75;
         if (guard && !row.Boosting) speed *= 0.65;
@@ -264,7 +265,7 @@ internal sealed class MotorFrame
         if ((row.Flags & Input.Evading) != 0)
         {
             int column = (row.Shielded ? 9 : 6) + Bearing(row.Evade, row.Heading.Facing);
-            double thrust = table.Speeds[column] + (flying ? table.FlightBonus : 0);
+            double thrust = table.Speeds[column] + row.BoostBonus + (flying ? table.FlightBonus : 0);
             velocity = row.Evade * (float)thrust * (float)row.Terrain * (float)row.SpeedFactor * (space ? 1.25f : 1f);
         }
         row.Velocity = row.Knockback.LengthSquared() > 1 ? row.Knockback : velocity;

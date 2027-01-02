@@ -267,13 +267,13 @@ var wrist_barrel := 0
 func stop_wrist_fire() -> void:
 	timeline.stop_wrist_fire()
 
-func show_wrist_fire(barrel: int) -> void:
+func show_wrist_fire(barrel: int, rate := 1.0) -> void:
 	if actor == null or actor.broken_parts.has("leftArm" if barrel == 0 else "rightArm"): return
 	var clip := "Common_Shoot_A_L" if barrel == 0 else "Common_Shoot_A_FA"
 	if barrel==1 and not model.animations.has(clip): clip="Common_Shoot_A"
-	if model.animations.has(clip) and (clock >= wrist_until or attack_clip != clip): play_attack(clip)
+	if model.animations.has(clip) and (clock >= wrist_until or attack_clip != clip): play_attack(clip,rate)
 	wrist_barrel = barrel
-	wrist_until = clock + 0.15
+	wrist_until = clock + 0.15 / rate
 	pose_valid = false
 
 var model: Dictionary = {}
@@ -636,6 +636,12 @@ func build_model() -> void:
 				visibility_mask |= HAMMER_OUT
 				break
 	weapon_art.clear()
+	var hands_free := PackedInt32Array()
+	for i in model.weapons.size():
+		if model.weapons[i].get("preserveHeldWeapon",false): hands_free.append(i)
+	var main: Array = model.get("main_slots", [])
+	var fallback := int(main[mini(1,main.size()-1)]) if not main.is_empty() else 0
+	timeline.bind_hand_slots(hands_free, fallback)
 	if battle_rig != null:
 		for weapon in model.weapons: weapon_art.append(WeaponArt.new(weapon))
 	if actor != null: actor.parts.bind(actor)
@@ -786,8 +792,8 @@ const PUSH_RECOVERY := 0.32
 func is_tackle_pose() -> bool:
 	return timeline.tackle_pose(actor.state_kernel if actor != null else null)
 
-func advance_animation(delta: float) -> void:
-	timeline.advance(actor.state_kernel if actor != null else null, delta, Engine.get_physics_frames())
+func advance_animation(delta: float, remote := false) -> void:
+	timeline.advance(actor.state_kernel if actor != null else null, delta, Engine.get_physics_frames(),remote)
 
 func clash_pose() -> Dictionary:
 	return {
@@ -943,8 +949,8 @@ func _raising_saber(clip: String) -> bool:
 	var elapsed: float
 	if arsenal.melee_active():
 		stage = arsenal.current_stage()
-		if not stage.has("chargeReleaseTime") or arsenal.combo_age >= stage.chargeReleaseTime: return false
-		elapsed = arsenal.combo_age
+		elapsed = arsenal.native_kernel.visual_swing_age
+		if not stage.has("chargeReleaseTime") or elapsed >= stage.chargeReleaseTime: return false
 	elif weapon_slot >= 0 and (arsenal.charge_slot == weapon_slot or arsenal.secondary_charge_slot == weapon_slot):
 		var plan = arsenal.plans[weapon_slot]
 		if plan.charge_stage.is_empty(): return false
@@ -1306,9 +1312,8 @@ func _commit_pose(advanced: bool) -> void:
 func sample_contact_pose() -> void:
 	if not _sample_baked_pose(false): update_pose(0, false)
 
-func _resolve_layers(weapon: Dictionary, attacking: bool) -> DrawList:
+func _resolve_layers(weapon: Dictionary, overrides: Dictionary) -> DrawList:
 	var list := DrawList.new()
-	var overrides: Dictionary = weapon.get("attackTextures", {}) if attacking else {}
 	for layer in render_layers:
 		var data: LayerTransform = compiled[layer.name]
 		var sprite := data.sprite
@@ -1380,6 +1385,9 @@ func apply_pose() -> void:
 	var carrying := actor != null and actor.cargo != null
 	var active_weapon:Dictionary=EMPTY_HANDS if carrying else model.weapons[index]
 	var attacking := not carrying and held_attacking()
+	var hands_free: bool = active_weapon.get("preserveHeldWeapon",false)
+	var held_index := clampi(timeline.held_slot,0,model.weapons.size()-1) if hands_free else index
+	var held: Dictionary = model.weapons[held_index] if hands_free else active_weapon
 	# Most clips change only the bone frame. Avoid resolving and rebinding
 	# every sprite at fire start/end unless the weapon uses alternate art.
 	var display:int
@@ -1387,6 +1395,9 @@ func apply_pose() -> void:
 	if carrying:
 		display = -1
 		uses_attack_art = false
+	elif hands_free:
+		display = int(held.get("readyDisplayIndex",held.get("displayIndex",0)))
+		uses_attack_art = active_weapon.has("attackTextures")
 	elif index < weapon_art.size() and wrist_until < 0.0 and (actor.arsenal == null or actor.arsenal.combo < 0):
 		var art:=weapon_art[index]
 		uses_attack_art=attack_controls_visibility or art.uses_attack
@@ -1395,6 +1406,7 @@ func apply_pose() -> void:
 		uses_attack_art=attack_controls_visibility or active_weapon.has("attackTextures")
 		display=display_index(active_weapon, attacking)
 	var art_key := weapon_slot * 2 + int(attacking and uses_attack_art)
+	if hands_free: art_key += (held_index+1)*model.weapons.size()*2
 	if carrying: art_key = -100
 	var flags := visibility_flags(visibility_mask)
 	# The wrist changes the arm variant, independently of the held weapon.
@@ -1403,11 +1415,11 @@ func apply_pose() -> void:
 	var initial_flags := last_flags < 0
 	var visor_changed := not initial_flags and ((flags ^ last_flags) & VISOR_CLOSED) != 0
 	# Only construct the full rule dictionary when a layer's inputs change.
-	var melee: bool = active_weapon.get("type") == "melee"
-	var sheet: bool = melee and timeline.compact_blades and not active_weapon.has("meleeCharge")
+	var melee: bool = held.get("type") == "melee"
+	var sheet: bool = melee and timeline.compact_blades and not held.has("meleeCharge")
 	var expand := _blade_sheet and not sheet and last_art_key == art_key
 	var visibility_changed: bool = sheet != _blade_sheet or flags != last_flags or art_key != last_art_key or last_display != display \
-		or (battle_rig == null and (last_visibility.heldWeapon != active_weapon.id or last_visibility.kit != model.kit)) \
+		or (battle_rig == null and (last_visibility.heldWeapon != held.id or last_visibility.kit != model.kit)) \
 		or (actor != null and last_parts != actor.broken_parts) or (track_ammo and ammo_visibility_changed())
 	if visibility_changed:
 		# Damage, respawn and changes made by the editor invalidate the complete
@@ -1418,17 +1430,17 @@ func apply_pose() -> void:
 		last_art_key = art_key
 		last_display = display
 		last_flags = flags
-		last_visibility = make_visibility(active_weapon, attacking, display, flags, track_ammo)
+		last_visibility = make_visibility(held, attacking and not hands_free, display, flags, track_ammo)
 		var key := Vector3i(art_key, flags, display)
 		var cacheable := battle_rig != null and not track_ammo
 		var list: DrawList = draw_lists.get(key) if cacheable else null
 		if list == null:
-			list = _resolve_layers(active_weapon, attacking)
+			list = _resolve_layers(held, active_weapon.get("attackTextures", EMPTY_SPEC) if attacking else EMPTY_SPEC)
 			if cacheable:
 				if draw_lists.size() >= 24: draw_lists.clear()
 				draw_lists[key] = list
 		_bind_layers(list)
-	elif not uses_attack_art and last_visibility.heldAttacking != attacking:
+	elif not hands_free and not uses_attack_art and last_visibility.heldAttacking != attacking:
 		last_visibility.heldAttacking = attacking
 	if battle_rig != null:
 		var values := battle_frame.values
@@ -1449,7 +1461,7 @@ func apply_pose() -> void:
 	else:
 		for layer in active_layers:
 			var data: LayerTransform = compiled[layer.name]
-			if data.mounted: apply_mounted_transform(VisualRules.resolve(layer, str(active_weapon.id)), data.sprite)
+			if data.mounted: apply_mounted_transform(VisualRules.resolve(layer, str(held.id)), data.sprite)
 			else: apply_layer_transform(layer, data.sprite)
 	rig_batch_active = false
 	# Hidden layers skip pose submissions. Initialize interpolation only AFTER
@@ -1474,7 +1486,7 @@ func apply_pose() -> void:
 	var heat_weapon := active_weapon.has("heatEdge") and active_weapon.has("meleeCharge")
 	if heat_charge != null and not heat_weapon: heat_charge.hide()
 	if actor != null and (heat_weapon or not energy_sabers.is_empty()):
-		var swinging := actor.arsenal.melee_active()
+		var swinging := not hands_free and actor.arsenal.melee_active()
 		var charge_fx := Vector2(0,-1)
 		if active_weapon.has("meleeCharge") and not swinging:
 			var seconds := maxf(0.001,active_weapon.chargeSeconds)
@@ -1484,14 +1496,36 @@ func apply_pose() -> void:
 			charge_fx = Vector2(minf(1.0,elapsed/seconds),elapsed-seconds)
 		if swinging:
 			var stage: Dictionary = actor.arsenal.current_stage()
-			var age: float = actor.arsenal.combo_age
-			swinging = age >= float(stage.get("hitStart", 0.2)) - 0.10 and age < float(stage.get("hitEnd", 0.4)) + 0.06
+			var age: float = actor.arsenal.native_kernel.visual_swing_age
+			if stage.has("swingPulses") and not dead and actor.stun_remaining <= 0:
+				_play_sweep_accent(stage, age, active_weapon)
+			var speed := float(stage.get("meleeSpeed",1.0))
+			swinging = age >= float(stage.get("hitStart", 0.2)) - 0.10/speed and age < float(stage.get("hitEnd", 0.4)) + 0.06/speed
 			if stage.get("chargedMelee",false):
-				charge_fx = Vector2(1.0-smoothstep(stage.hitEnd,stage.hitEnd+0.18,age),0.5+age)
+				charge_fx = Vector2(1.0-smoothstep(stage.hitEnd,stage.hitEnd+0.18/speed,age),0.5+age)
 		if heat_weapon:
 			_update_heat_charge(active_weapon,charge_fx)
 		for key in energy_sabers:
 			energy_sabers[key].sample(clock, swinging, dead or actor.stun_remaining > 0.0,charge_fx)
+
+# Each viewer samples its own visual clock. No repeated hit reports or
+# network sound events, and a missed frame cannot replay a stack of cues.
+var sweep_serial := -1
+var sweep_pulse := -1
+func _play_sweep_accent(stage: Dictionary, age: float, weapon: Dictionary) -> void:
+	var serial: int = actor.arsenal.serial
+	if sweep_serial != serial:
+		sweep_serial = serial
+		sweep_pulse = -1
+	if age < stage.hitStart or age >= stage.hitEnd: return
+	var phase := inverse_lerp(float(stage.hitStart),float(stage.hitEnd),age)
+	var pulse := floori(phase * int(stage.swingPulses))
+	if pulse <= sweep_pulse: return
+	sweep_pulse = pulse
+	var world := actor.get_parent() as WarBattleWorld
+	if world == null or world.headless_worker or world.player == null: return
+	GameAudio.play_at(weapon.get("sound", ""), actor.position, world.player.position,
+		"Sfx", 0.68 + 0.13 * pulse, actor == world.player)
 
 func _update_heat_charge(weapon: Dictionary, state: Vector2) -> void:
 	if state.x <= 0.0 or dead or actor.stun_remaining > 0.0:
@@ -1596,9 +1630,10 @@ func apply_layer_transform(layer: Dictionary, sprite: Sprite2D) -> void:
 		sprite.rotation = angle + (PI/2 + data.rotation)
 	sprite.scale = data.scale
 
-func play_attack(clip: String) -> void:
+func play_attack(clip: String, rate := 1.0) -> void:
 	attack_clip = clip
 	attack_time = 0.0
+	attack_rate = rate
 
 # Muzzle points belong to the weapon and use its sprite-local coordinates.
 # A unit may rename the equipped layer; bind to its unique held visual without
@@ -1847,6 +1882,9 @@ func ammo_visibility_changed() -> bool:
 
 func visibility_state(include_ammo := true, mask := -1) -> Dictionary:
 	var weapon: Dictionary = model.weapons[clampi(weapon_slot, 0, model.weapons.size() - 1)]
+	if weapon.get("preserveHeldWeapon",false):
+		weapon = model.weapons[clampi(timeline.held_slot, 0, model.weapons.size()-1)]
+		return make_visibility(weapon, false, int(weapon.get("readyDisplayIndex",weapon.get("displayIndex",0))), visibility_flags(mask), include_ammo)
 	var attacking := held_attacking()
 	return make_visibility(weapon, attacking, display_index(weapon, attacking), visibility_flags(mask), include_ammo)
 

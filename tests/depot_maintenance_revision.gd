@@ -143,7 +143,7 @@ func run():
 func online():
 	var c = root.get_node("LobbyClient")
 	var session = root.get_node("Session")
-	var cfg = session.default_config("RGM_79")
+	var cfg = session.default_config("RX_79_BD_1")
 	var formation = [cfg,cfg,cfg,cfg]
 	c.battle={"id":67,"authority":1,"members":[{"id":1,"team":0,"name":"Host","formation":formation},{"id":2,"team":1,"name":"Owner","formation":formation}],"room":{"map":"DENSE_FOREST","duration":180},"capacity":2,"seed":1}
 	c.peer_id=1
@@ -161,6 +161,7 @@ func online():
 	target.entry_remaining=0
 	target.invulnerable=0
 	target.position=Vector2(4000,3000)
+	target.abilities.cooldown=-1.0
 	target.broken_parts={"leftArm":true,"rightLeg":true}
 	target.shield_hp=0
 	target.parts.refresh(target)
@@ -180,6 +181,7 @@ func online():
 	snap.seq=100
 	guest.network.apply_snapshot(host.network.Codec.unpack(host.network.Codec.pack(snap)))
 	var a=guest.player
+	check(a.abilities.cooldown<0,"owner receives used EXAM status")
 	check(guest.engineering.all_sites[base_id].hp==125000 and guest.engineering.sites[ID].max_hp==100000,"guest distinguishes base and field depot HP")
 	check(not a.broken_parts.is_empty() and guest.engineering.sites.has(ID),"guest receives broken parts and site")
 	var owner=guest.network.owners.capture(a)
@@ -201,6 +203,7 @@ func online():
 	snap.seq=102
 	guest.network.apply_snapshot(host.network.Codec.unpack(host.network.Codec.pack(snap)))
 	check(a.broken_parts.is_empty() and a.shield_hp==a.attributes.shield and not a.repairing_at_depot(),"owner receives restored parts and shield")
+	check(a.abilities.cooldown==0.0 and target.abilities.cooldown==0.0,"depot rearms EXAM for host and guest")
 	check(guest.engineering.all_sites[base_id].hp==0,"base depot destruction replicated")
 	host.queue_free()
 	guest.queue_free()

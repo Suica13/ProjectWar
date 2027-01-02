@@ -454,7 +454,7 @@
         ],
         "stats": {
           "hp": 49000.0,
-          "cost": 450.0,
+          "cost": 500.0,
           "adaptability": {
             "ground": 100.0,
             "space": 100.0,
@@ -614,8 +614,8 @@
           "groundHeight": 1.0,
           "boostFuelStartUse": 20.0,
           "boostFuelUsePerSecond": 10.0,
-          "boostRecoverSpeed": 25.0,
-          "boostOverHeatRecoverSpeed": 35.0,
+          "boostRecoverSpeed": 19.333333333333332,
+          "boostOverHeatRecoverSpeed": 29.0,
           "dpMax": 1000.0,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500.0,
@@ -709,17 +709,6 @@
             },
             "turnSpeedPenalty": {
               "$delete": true
-            },
-            "muzzle": {
-              "mounts": [
-                {
-                  "layer": "ZN_ACT_Zaku_BR",
-                  "point": {
-                    "x": -0.5,
-                    "y": -14
-                  }
-                }
-              ]
             }
           }
         },

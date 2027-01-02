@@ -169,13 +169,13 @@ public partial class WarWeaponController
         double dpBase = Number(spec, "baseDpMultiplier", 1);
         stage["dpDamage"] = dp * dpBase;
         stage["sweepScale"] = Math.Max(.1, Number(spec, "sweepScale", 1));
-        stage["boostLungeSpeedPercent"] = source.TryGetValue("boostLungeSpeedPercent", out var speed) ? speed : 75;
+        stage["boostLungeSpeedPercent"] = Number(source, "boostLungeSpeedPercent", 112.5);
         plan.Set("charge_stage", stage);
 
         using var full = stage.Duplicate();
         double duration = Number(stage, "animationDuration", 1.2);
         double tail = duration - Number(stage, "hitEnd", .44);
-        double extra = Math.Max(0, Number(spec, "extraRecovery", 0));
+        double extra = Math.Max(0, Number(spec, "extraRecovery", 0)) / Number(source, "meleeSpeed", 1);
         full["returnRate"] = Number(stage, "returnRate", 1) * (tail / Math.Max(.001, tail + extra));
         full["animationDuration"] = duration + extra;
         full["chargedMelee"] = true;
@@ -189,8 +189,40 @@ public partial class WarWeaponController
         plan.Set("charged_release", full);
     }
 
+    // Keep combo age and snapshots in real seconds. The source wind-up
+    // remains in clip time, and charging the gauge takes the original time.
+    private static void ScaleStageClock(GDictionary stage, double speed)
+    {
+        double hit = Number(stage, "hitStart", .24);
+        stage["meleeSpeed"] = speed;
+        if (!stage.ContainsKey("sourceWindup")) stage["sourceWindup"] = Number(stage, "chargeReleaseTime", hit);
+        stage["playbackRate"] = Number(stage, "playbackRate", 1) * speed;
+        stage["hitStart"] = hit / speed;
+        stage["hitEnd"] = Number(stage, "hitEnd", .44) / speed;
+        stage["animationDuration"] = Number(stage, "animationDuration", 1.2) / speed;
+        if (stage.ContainsKey("spinDegrees")) stage["spinDuration"] = Number(stage, "spinDuration", .36) / speed;
+        ScaleOptional("chargeReleaseTime");
+        ScaleOptional("spinStart");
+        ScaleOptional("additionalMovementStart");
+        ScaleOptional("additionalMovementEnd");
+
+        void ScaleOptional(string key)
+        {
+            if (stage.TryGetValue(key, out var value)) stage[key] = value.AsDouble() / speed;
+        }
+    }
+
+    private static void ScaleSpecialStage(GDictionary parent, string key, double speed)
+    {
+        using var original = Child(parent, key);
+        if (original == null) return;
+        using var stage = original.Duplicate();
+        ScaleStageClock(stage, speed);
+        parent[key] = stage;
+    }
+
     public GDictionary timed_melee_weapon(GDictionary source, GDictionary animations,
-        double cooldown, double scale, double windupLimit)
+        double cooldown, double scale, double windupLimit, double passiveSpeed)
     {
         using var combos = Items(source, "combos");
         using var head = combos![0];
@@ -201,7 +233,11 @@ public partial class WarWeaponController
         if (authored) tail = Math.Max(0, Number(tuning!, "returnTime", tail));
         using var chargeSpec = Child(source, "meleeCharge");
         var adjusted = source.Duplicate();
-        adjusted["recovery"] = cooldown;
+        double speed = Number(source, "meleeSpeed", 1);
+        speed = double.IsFinite(speed) ? Math.Clamp(speed, .1, 5) : 1;
+        speed *= passiveSpeed;
+        adjusted["meleeSpeed"] = speed;
+        adjusted["recovery"] = cooldown / speed;
         using var stages = combos.Duplicate();
         for (int i = 0; i < stages.Count; ++i)
         {
@@ -214,7 +250,12 @@ public partial class WarWeaponController
             string clip = Text(stage, "clip", Text(source, "clip"));
             int cut = clip.IndexOf("__Armory_", StringComparison.Ordinal);
             if (cut >= 0) clip = clip[..cut];
-            if (clip is "Common_Melee_B" or "Common_Melee_B_L" or "Common_Melee_Double_B")
+            // B / DB are per-strike clips: the following F in a BF combo
+            // still moves at its own speed. Keep the boost bonus independent.
+            bool cappedWindup = clip is "Common_Melee_B" or "Common_Melee_B_L" or "Common_Melee_Double_B";
+            if (cappedWindup || clip is "Common_Melee_B2" or "Common_Melee_B3")
+                stage["additionalMovementBaseDistance"] = Number(stage, "additionalMovementBaseDistance", 0) * 1.25;
+            if (cappedWindup)
             {
                 double advance = Math.Max(0, start - windupLimit);
                 if (!stage.ContainsKey("sourceWindup")) stage["sourceWindup"] = start;
@@ -233,9 +274,21 @@ public partial class WarWeaponController
             }
             stage["animationDuration"] = end + tail;
             stage["returnRate"] = tail > 0 ? remaining / tail : 1.0;
+            if (speed != 1) ScaleStageClock(stage, speed);
             stages[i] = stage;
         }
         adjusted["combos"] = stages;
+        if (speed != 1)
+        {
+            ScaleSpecialStage(adjusted, "clashFinish", speed);
+            using var originalCounter = Child(source, "counter");
+            if (originalCounter != null)
+            {
+                using var counter = originalCounter.Duplicate();
+                ScaleSpecialStage(counter, "stage", speed);
+                adjusted["counter"] = counter;
+            }
+        }
         return adjusted;
     }
 }

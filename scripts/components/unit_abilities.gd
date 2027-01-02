@@ -157,13 +157,14 @@ func replicate_system(id: String) -> void:
 func _system_visual(spec: Dictionary) -> void:
 	var base: Dictionary = Session.model(actor.config)
 	var form:Dictionary=spec.get("form",{})
-	var next:Dictionary=preload("res://scripts/core/unit_form.gd").apply(base,form)
-	var authored := ["unit","weapons","abilities","main_slots","secondary_slots","skills"].any(func(key): return form.has(key))
+	var next:Dictionary=Catalog.system_model(base,form)
+	var authored := ["unit","weapons","abilities","main_slots","secondary_slots","skills","loadout","boostSpeedDelta","turnSpeedDelta"].any(func(key): return form.has(key))
 	var runtime: bool = authored or actor.get_meta("authored_system_form",false)
 	actor.set_meta("authored_system_form",authored)
 	if runtime:actor.apply_runtime_model(next)
 	else:
 		actor.model=next;actor.visual.model=next;actor.visual.build_model()
+	actor.arsenal.compile_timings(spec)
 
 func speed_multiplier() -> float: return actor.state_kernel.system_speed()
 func attack_bonus(kind: String) -> float: return actor.state_kernel.system_bonus(kind)

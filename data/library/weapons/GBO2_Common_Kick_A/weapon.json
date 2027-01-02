@@ -2,12 +2,14 @@
   "id": "GBO2_Common_Kick_A",
   "name": "飞踢 · 右脚【通用版】",
   "type": "melee",
+  "preserveHeldWeapon": true,
+  "switchAnimation": false,
   "slot": "primary",
   "clip": "Common_Kick_A__Armory_GBO2_Common_Kick_A_Lv2",
-  "damagePerShot": 12500,
+  "damagePerShot": 15000,
   "damageComponents": {
-    "melee": 6250,
-    "meleeShell": 6250
+    "melee": 7500,
+    "meleeShell": 7500
   },
   "partBreakModifier": 1,
   "hitEffect": "Cqb_Hit_1",
@@ -23,7 +25,9 @@
   },
   "category": "melee",
   "nativePayload": {
-    "DpDamage": 2500
+    "DpDamage": 1000,
+    "CqbDamage": 7500,
+    "CqbShellDamage": 7500
   },
   "antiSize": {
     "small": {
@@ -69,14 +73,14 @@
   "damageProfile": {
     "direct": {
       "components": {
-        "melee": 6250,
-        "meleeShell": 6250
+        "melee": 7500,
+        "meleeShell": 7500
       },
-      "dp": 2500
+      "dp": 1000
     }
   },
-  "boostLungeSpeedPercent": 50,
-  "boostLungeHeat": 10,
+  "boostLungeSpeedPercent": 75,
+  "boostLungeHeat": 25,
   "meleeMotion": {
     "lungeDistance": 150,
     "lungeDuration": 0.3,
@@ -89,6 +93,7 @@
   "continuousFirePose": false,
   "combos": [
     {
+      "resistsClashAndTackle": true,
       "playOnFullBodyLayer": 0,
       "attackSoundVolume": 0.15,
       "effectStart": 0,
@@ -119,8 +124,8 @@
       "strikes": 1,
       "beamDamage": 0,
       "shellDamage": 0,
-      "cqbDamage": 6250,
-      "dpDamage": 2500,
+      "cqbDamage": 7500,
+      "dpDamage": 1000,
       "swingEffects": ["Cqb_Fire_2_Kick_White_R"],
       "displayIndex": 1
     }
@@ -157,5 +162,5 @@
     "displayIndex": 1,
     "swingEffects": ["Cqb_Fire_2_Kick_White_R"]
   },
-  "damage": 12500
+  "damage": 15000
 }

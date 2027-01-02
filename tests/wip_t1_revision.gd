@@ -32,7 +32,9 @@ func test_kit(a, model: Dictionary, tag: String):
 	multiples(model,["kit_cost","cost"],tag)
 	multiples(u,["boostCapacity"],tag)
 	multiples(u.mobility,["moveSpeed","moveRotateSpeed","boostSpeed","boostRotateSpeed"],tag)
-	multiples(u.duel,["dpMax","boostRecoverSpeed","boostOverHeatRecoverSpeed","boostFuelUsePerSecond","boostFuelStartUse","dpRecoverySpeed"],tag)
+	multiples(u.duel,["dpMax","boostFuelUsePerSecond","boostFuelStartUse","dpRecoverySpeed"],tag)
+	check(is_equal_approx(u.duel.boostRecoverSpeed * 7.5, float(u.boostCapacity)),tag+" normal recovery")
+	check(is_equal_approx(u.duel.boostOverHeatRecoverSpeed * 5.0, float(u.boostCapacity)),tag+" overheat recovery")
 	multiples(u.get("shield",{}),["hp"],tag)
 	multiples(u.attackBonuses,u.attackBonuses.keys(),tag)
 	for group in [u.defenses,u.get("shield",{}).get("defenses",{})]:

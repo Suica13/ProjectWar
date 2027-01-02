@@ -18,13 +18,14 @@ func report_pair(kind:String,a,b,slot_a:int=-1,slot_b:int=-1)->String:
  return id
 func swing(actor,direction:Vector2,weapon:Dictionary):
  net.world.projectile_system.melee(actor,direction,weapon)
-func hit(actor,victim,weapon:Dictionary,point:Vector2,building_id:String=""):
+func hit(actor,victim,weapon:Dictionary,point:Vector2,building_id:String="",left:bool=false):
  # Local prediction only draws the impact. The host executes this attack.
  if weapon.get("clash_finisher",false):
   net.world.weapon_impact(weapon,point,0,true)
   return
  var payload:Dictionary=net.Codec.clean(weapon)
- payload.erase("hit_ids");payload.erase("guidance_target")
+ payload.erase("hit_ids");payload.erase("left_hit_ids");payload.erase("guidance_target")
+ if left:payload["spin_left"]=true
  var target:int=victim.actor_id if is_instance_valid(victim) else -1
  net.owners.queue(["melee_hit",int(weapon.get("attack_id",actor.arsenal.serial)),target,net.owners.epoch(victim) if target>=0 else -1,building_id,actor.position,point,payload])
  net.world.weapon_impact(weapon,point,0,true)
@@ -71,6 +72,7 @@ func accept(actor,event:Array):
    if kind=="clash":
     # A second contact report may arrive after the encounter already ended.
     for participant in [actor,other]:
+     if system.native.protected_swing(participant.state_kernel):return
      if participant.clash_ready>net.world.elapsed or participant.stun_remaining>0 or not participant.arsenal.special_stage.is_empty():return
     var sa:int=int(event[6]);var sb:int=int(event[7])
     if sa<0 or sa>=actor.model.weapons.size() or sb<0 or sb>=other.model.weapons.size():return
@@ -79,6 +81,11 @@ func accept(actor,event:Array):
     actor.position=event[4];other.position=event[5]
     system.start_clash(actor,other,sa,sb,str(event[8]))
    elif kind in ["tackle_counter","tackle_hit"] and system.tackle_grade(actor)>0:
+    # A late counter report can predate the victim's release. Do not rewind
+    # the protected swing or replace it with the counter's paired animation.
+    if system.native.protected_swing(other.state_kernel):
+     system.tackle_damage(actor,other)
+     return
     actor.position=event[4];other.position=event[5]
     if kind=="tackle_counter":system._tackle_counter(actor,other)
     else:system.tackle_damage(actor,other)
@@ -104,12 +111,18 @@ func _accept_hit(actor,event:Array):
  var weapon:Dictionary=event[7]
  if weapon.get("clash_finisher",false) or (weapon.get("special_finisher",false) and (not actor.clash.is_empty() or actor.arsenal.melee_payload.get("clash_finisher",false))):return
  var slot:int=actor.weapon_ids.find(weapon.get("id",""))
- if slot<0 or actor.arsenal.damage_blocked(slot) or not weapon.has("melee_stage"):return
+ if slot<0 or actor.arsenal.damage_blocked(slot) or not weapon.get("melee_stage") is Dictionary:return
+ # A surviving arm keeps the weapon usable. A delayed hit still has to
+ # belong to an intact arm when the authority receives it.
+ var spin:=float(weapon.melee_stage.get("spinDegrees",0))!=0
+ var left:=spin and bool(weapon.get("spin_left",false))
+ if spin and actor.broken_parts.has("leftArm" if left else "rightArm"):return
  var attack:int=int(event[1]);var victim_id:int=int(event[2]);var building_id:String=str(event[4])
  var key:=str(actor.actor_id)+":"+str(net.owners.epoch(actor))+":"+str(attack)
  if not accepted_hits.has(key):accepted_hits[key]={"at":Time.get_ticks_msec(),"targets":{}}
  var hits:Dictionary=accepted_hits[key].targets
  var target_key:String="a"+str(victim_id)+":"+str(event[3]) if victim_id>=0 else "b"+str(building_id)
+ if left:target_key+=":left"
  if hits.has(target_key):return
  if victim_id>=0:
   if victim_id>=net.world.actors.size():return

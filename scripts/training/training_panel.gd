@@ -174,6 +174,7 @@ func heal_player():
 		screen.deploying=false;screen.deployment.hide();screen.spectating=false;world.camera_target=null
 	actor.hp=actor.attributes.hp;actor.shield_hp=actor.attributes.shield
 	actor.parts.reset(actor)
+	actor.state_kernel.complete_system_repair()
 	actor.visual.shield_visible=actor.shield_hp>0;actor.visual.pose_valid=false
 	refresh_targets(actor)
 	status.text="耐久和盾牌已补满"

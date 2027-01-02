@@ -1,0 +1,24 @@
+{
+  "layer": {
+    "name": "EF_BeamSaber_Double_DE_EF_BeamSaber_Double_DE_L",
+    "texture": "EF_BeamSaber_Double_DE_EF_BeamSaber.png",
+    "bone": "LeftArm",
+    "order": 5.4,
+    "scale": 0.85,
+    "scaleX": -1.0,
+    "rotation": 16.0,
+    "frames": 5.0,
+    "frame": 1.0,
+    "offset": {
+      "x": 1.0,
+      "y": 22.0
+    },
+    "requiredParts": ["leftArm"],
+    "visibleWhen": {
+      "weaponDisplayIndex": 11.0,
+      "heldWeapon": ["EF_BeamSaber_Double_DE"]
+    },
+    "equipmentOwners": ["EF_BeamSaber_Double_DE"]
+  },
+  "texturePath": "res://assets/shared/equipment/EF_BeamSaber.png"
+}

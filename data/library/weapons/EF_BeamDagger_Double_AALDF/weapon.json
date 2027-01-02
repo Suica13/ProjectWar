@@ -1,13 +1,13 @@
 {
   "id": "EF_BeamDagger_Double_AALDF",
-  "name": "光束短剑 · 双持 · AALDF",
+  "name": "双光束匕首 · 双刀连斩 (AALDF)",
   "type": "melee",
   "slot": "secondary",
   "clip": "Common_Melee_A",
-  "damagePerShot": 15000,
+  "damagePerShot": 20000,
   "damageComponents": {
-    "melee": 7500,
-    "meleeBeam": 7500
+    "melee": 10000,
+    "meleeBeam": 10000
   },
   "partBreakModifier": 1.25,
   "hitEffect": "Cqb_Hit_1",
@@ -23,9 +23,9 @@
   },
   "category": "melee",
   "nativePayload": {
-    "CqbDamage": 3000,
-    "CqbBeamDamage": 3000,
-    "DpDamage": 750,
+    "CqbDamage": 10000,
+    "CqbBeamDamage": 10000,
+    "DpDamage": 1000,
     "PartBreakModifier": 1.25,
     "CockpitBreakModifier": 0.75,
     "PilotDamageModifier": 1,
@@ -55,7 +55,7 @@
   "level": 1,
   "localization": {
     "zh": {
-      "name": "光束短剑_双持_AALDoubleF"
+      "name": "双光束匕首 · 双刀连斩 (AALDF)"
     }
   },
   "requiredParts": [],
@@ -90,14 +90,14 @@
   "damageProfile": {
     "direct": {
       "components": {
-        "melee": 7500,
-        "meleeBeam": 7500
+        "melee": 10000,
+        "meleeBeam": 10000
       },
-      "dp": 750
+      "dp": 1000
     }
   },
-  "boostLungeSpeedPercent": 50,
-  "boostLungeHeat": 10,
+  "boostLungeSpeedPercent": 75,
+  "boostLungeHeat": 25,
   "continuousFirePose": false,
   "combos": [
     {
@@ -131,8 +131,8 @@
       "strikes": 1,
       "beamDamage": 0,
       "shellDamage": 0,
-      "cqbDamage": 7500,
-      "dpDamage": 750,
+      "cqbDamage": 10000,
+      "dpDamage": 1000,
       "swingEffects": ["Cqb_Fire_1_Pink_R_S"],
       "displayIndex": 1
     },
@@ -167,8 +167,8 @@
       "strikes": 1,
       "beamDamage": 0,
       "shellDamage": 0,
-      "cqbDamage": 7500,
-      "dpDamage": 750,
+      "cqbDamage": 10000,
+      "dpDamage": 1000,
       "swingEffects": ["Cqb_Fire_1_Pink_L_S"],
       "displayIndex": 1
     },
@@ -206,7 +206,11 @@
       "cqbDamage": 7500,
       "dpDamage": 750,
       "swingEffects": ["Cqb_Fire_1_Pink_R_S", "Cqb_Fire_1_Pink_L_S"],
-      "displayIndex": 1
+      "displayIndex": 1,
+      "damageComponents": {
+        "melee": 7500,
+        "meleeBeam": 7500
+      }
     }
   ],
   "clashFinish": {
@@ -237,9 +241,14 @@
     "hitEnd": 0.38,
     "playbackRate": 1.25,
     "animationDuration": 1.6,
-    "strikes": 1,
+    "strikes": 2,
     "displayIndex": 1,
-    "swingEffects": ["Cqb_Fire_1_Pink_R_S"]
+    "swingEffects": ["Cqb_Fire_1_Pink_R_S"],
+    "damageComponents": {
+      "melee": 7500,
+      "meleeBeam": 7500
+    },
+    "dpDamage": 750
   },
-  "damage": 15000
+  "damage": 20000
 }

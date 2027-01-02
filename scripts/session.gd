@@ -23,8 +23,12 @@ var save_error := ""
 var pilot_avatar := "res://assets/pilots/Pilot_EFSF_0079_Common_1.png"
 var pilot_name := "驾驶员"
 const CAMERA_MODES := ["fixed", "edge", "full"]
+const LOCK_PRIORITIES := ["cursor", "cost"]
+const AIM_MIN := 0.25
+const AIM_MAX := 3.0
 var settings := {"master": 1.0, "music": 0.25, "sfx": 1.0, "footsteps": 1.0, "propulsion": 1.0,
-	"graphicsQuality": "auto", "cameraFollow": "edge", "mobileAutoLock": false, "gamepadAutoLock": false, "shadows": true, "particles": true, "rotationLock": false,
+	"graphicsQuality": "auto", "cameraFollow": "edge", "mobileAutoLock": false, "gamepadAutoLock": false, "shadows": true, "particles": true, "rotationLock": true,
+	"autoLockOnEncounter": false, "lockPriority": "cursor", "mobileAimSensitivity": 1.0, "gamepadAimSensitivity": 1.0,
 	"performanceStats": false, "debug": false, "limitWorldPixels": false, "language": "zh", "touch": "auto", "fps": 60,
 	"keyBindings": {}, "gamepadBindings": {}, "touchLayout": {}}
 
@@ -49,6 +53,24 @@ func _ready() -> void:
 	reset_formation()
 	load_profile()
 	_load_settings()
+	if OS.has_feature("android"):
+		get_window().size_changed.connect(_check_mobile_window)
+		_apply_mobile_orientation()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		if is_node_ready(): _apply_mobile_orientation()
+
+func _check_mobile_window() -> void:
+	var size := get_window().size
+	if size.y > size.x: _apply_mobile_orientation()
+
+func _mobile_orientation() -> DisplayServer.ScreenOrientation:
+	# Unlocked, including old saves, permits flipping between landscape sides only.
+	return DisplayServer.SCREEN_LANDSCAPE if settings.rotationLock else DisplayServer.SCREEN_SENSOR_LANDSCAPE
+
+func _apply_mobile_orientation() -> void:
+	if OS.has_feature("android"): DisplayServer.screen_set_orientation(_mobile_orientation())
 
 func _load_settings() -> void:
 	# Godot initializes this locale from the system before autoloads run.
@@ -70,6 +92,10 @@ func _load_settings() -> void:
 			saved.language = settings.language
 			_write_settings(saved)
 	if settings.cameraFollow not in CAMERA_MODES: settings.cameraFollow = "edge"
+	if settings.lockPriority not in LOCK_PRIORITIES: settings.lockPriority = "cursor"
+	settings.autoLockOnEncounter = settings.autoLockOnEncounter == true
+	for key in ["mobileAimSensitivity", "gamepadAimSensitivity"]:
+		settings[key] = clampf(float(settings[key]), AIM_MIN, AIM_MAX) if typeof(settings[key]) in [TYPE_FLOAT, TYPE_INT] else 1.0
 	TranslationServer.set_locale(settings.language)
 
 const Technology = preload("res://scripts/core/technology.gd")
@@ -629,6 +655,7 @@ func set_setting(key: String, value) -> void:
 	if not settings.has(key) or (key == "language" and value not in LANGUAGES): return
 	settings[key] = value
 	if key == "language": TranslationServer.set_locale(str(value))
+	if key == "rotationLock": _apply_mobile_orientation()
 	_write_settings(settings)
 	settings_changed.emit()
 

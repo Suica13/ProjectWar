@@ -81,7 +81,7 @@
       "id": "kit_2",
       "name": "狙击步枪套件",
       "localization": {},
-      "cost": 25,
+      "cost": 0,
       "boostSpeedDelta": 0.0,
       "turnSpeedDelta": 0.0,
       "unit": {
@@ -321,7 +321,6 @@
           {
             "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG_NotUsing.json",
             "overrides": {
-              "equipmentOwners": ["EF_90mmMG"],
               "visibleWhen": {
                 "weaponDisplayIndex": {
                   "$delete": true
@@ -329,13 +328,13 @@
                 "heldWeapon": {
                   "not": ["EF_90mmMG"]
                 }
-              }
+              },
+              "equipmentOwners": ["EF_90mmMG"]
             }
           },
           {
             "$visual": "res://data/library/weapons/EF_BeamGun/visuals/EF_BeamGun_NotUsing.json",
             "overrides": {
-              "equipmentOwners": ["EF_BeamGun"],
               "visibleWhen": {
                 "weaponDisplayIndex": {
                   "$delete": true
@@ -343,7 +342,8 @@
                 "heldWeapon": {
                   "not": ["EF_BeamGun"]
                 }
-              }
+              },
+              "equipmentOwners": ["EF_BeamGun"]
             }
           },
           {
@@ -437,33 +437,33 @@
           {
             "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG.json",
             "overrides": {
-              "equipmentOwners": ["EF_90mmMG"],
               "visibleWhen": {
                 "weaponDisplayIndex": {
                   "$delete": true
                 },
                 "heldWeapon": ["EF_90mmMG"]
-              }
+              },
+              "equipmentOwners": ["EF_90mmMG"]
             }
           },
           {
             "$visual": "res://data/library/weapons/EF_BeamGun/visuals/EF_BeamGun.json",
             "overrides": {
-              "equipmentOwners": ["EF_BeamGun"],
               "visibleWhen": {
                 "weaponDisplayIndex": {
                   "$delete": true
                 },
                 "heldWeapon": ["EF_BeamGun"]
-              }
+              },
+              "equipmentOwners": ["EF_BeamGun"]
             }
           },
           {
             "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/EF_BeamSaber_AF.json",
             "overrides": {
               "visibleWhen": {
-                "kit": ["kit_2", "kit_0", "kit_4"],
-                "heldWeapon": ["EF_BeamSaber_AF_A"]
+                "heldWeapon": ["EF_BeamSaber_AF_A"],
+                "kit": ["kit_2", "kit_0", "kit_4"]
               },
               "equipmentOwners": ["EF_BeamSaber_AF_A"]
             }
@@ -588,7 +588,7 @@
           "hp": 50000.0,
           "move": 8.0,
           "mobility": 140.0,
-          "cost": 950.0,
+          "cost": 1000.0,
           "counterLimit": 1.0,
           "accuracy": 140.0,
           "partStructuralStrength": 125.0,
@@ -771,8 +771,8 @@
           "groundHeight": 1.0,
           "boostFuelStartUse": 20.0,
           "boostFuelUsePerSecond": 10.0,
-          "boostRecoverSpeed": 25.0,
-          "boostOverHeatRecoverSpeed": 35.0,
+          "boostRecoverSpeed": 22.0,
+          "boostOverHeatRecoverSpeed": 33.0,
           "dpMax": 1000.0,
           "dazeThresholdRate": 0.75,
           "dpRecoverySpeed": 500.0,
@@ -853,13 +853,7 @@
                 }
               ]
             },
-            "projectile": {
-              "forwardOffset": 0.0,
-              "clipAtMuzzle": true
-            },
-            "readyDisplayIndex": 2.0,
-            "calibratedMuzzle": true,
-            "flashAdvance": 0.0
+            "readyDisplayIndex": 2.0
           }
         },
         {
@@ -910,8 +904,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 6250.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_Pink_R"],
                 "displayIndex": 1.0
               },
@@ -946,8 +940,8 @@
                 "strikes": 1.0,
                 "beamDamage": 0.0,
                 "shellDamage": 0.0,
-                "cqbDamage": 6250.0,
-                "dpDamage": 750.0,
+                "cqbDamage": 10000.0,
+                "dpDamage": 1000.0,
                 "swingEffects": ["Cqb_Fire_1_Pink_L"],
                 "displayIndex": 1.0
               }
@@ -976,18 +970,12 @@
                   }
                 }
               ]
-            },
-            "projectile": {
-              "forwardOffset": 0.0,
-              "clipAtMuzzle": true
-            },
-            "calibratedMuzzle": true,
-            "flashAdvance": 0.0
+            }
           }
         }
       ],
       "skills": [],
-      "main_slots": [3.0, 0.0, 4, 2.0],
+      "main_slots": [3.0, 0.0, 4.0, 2.0],
       "secondary_slots": [],
       "loadout": {
         "library": {
@@ -1091,7 +1079,6 @@
           {
             "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG_NotUsing.json",
             "overrides": {
-              "equipmentOwners": ["EF_90mmMG"],
               "visibleWhen": {
                 "weaponDisplayIndex": {
                   "$delete": true
@@ -1099,13 +1086,13 @@
                 "heldWeapon": {
                   "not": ["EF_90mmMG"]
                 }
-              }
+              },
+              "equipmentOwners": ["EF_90mmMG"]
             }
           },
           {
             "$visual": "res://data/library/weapons/EF_BeamGun/visuals/EF_BeamGun_NotUsing.json",
             "overrides": {
-              "equipmentOwners": ["EF_BeamGun"],
               "visibleWhen": {
                 "weaponDisplayIndex": {
                   "$delete": true
@@ -1113,7 +1100,8 @@
                 "heldWeapon": {
                   "not": ["EF_BeamGun"]
                 }
-              }
+              },
+              "equipmentOwners": ["EF_BeamGun"]
             }
           },
           {
@@ -1207,33 +1195,33 @@
           {
             "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG.json",
             "overrides": {
-              "equipmentOwners": ["EF_90mmMG"],
               "visibleWhen": {
                 "weaponDisplayIndex": {
                   "$delete": true
                 },
                 "heldWeapon": ["EF_90mmMG"]
-              }
+              },
+              "equipmentOwners": ["EF_90mmMG"]
             }
           },
           {
             "$visual": "res://data/library/weapons/EF_BeamGun/visuals/EF_BeamGun.json",
             "overrides": {
-              "equipmentOwners": ["EF_BeamGun"],
               "visibleWhen": {
                 "weaponDisplayIndex": {
                   "$delete": true
                 },
                 "heldWeapon": ["EF_BeamGun"]
-              }
+              },
+              "equipmentOwners": ["EF_BeamGun"]
             }
           },
           {
             "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/EF_BeamSaber_AF.json",
             "overrides": {
               "visibleWhen": {
-                "kit": ["kit_2", "kit_0", "kit_4"],
-                "heldWeapon": ["EF_BeamSaber_AF_A"]
+                "heldWeapon": ["EF_BeamSaber_AF_A"],
+                "kit": ["kit_2", "kit_0", "kit_4"]
               },
               "equipmentOwners": ["EF_BeamSaber_AF_A"]
             }
@@ -1357,10 +1345,7 @@
         "groups": [],
         "shields": {
           "EF_LaterTypeShield_Blue_B": {
-            "$resource": "res://data/library/shields/EF_LaterTypeShield_Blue_B.json",
-            "overrides": {
-              "hitbox": {}
-            }
+            "$resource": "res://data/library/shields/EF_LaterTypeShield_Blue_B.json"
           }
         },
         "default_shield": "EF_LaterTypeShield_Blue_B",
@@ -1443,7 +1428,6 @@
             {
               "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG_NotUsing.json",
               "overrides": {
-                "equipmentOwners": ["EF_90mmMG"],
                 "visibleWhen": {
                   "weaponDisplayIndex": {
                     "$delete": true
@@ -1451,7 +1435,8 @@
                   "heldWeapon": {
                     "not": ["EF_90mmMG"]
                   }
-                }
+                },
+                "equipmentOwners": ["EF_90mmMG"]
               }
             },
             {
@@ -1545,21 +1530,21 @@
             {
               "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG.json",
               "overrides": {
-                "equipmentOwners": ["EF_90mmMG"],
                 "visibleWhen": {
                   "weaponDisplayIndex": {
                     "$delete": true
                   },
                   "heldWeapon": ["EF_90mmMG"]
-                }
+                },
+                "equipmentOwners": ["EF_90mmMG"]
               }
             },
             {
               "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/EF_BeamSaber_AF.json",
               "overrides": {
                 "visibleWhen": {
-                  "kit": ["kit_2", "kit_0", "kit_4"],
-                  "heldWeapon": ["EF_BeamSaber_AF_A"]
+                  "heldWeapon": ["EF_BeamSaber_AF_A"],
+                  "kit": ["kit_2", "kit_0", "kit_4"]
                 },
                 "equipmentOwners": ["EF_BeamSaber_AF_A"]
               }
@@ -1689,14 +1674,10 @@
             "boostRotateSpeed": 215.0
           },
           "boostCapacity": 140.0,
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/tackle.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/emergency_evasion.json"
-            }
-          ]
+          "duel": {
+            "boostRecoverSpeed": 18.666666666666668,
+            "boostOverHeatRecoverSpeed": 28.0
+          }
         },
         "weapons": [
           {
@@ -1729,13 +1710,7 @@
                   }
                 ]
               },
-              "projectile": {
-                "forwardOffset": 0.0,
-                "clipAtMuzzle": true
-              },
-              "readyDisplayIndex": 2.0,
-              "calibratedMuzzle": true,
-              "flashAdvance": 0.0
+              "readyDisplayIndex": 2.0
             }
           },
           {
@@ -1786,8 +1761,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_Pink_R"],
                   "displayIndex": 1.0
                 },
@@ -1822,8 +1797,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_Pink_L"],
                   "displayIndex": 1.0
                 }
@@ -1919,7 +1894,6 @@
             {
               "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG_NotUsing.json",
               "overrides": {
-                "equipmentOwners": ["EF_90mmMG"],
                 "visibleWhen": {
                   "weaponDisplayIndex": {
                     "$delete": true
@@ -1927,7 +1901,8 @@
                   "heldWeapon": {
                     "not": ["EF_90mmMG"]
                   }
-                }
+                },
+                "equipmentOwners": ["EF_90mmMG"]
               }
             },
             {
@@ -2021,21 +1996,21 @@
             {
               "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG.json",
               "overrides": {
-                "equipmentOwners": ["EF_90mmMG"],
                 "visibleWhen": {
                   "weaponDisplayIndex": {
                     "$delete": true
                   },
                   "heldWeapon": ["EF_90mmMG"]
-                }
+                },
+                "equipmentOwners": ["EF_90mmMG"]
               }
             },
             {
               "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/EF_BeamSaber_AF.json",
               "overrides": {
                 "visibleWhen": {
-                  "kit": ["kit_2", "kit_0", "kit_4"],
-                  "heldWeapon": ["EF_BeamSaber_AF_A"]
+                  "heldWeapon": ["EF_BeamSaber_AF_A"],
+                  "kit": ["kit_2", "kit_0", "kit_4"]
                 },
                 "equipmentOwners": ["EF_BeamSaber_AF_A"]
               }
@@ -2165,7 +2140,6 @@
       "overrides": {
         "id": "kit_4",
         "name": "火箭筒套件",
-        "cost": 0,
         "boostSpeedDelta": -15.0,
         "turnSpeedDelta": -30.0,
         "unit": {
@@ -2244,7 +2218,6 @@
             {
               "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG_NotUsing.json",
               "overrides": {
-                "equipmentOwners": ["EF_90mmMG"],
                 "visibleWhen": {
                   "weaponDisplayIndex": {
                     "$delete": true
@@ -2252,13 +2225,13 @@
                   "heldWeapon": {
                     "not": ["EF_90mmMG"]
                   }
-                }
+                },
+                "equipmentOwners": ["EF_90mmMG"]
               }
             },
             {
               "$visual": "res://data/library/weapons/EF_BeamGun/visuals/EF_BeamGun_NotUsing.json",
               "overrides": {
-                "equipmentOwners": ["EF_BeamGun"],
                 "visibleWhen": {
                   "weaponDisplayIndex": {
                     "$delete": true
@@ -2266,7 +2239,8 @@
                   "heldWeapon": {
                     "not": ["EF_BeamGun"]
                   }
-                }
+                },
+                "equipmentOwners": ["EF_BeamGun"]
               }
             },
             {
@@ -2390,33 +2364,33 @@
             {
               "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG.json",
               "overrides": {
-                "equipmentOwners": ["EF_90mmMG"],
                 "visibleWhen": {
                   "weaponDisplayIndex": {
                     "$delete": true
                   },
                   "heldWeapon": ["EF_90mmMG"]
-                }
+                },
+                "equipmentOwners": ["EF_90mmMG"]
               }
             },
             {
               "$visual": "res://data/library/weapons/EF_BeamGun/visuals/EF_BeamGun.json",
               "overrides": {
-                "equipmentOwners": ["EF_BeamGun"],
                 "visibleWhen": {
                   "weaponDisplayIndex": {
                     "$delete": true
                   },
                   "heldWeapon": ["EF_BeamGun"]
-                }
+                },
+                "equipmentOwners": ["EF_BeamGun"]
               }
             },
             {
               "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/EF_BeamSaber_AF.json",
               "overrides": {
                 "visibleWhen": {
-                  "kit": ["kit_2", "kit_0", "kit_4"],
-                  "heldWeapon": ["EF_BeamSaber_AF_A"]
+                  "heldWeapon": ["EF_BeamSaber_AF_A"],
+                  "kit": ["kit_2", "kit_0", "kit_4"]
                 },
                 "equipmentOwners": ["EF_BeamSaber_AF_A"]
               }
@@ -2541,14 +2515,10 @@
             "boostRotateSpeed": 215.0
           },
           "boostCapacity": 140.0,
-          "abilities": [
-            {
-              "$resource": "res://data/library/abilities/tackle.json"
-            },
-            {
-              "$resource": "res://data/library/abilities/emergency_evasion.json"
-            }
-          ]
+          "duel": {
+            "boostRecoverSpeed": 18.666666666666668,
+            "boostOverHeatRecoverSpeed": 28.0
+          }
         },
         "weapons": [
           {
@@ -2576,13 +2546,7 @@
                     }
                   }
                 ]
-              },
-              "projectile": {
-                "forwardOffset": 0.0,
-                "clipAtMuzzle": true
-              },
-              "calibratedMuzzle": true,
-              "flashAdvance": 0.0
+              }
             }
           },
           {
@@ -2612,13 +2576,7 @@
                   }
                 ]
               },
-              "projectile": {
-                "forwardOffset": 0.0,
-                "clipAtMuzzle": true
-              },
-              "readyDisplayIndex": 2.0,
-              "calibratedMuzzle": true,
-              "flashAdvance": 0.0
+              "readyDisplayIndex": 2.0
             }
           },
           {
@@ -2669,8 +2627,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_Pink_R"],
                   "displayIndex": 1.0
                 },
@@ -2705,8 +2663,8 @@
                   "strikes": 1.0,
                   "beamDamage": 0.0,
                   "shellDamage": 0.0,
-                  "cqbDamage": 6250.0,
-                  "dpDamage": 750.0,
+                  "cqbDamage": 10000.0,
+                  "dpDamage": 1000.0,
                   "swingEffects": ["Cqb_Fire_1_Pink_L"],
                   "displayIndex": 1.0
                 }
@@ -2735,13 +2693,7 @@
                     }
                   }
                 ]
-              },
-              "projectile": {
-                "forwardOffset": 0.0,
-                "clipAtMuzzle": true
-              },
-              "calibratedMuzzle": true,
-              "flashAdvance": 0.0
+              }
             }
           }
         ],
@@ -2832,7 +2784,6 @@
             {
               "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG_NotUsing.json",
               "overrides": {
-                "equipmentOwners": ["EF_90mmMG"],
                 "visibleWhen": {
                   "weaponDisplayIndex": {
                     "$delete": true
@@ -2840,13 +2791,13 @@
                   "heldWeapon": {
                     "not": ["EF_90mmMG"]
                   }
-                }
+                },
+                "equipmentOwners": ["EF_90mmMG"]
               }
             },
             {
               "$visual": "res://data/library/weapons/EF_BeamGun/visuals/EF_BeamGun_NotUsing.json",
               "overrides": {
-                "equipmentOwners": ["EF_BeamGun"],
                 "visibleWhen": {
                   "weaponDisplayIndex": {
                     "$delete": true
@@ -2854,7 +2805,8 @@
                   "heldWeapon": {
                     "not": ["EF_BeamGun"]
                   }
-                }
+                },
+                "equipmentOwners": ["EF_BeamGun"]
               }
             },
             {
@@ -2978,33 +2930,33 @@
             {
               "$visual": "res://data/library/weapons/EF_90mmMG/visuals/EF_90mmMG.json",
               "overrides": {
-                "equipmentOwners": ["EF_90mmMG"],
                 "visibleWhen": {
                   "weaponDisplayIndex": {
                     "$delete": true
                   },
                   "heldWeapon": ["EF_90mmMG"]
-                }
+                },
+                "equipmentOwners": ["EF_90mmMG"]
               }
             },
             {
               "$visual": "res://data/library/weapons/EF_BeamGun/visuals/EF_BeamGun.json",
               "overrides": {
-                "equipmentOwners": ["EF_BeamGun"],
                 "visibleWhen": {
                   "weaponDisplayIndex": {
                     "$delete": true
                   },
                   "heldWeapon": ["EF_BeamGun"]
-                }
+                },
+                "equipmentOwners": ["EF_BeamGun"]
               }
             },
             {
               "$visual": "res://data/library/weapons/EF_BeamSaber_AF_A/visuals/EF_BeamSaber_AF.json",
               "overrides": {
                 "visibleWhen": {
-                  "kit": ["kit_2", "kit_0", "kit_4"],
-                  "heldWeapon": ["EF_BeamSaber_AF_A"]
+                  "heldWeapon": ["EF_BeamSaber_AF_A"],
+                  "kit": ["kit_2", "kit_0", "kit_4"]
                 },
                 "equipmentOwners": ["EF_BeamSaber_AF_A"]
               }

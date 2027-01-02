@@ -121,8 +121,8 @@ static func write_resource(category: String, label: String, value) -> Dictionary
 	while FileAccess.file_exists(ref):
 		var existing = JSON.parse_string(FileAccess.get_file_as_string(ref))
 		if existing == packed: return {"$resource": ref}
-		# Linked hulls share the control and cues, with per-kit targets in overrides.
-		var linked_ability := category == "abilities" and label in ["armor_purge","ejection"]
+		# Keep per-kit targets and passive levels on the loadout, not in duplicate files.
+		var linked_ability := category == "abilities" and (label in ["armor_purge","ejection","EXAM","HADES"] or preload("res://scripts/core/skill_grades.gd").descriptions.has(label))
 		if (category in ["weapons", "shields"] or linked_ability) and existing is Dictionary and existing.get("id") == packed.get("id"):
 			var overrides := difference(existing, packed)
 			return {"$resource": ref} if overrides.is_empty() else {"$resource": ref, "overrides": overrides}

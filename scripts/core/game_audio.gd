@@ -114,7 +114,6 @@ func _ready() -> void:
 
 func apply_settings() -> void:
 	Engine.max_fps = int(Session.settings.fps)
-	if OS.has_feature("android"): DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_LANDSCAPE if Session.settings.rotationLock else DisplayServer.SCREEN_SENSOR)
 	for pair in [["Master", "master"], ["Music", "music"], ["Sfx", "sfx"], ["Footsteps", "footsteps"], ["Propulsion", "propulsion"]]:
 		var value := float(Session.settings[pair[1]])
 		var index := AudioServer.get_bus_index(pair[0])

@@ -10,7 +10,7 @@ namespace ProjectWar.Battle;
 // this same six-column table by weapon ID, including stowed form weapons.
 public partial class WarUnitState
 {
-    private readonly record struct HullSource(int Main, int Sub, string Equipped, double Health, double Shield);
+    private readonly record struct HullSource(int Main, int Sub, string Equipped, string Secondary, double Health, double Shield);
     private HullSource _source;
     public GDictionary form_stock { get; set; } = new();
 
@@ -24,7 +24,8 @@ public partial class WarUnitState
     {
         using var ids = weaponIds.AsGodotArray();
         string name = (uint)slot < ids.Count ? ids[slot].AsString() : "";
-        _source = new(slot, secondary_slot, name,
+        string sub = (uint)secondary_slot < ids.Count ? ids[secondary_slot].AsString() : "";
+        _source = new(slot, secondary_slot, name, sub,
             eject ? 1 : hp / Math.Max(1, maximum_hp),
             eject ? 1 : shield_hp / Math.Max(1, previousShield));
     }
@@ -49,7 +50,9 @@ public partial class WarUnitState
         else selected = ids.IndexOf(_source.Equipped);
         if (selected < 0 || !mains.Contains(selected)) selected = mains.Count > 0 ? mains[0].AsInt32() : 0;
         slot = selected;
-        secondary_slot = subs.Count > 0 ? subs[0].AsInt32() : -1;
+        int secondary = eject ? -1 : ids.IndexOf(_source.Secondary);
+        secondary_slot = secondary >= 0 && subs.Contains(secondary) ? secondary :
+            subs.Count > 0 ? subs[0].AsInt32() : -1;
         if (!purge) return;
         foreach (var pair in transfer)
         {

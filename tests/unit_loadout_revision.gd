@@ -46,7 +46,16 @@ func check_dom_and_flight(world):
   check(proto.unit.id=="YMS_09" and proto.kit==kits[1] and proto.unit.combatRole=="general","prototype identity and role "+kits[1])
   check(proto.cost==dom.cost+50 and proto.unit.stats.hp==dom.unit.stats.hp,"prototype cost "+str(proto.cost)+" and durability")
   check(proto.weapons==dom.weapons and proto.main_slots==dom.main_slots and proto.secondary_slots==dom.secondary_slots,"prototype armament "+kits[1])
-  for key in ["mobility","duel","attackBonuses","boostCapacity","defenses"]:
+  # Recovery time is shared. Absolute rates scale with each kit's capacity.
+  var drive_profiles: Array = []
+  for unit in [dom.unit,proto.unit]:
+   var drive:Dictionary=unit.duel.duplicate()
+   check(is_equal_approx(drive.boostRecoverSpeed * 7.5,unit.boostCapacity) and is_equal_approx(drive.boostOverHeatRecoverSpeed * 5.0,unit.boostCapacity),unit.id+" boost timings "+kits[1])
+   drive.erase("boostRecoverSpeed")
+   drive.erase("boostOverHeatRecoverSpeed")
+   drive_profiles.append(drive)
+  check(drive_profiles[0]==drive_profiles[1],"prototype duel "+kits[1])
+  for key in ["mobility","attackBonuses","boostCapacity","defenses"]:
    check(proto.unit.get(key)==dom.unit.get(key),"prototype "+key+" "+kits[1])
   check(actor.visual.last_texture_paths.get("Body","").contains("/YMS_09/"),"prototype body texture")
   check(actor.abilities.has_passive("hover_movement") and actor.abilities.try_evade(),"prototype hover and emergency evasion")

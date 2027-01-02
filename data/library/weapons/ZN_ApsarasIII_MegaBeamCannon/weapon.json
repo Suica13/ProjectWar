@@ -110,8 +110,9 @@
     }
   },
   "irradiation": {
-    "width": 104,
-    "turnRate": 26,
+    "width": 156,
+    "turnRate": 13,
+    "turnRampSeconds": 0.3,
     "ticks": 20,
     "duration": 2,
     "projectileUnit": "Projectile_AP_MegaBeamCannon_Blue_Alpha0",
